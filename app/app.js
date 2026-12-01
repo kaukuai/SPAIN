@@ -10,6 +10,7 @@ import { sfx } from './world/sfx.js';
 import { TeamSync } from './sync.js';
 import { LODGING, lodgingKey } from './lodging-data.js';
 import { guideFor, guideQuests } from './place-guide.js';
+import { cpWishes } from './cp-data.js';
 import { locate, eventCity, bookingStatus, bookingOverview, hotelLink, directionsFor, CITY_NAMES } from './navigation.js';
 import { PARTY } from './world/team.js';
 import { emptyToolsState, toolsPage, makeExpense, settleText, fetchToolWeather, fetchRate } from './tools.js';
@@ -46,8 +47,8 @@ let viewerUrl, toastTimer, lastRefresh;
 let viewCache;
 let dayMap;
 let world, worldLoading;
-function loadWishUi() { const ui={tab:'list',city:'all',cat:'all',view:'rows',hideDone:false,q:''}; try{Object.assign(ui,JSON.parse(localStorage.getItem('spain-wish-ui')||'{}'));}catch{} if(!['list','stamps','badges'].includes(ui.tab))ui.tab='list'; return ui; }
-function saveWishUi() { const {tab,city,cat,view,hideDone}=state.wish.ui; try{localStorage.setItem('spain-wish-ui',JSON.stringify({tab,city,cat,view,hideDone}));}catch{} }
+function loadWishUi() { const ui={tab:'list',city:'all',cat:'all',view:'rows',hideDone:false,q:''}; try{Object.assign(ui,JSON.parse(localStorage.getItem('spain-wish-ui')||'{}'));}catch{} if(!['list','cp','stamps','badges'].includes(ui.tab))ui.tab='list'; return ui; }
+function saveWishUi() { const {tab,city,cat,view,hideDone,cpCat,cpBring,cpSort,cpRate}=state.wish.ui; try{localStorage.setItem('spain-wish-ui',JSON.stringify({tab,city,cat,view,hideDone,cpCat,cpBring,cpSort,cpRate}));}catch{} }
 const CITY_IDS=[['馬德','madrid'],['塞維','sevilla'],['格拉','granada'],['巴塞','barcelona']];
 const cityIdFromText=(text,last=false)=>{const hits=CITY_IDS.filter(([k])=>String(text).includes(k)).sort((a,b)=>String(text).indexOf(a[0])-String(text).indexOf(b[0]));return (last?hits.at(-1):hits[0])?.[1]||null;};
 // The city the team is in right now (during the trip) or on the day being viewed.
@@ -386,8 +387,8 @@ async function loadToolWeather() {
   try { state.toolsLive.weather=await fetchToolWeather(dateInZone(now())); } catch { state.toolsLive.weatherFailedAt=Date.now(); } finally { state.toolsLive.weatherLoading=false; }
   if(state.tab==='tools'&&state.toolsLive.weather) render();
 }
-const PLACE_QUESTS=guideQuests();
-function wishBase() { return {...(state.wish.base||{}),items:[...(state.wish.base?.items||[]),...PLACE_QUESTS]}; }
+const PLACE_QUESTS=guideQuests(), CP_WISHES=cpWishes();
+function wishBase() { return {...(state.wish.base||{}),items:[...(state.wish.base?.items||[]),...PLACE_QUESTS,...CP_WISHES]}; }
 function wishItems() { return allWishes(wishBase(),state.wish.state); }
 function wishes() { let passport=[];try{passport=JSON.parse(localStorage.getItem('spain-passport')||'[]');}catch{} return wishPage(wishBase(),state.wish.state,{...state.wish.ui,passport,todayCity:currentCityId(),syncCard:syncCard()}); }
 function saveWishes() { return saveSetting('wishState',state.wish.state).catch(()=>toast('願望進度暫時無法儲存在這台裝置')); }
@@ -538,6 +539,7 @@ async function action(button) {
   else if (a==='wish-vote') {const v=state.wish.state.votes, id=button.dataset.id, m=button.dataset.member; v[id]=(v[id]||[]).includes(m)?v[id].filter(x=>x!==m):[...(v[id]||[]),m]; teamSync.change(`vote:${id}`,v[id]); sfx.play('tap'); await saveWishes(); render();}
   else if (a==='wish-tab') {state.wish.ui.tab=button.dataset.tab;state.wish.ui.gachaPick=null;sfx.play('tap');saveWishUi();render();}
   else if (a==='wish-city') {state.wish.ui.city=button.dataset.city;sfx.play('tap');saveWishUi();render();}
+  else if (a==='cp-set') {state.wish.ui[button.dataset.key]=button.dataset.val;sfx.play('tap');saveWishUi();render();}
   else if (a==='wish-cat') {state.wish.ui.cat=button.dataset.cat;sfx.play('tap');saveWishUi();render();}
   else if (a==='wish-hide') {state.wish.ui.hideDone=!state.wish.ui.hideDone;sfx.play('tap');saveWishUi();render();}
   else if (a==='wish-view') {state.wish.ui.view=button.dataset.view;sfx.play('tap');saveWishUi();render();}
@@ -574,9 +576,10 @@ document.addEventListener('submit', async e => {
   try { const item=makeCustom(Object.fromEntries(new FormData(form))); state.wish.state.custom.push(item); teamSync.change(`custom:${item.id}`,item); await saveWishes(); sfx.play('coin'); state.wish.ui.tab=item.type; render(); toast(`已加入願望：${item.title}`); }
   catch(error) { toast(error.message); }
 });
-document.addEventListener('change', e => { if(e.target.matches?.('[data-sync-who]')) { teamSync.setWho(e.target.value); toast('已記住你是誰'); } });
+document.addEventListener('change', e => { if(e.target.matches?.('[data-sync-who]')) { teamSync.setWho(e.target.value); toast('已記住你是誰'); } if(e.target.id==='cp-rate'){const r=Number(e.target.value);if(r>20&&r<60){state.wish.ui.cpRate=r;saveWishUi();render();toast(`匯率已改為 1€ = ${r} 元`);}else toast('匯率請輸入 20–60 之間');} });
 document.addEventListener('input', e => {
   if(e.target.id==='wish-search'){state.wish.ui.q=e.target.value;render();return;}
+  if(e.target.id==='cp-search'){state.wish.ui.cpq=e.target.value;render();return;}
   const tool=e.target.dataset?.toolInput;
   if(tool){const v=Number(e.target.value);if(Number.isFinite(v)&&v>=0){state.tools[tool]=tool==='rate'?(v||null):v;if(tool==='rate')state.tools.rateAt=null;saveTools();const out=$('.money-out strong');if(out)out.textContent=`NT$ ${Math.round((Number(state.tools.eur)||0)*(state.tools.rate||35)).toLocaleString('zh-TW')}`;}return;}
   if(e.target.id==='ticket-search') {state.search=e.target.value;const pos=e.target.selectionStart;render();$('#ticket-search').focus();try{$('#ticket-search').setSelectionRange(pos,pos);}catch{}}

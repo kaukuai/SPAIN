@@ -1,6 +1,7 @@
 // Wishlist ("願望清單"): shared recommendations from data/wishlist.json plus each
 // device's own additions, completion stamps and team votes, with light game rules.
 import { PARTY } from './world/team.js';
+import { cpPage, cpStats } from './cp.js';
 
 export const WISH_CITIES = [
   { id: 'madrid', name: '馬德里', color: '#ffd23f' }, { id: 'sevilla', name: '塞維亞', color: '#ff9a3c' },
@@ -79,10 +80,12 @@ export function badges(items, state) {
     { id: 'nye', icon: '🍇', name: '跨年好運', desc: '跨年吃下 12 顆葡萄', got: !!state.done['bcn-grapes'] },
     { id: 'spots', icon: '📍', name: '地點成就家', desc: '完成 10 個景點或餐廳的地點成就', got: count(i => i.quest) >= 10 },
     { id: 'spot-food', icon: '🍽️', name: '必點達人', desc: '完成 8 個餐廳的地點成就', got: count(i => i.quest && i.tags?.includes('美食')) >= 8 },
+    { id: 'cp10', icon: '💰', name: 'CP值達人', desc: '吃到或買到 10 項 CP 值清單', got: count(i => i.cp) >= 10 },
+    { id: 'cp-ticket', icon: '✈️', name: '把機票吃回來', desc: 'CP 值清單累積現賺 NT$20,000', got: items.filter(i => i.cp && done(i)).reduce((s, i) => s + (i.save || 0), 0) >= 20000 },
     { id: 'team', icon: '🤝', name: '全員參與', desc: 'holyman、勳、ㄓㄒ、33 都投過「想要」', got: PARTY.every(m => voters.has(m.id)) },
   ];
   for (const c of WISH_CITIES.slice(0, 4)) {
-    const cityDo = items.filter(i => i.type === 'do' && !i.quest && i.cities?.length === 1 && i.cities[0] === c.id);
+    const cityDo = items.filter(i => i.type === 'do' && !i.quest && !i.cp && i.cities?.length === 1 && i.cities[0] === c.id);
     list.push({ id: `city-${c.id}`, icon: '🏅', name: `${c.name}制霸`, desc: `完成只在${c.name}的 ${cityDo.length} 件事`, got: cityDo.length > 0 && cityDo.every(done) });
   }
   return list;
@@ -106,7 +109,7 @@ export function pickGacha(items, state, city, random = Math.random) {
 
 // A small, stable set of open wishes for one city on one day (used by 現在, 行程 and the 3D quest).
 export function dailyPicks(items, state, city, date, n = 3) {
-  const open = items.filter(i => !state.done[i.id] && !i.quest && inCity(i, city));
+  const open = items.filter(i => !state.done[i.id] && !i.quest && !i.cp && inCity(i, city));
   const seed = [...`${date}${city}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const specific = open.filter(i => i.cities.length < 4), shared = open.filter(i => i.cities.length === 4);
   const order = list => list.map((i, k) => [((seed ^ (k * 2654435761)) >>> 0) % 9973, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -166,20 +169,20 @@ export function wishPage(base, state, ui) {
   const items = allWishes(base, state);
   const { xp, done, total } = score(items, state);
   const lv = levelFor(xp);
-  const tab = ['list', 'stamps', 'badges'].includes(ui.tab) ? ui.tab : 'list';
+  const tab = ['list', 'cp', 'stamps', 'badges'].includes(ui.tab) ? ui.tab : 'list';
   const city = ui.city || 'all', cat = ui.cat || 'all', view = ui.view || 'rows';
   const numbered = items.filter(i => i.no), numberedDone = numbered.filter(i => state.done[i.id]).length;
   const header = `<section class="wish-hero">
       <div class="wish-level"><span>Lv.${lv.level}</span><small>${esc(lv.title)}</small></div>
       <div class="wish-xp"><div class="wish-xp-top"><strong>100 件事冒險手帳</strong><span>${xp} XP${lv.next > lv.floor ? ` · 再 ${lv.next - xp} 升級` : ' · 滿級！'}</span></div><div class="xp-bar"><i style="width:${Math.round(lv.progress * 100)}%"></i></div>
-      <div class="wish-stats"><span>📋 清單 ${numberedDone}/${numbered.length}</span><span>🏵️ 全部集章 ${done}/${total}</span><span>🏆 成就 ${badges(items, state).filter(b => b.got).length}</span></div></div>
+      <div class="wish-stats"><span>📋 清單 ${numberedDone}/${numbered.length}</span><span>🏵️ 全部集章 ${done}/${total}</span><span>💰 CP ${cpStats(state).done}/${cpStats(state).total}</span><span>🏆 成就 ${badges(items, state).filter(b => b.got).length}</span></div></div>
     </section>`;
   const gacha = `<section class="gacha ${ui.gachaSpin ? 'spin' : ''}">
       <div class="gacha-machine" aria-hidden="true"><div class="gacha-dome">${['#ff6b6b', '#ffd23f', '#3fc5ff', '#6be675', '#ff9de2'].map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}</div><div class="gacha-body"><span></span></div></div>
       <div class="gacha-text"><strong>不知道做什麼？轉一顆！</strong><p>優先抽${ui.todayCity ? `「${cityName(ui.todayCity)}」` : '目前所在城市'}還沒完成的事。</p></div><button class="button primary gacha-go" data-action="wish-gacha">🎲</button>
       ${ui.gachaPick ? `<div class="gacha-result">${wishCard(ui.gachaPick, state, true)}</div>` : ''}
     </section>`;
-  const tabs = `<div class="wish-tabs" role="tablist">${[['list', '📋 100 件事'], ['stamps', '🏵️ 集章簿'], ['badges', '🏆 成就']].map(([k, l]) => `<button role="tab" class="${tab === k ? 'on' : ''}" aria-selected="${tab === k}" data-action="wish-tab" data-tab="${k}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="wish-tabs" role="tablist">${[['list', '📋 100 件事'], ['cp', '💰 CP值達人'], ['stamps', '🏵️ 集章簿'], ['badges', '🏆 成就']].map(([k, l]) => `<button role="tab" class="${tab === k ? 'on' : ''}" aria-selected="${tab === k}" data-action="wish-tab" data-tab="${k}">${l}</button>`).join('')}</div>`;
   let body = '';
   if (tab === 'list') {
     const cityChips = [{ id: 'all', name: '全部' }, ...(ui.todayCity ? [{ id: ui.todayCity, name: `📍 今天・${cityName(ui.todayCity)}`, today: true }] : []), ...WISH_CITIES.slice(0, 4).filter(c => c.id !== ui.todayCity)];
@@ -190,12 +193,14 @@ export function wishPage(base, state, ui) {
         <div class="wish-view"><button class="${ui.hideDone ? 'on' : ''}" data-action="wish-hide" aria-pressed="${!!ui.hideDone}">${ui.hideDone ? '☑' : '☐'} 隱藏已完成</button><button class="${view === 'rows' ? 'on' : ''}" data-action="wish-view" data-view="rows">☰ 快速清單</button><button class="${view === 'cards' ? 'on' : ''}" data-action="wish-view" data-view="cards">▦ 卡片</button></div>
       </div>`;
     const searching = !!String(ui.q || '').trim();
-    const list = filterWishes(items, state, searching ? { q: ui.q, hideDone: ui.hideDone } : { city, cat, hideDone: ui.hideDone });
+    const list = filterWishes(items.filter(i => !i.cp), state, searching ? { q: ui.q, hideDone: ui.hideDone } : { city, cat, hideDone: ui.hideDone });
     const groups = [['', list.filter(i => i.no)], ['📍 地點成就（到了那個景點或餐廳就能完成）', list.filter(i => i.quest)], ['✨ 補充推薦', list.filter(i => !i.no && !i.custom && !i.quest)], ['📝 我們新增的', list.filter(i => i.custom)]];
     const render = arr => view === 'cards' ? `<div class="wish-list">${arr.map(i => wishCard(i, state)).join('')}</div>` : `<div class="wrows">${arr.map(i => wishRow(i, state)).join('')}</div>`;
     body = controls + `<p class="wish-count">${searching ? '🔍 搜尋全部城市與分類・' : ''}顯示 ${list.length} 項・已完成 ${list.filter(i => state.done[i.id]).length}</p>${gacha}` +
       (list.length ? groups.filter(([, arr]) => arr.length).map(([title, arr]) => `${title ? `<h3 class="wish-sub">${title}</h3>` : ''}${render(arr)}`).join('') : '<p class="caption">沒有符合的願望，換個城市或分類看看，或從下方新增一個！</p>');
     body += addForm(cat === '伴手禮' ? 'buy' : 'do', city === 'all' ? 'spain' : city);
+  } else if (tab === 'cp') {
+    body = cpPage(state, ui);
   } else if (tab === 'stamps') {
     const doneItems = items.filter(i => state.done[i.id]).sort((a, b) => state.done[a.id] - state.done[b.id]);
     const passport = new Set(ui.passport || []);
