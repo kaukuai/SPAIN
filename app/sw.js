@@ -7,7 +7,7 @@ self.addEventListener('message', event => {
   if (event.data?.type === 'CLIENT_VERSION' && event.source?.id) acknowledged.add(event.source.id);
 });
 // Product photos for the CP值達人 list, cached up front so they work in shops without signal.
-const CP_IMAGES = [];
+const CP_IMAGES = ['./img/cp/cp-01.jpg', './img/cp/cp-02.jpg', './img/cp/cp-03.jpg', './img/cp/cp-04.jpg', './img/cp/cp-05.jpg', './img/cp/cp-06.jpg', './img/cp/cp-07.jpg', './img/cp/cp-08.jpg', './img/cp/cp-09.jpg', './img/cp/cp-10.jpg', './img/cp/cp-11.jpg', './img/cp/cp-12.jpg', './img/cp/cp-13.jpg', './img/cp/cp-14.jpg', './img/cp/cp-15.jpg', './img/cp/cp-16.jpg', './img/cp/cp-17.jpg', './img/cp/cp-18.jpg', './img/cp/cp-19.jpg', './img/cp/cp-20.jpg', './img/cp/cp-21.jpg', './img/cp/cp-22.jpg', './img/cp/cp-23.jpg', './img/cp/cp-24.jpg', './img/cp/cp-25.jpg', './img/cp/cp-26.jpg', './img/cp/cp-27.jpg', './img/cp/cp-28.jpg', './img/cp/cp-29.jpg', './img/cp/cp-30.jpg', './img/cp/cp-31.jpg', './img/cp/cp-32.jpg', './img/cp/cp-33.jpg', './img/cp/cp-34.jpg', './img/cp/cp-35.jpg', './img/cp/cp-36.jpg', './img/cp/cp-37.jpg', './img/cp/cp-38.jpg', './img/cp/cp-39.jpg', './img/cp/cp-40.jpg', './img/cp/cp-41.jpg', './img/cp/cp-42.jpg', './img/cp/cp-43.jpg', './img/cp/cp-44.jpg', './img/cp/cp-45.jpg', './img/cp/cp-46.jpg', './img/cp/cp-47.jpg', './img/cp/cp-48.jpg'];
 self.addEventListener('install', event => event.waitUntil(
   caches.open(CACHE).then(cache => cache.addAll(FILES.concat(CP_IMAGES))).then(() => self.skipWaiting())
 ));

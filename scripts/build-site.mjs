@@ -56,7 +56,9 @@ function filesIn(folder) {
 const files = filesIn(source);
 const allowed = new Set(['.html', '.js', '.css', '.json', '.png', '.svg', '.webmanifest', '.txt']);
 for (const path of files) {
-  assert.ok(allowed.has(extname(path)), `網站中有未支援的附件：${relative(source,path)}`);
+  // Only the public CP product photos may be JPEG; ticket scans and other private images stay out.
+  const cpPhoto = /^img\/cp\/cp-\d+\.jpg$/.test(relative(source,path).split('\\').join('/'));
+  assert.ok(allowed.has(extname(path)) || cpPhoto, `網站中有未支援的附件：${relative(source,path)}`);
   assert.ok(!path.endsWith('.travelpack.json'), '同行資料包不能發佈到網站');
 }
 // Every script, style, page and data file must be in the service-worker list or it breaks offline.
