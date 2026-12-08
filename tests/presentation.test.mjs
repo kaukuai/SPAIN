@@ -15,7 +15,7 @@ test('The full timeline includes Taiwan departure, airport timezones and final a
   assert.equal(eventClock(departure),'18:40');
   assert.equal(eventClock(departure,true),'20:25');
   const madrid=day('2026-12-24').events[0];
-  assert.equal(eventClock(madrid),'00:50');
+  assert.equal(eventClock(madrid),'01:00'); // e-ticket itinerary, 2026-12-08
   assert.equal(eventClock(madrid,true),'08:00');
   const arrival=day('2027-01-04').events.at(-1);
   assert.equal(eventClock(arrival),'14:00');

@@ -57,7 +57,7 @@ try:
         expect(page.locator('#event-journey-mu5006')).to_contain_text('台灣')
         page.locator('[data-action="day"][data-date="2027-01-04"]').click()
         expect(page.locator('#event-journey-home-arrival .time-rail strong')).to_have_text('14:00')
-        expect(page.locator('#event-journey-mu5007 .time-rail strong')).to_have_text('12:05')
+        expect(page.locator('#event-journey-mu5007 .time-rail strong')).to_have_text('12:10')  # e-ticket itinerary, 2026-12-08
         checks.append('時間軸補上12/23台灣18:40出發、轉機與1/4台灣14:00抵達，沒有套成西班牙時間')
 
         page.locator('[data-action="day"][data-date="2026-12-29"]').click()

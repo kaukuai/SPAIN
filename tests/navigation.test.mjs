@@ -95,7 +95,7 @@ test('booking sheet: penalties, free-cancel deadlines and card-pending bookings 
   assert.equal(list.filter(x => x.cancel).length, 11, 'the 10 sheet reservations plus Sartoria carry their terms');
   for (const x of list.filter(x => x.cancel)) assert.ok(x.cancel.rule && x.cancel.platform && x.cancel.address, x.en);
   assert.match(JSON.stringify(trip), /2小時|2 小時/);
-  assert.ok(!/1688813253|1688614125|1688610283|1687230820/.test(JSON.stringify(trip)), 'booking numbers stay in the e-mails, not the public site');
+  assert.ok(!/\b168\d{7}\b|編號:/.test(JSON.stringify(trip)), 'TheFork booking numbers stay in the e-mails / private pack, not the public site');
   assert.equal(deadlineLabel('2026-12-26T01:00:00+01:00'), '12/26（六）01:00');
   assert.equal(cancelInfo({ category: '午餐', venue: {} }), null);
 });
