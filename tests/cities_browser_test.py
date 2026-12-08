@@ -64,7 +64,7 @@ try:
         expect(page.locator('.timeline')).not_to_contain_text('Tabernnus')
         expect(page.locator('.timeline')).not_to_contain_text('El Nacional')
         expect(page.locator('#event-d29-el-glop-dinner')).to_contain_text('20:00')
-        expect(page.locator('#event-d29-el-glop-dinner .badge')).to_contain_text('已訂位')
+        expect(page.locator('#event-d29-el-glop-dinner .badge')).to_contain_text('待補信用卡')  # booking sheet 2026-12-08
         expect(page.locator('#event-d29-carrefour')).to_contain_text('家樂福')
         page.locator('#event-d29-carrefour summary').click()
         expect(page.locator('#event-d29-carrefour')).to_contain_text('23:30')
@@ -73,7 +73,7 @@ try:
         meal_color=page.locator('#event-d29-el-glop-dinner .event-content').evaluate('el=>getComputedStyle(el).backgroundColor')
         lodging_color=page.locator('#event-d29-return-hotel .event-content').evaluate('el=>getComputedStyle(el).backgroundColor')
         assert meal_color!=lodging_color
-        checks.append('12/29取消機場午餐、20:00 El Glop已訂與飯後家樂福，住宿／餐飲有不同顏色及文字')
+        checks.append('12/29取消機場午餐、20:00 El Glop待補信用卡與飯後家樂福，住宿／餐飲有不同顏色及文字')
 
         page.locator('[data-action="day"][data-date="2026-12-30"]').click()
         expect(page.locator('.timeline')).to_contain_text('Forn de pa Puiggròs 1')
@@ -103,7 +103,7 @@ try:
         expect(page.locator('#event-d01-lunch-options .meal-option')).to_have_count(2)
         expect(page.locator('#event-d01-lunch-options .meal-option').nth(0)).to_contain_text('13:45')
         expect(page.locator('#event-d01-lunch-options .meal-option').nth(1)).to_contain_text('14:00')
-        expect(page.locator('#event-d01-7portes-dinner .time-rail strong')).to_have_text('18:30')
+        expect(page.locator('#event-d01-7portes-dinner .time-rail strong')).to_have_text('19:00')  # booking sheet 2026-12-08
         expect(page.locator('#event-d01-7portes-dinner .badge')).to_contain_text('已訂位')
         expect(page.locator('#stop-d01-paradiso')).to_contain_text('Paradiso')
         page.locator('#stop-d01-sartoria summary').click()
@@ -118,7 +118,7 @@ try:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
         page.set_viewport_size({'width':390,'height':844})
         page.screenshot(path=str(ROOT/'artifacts/newyear-dining-mobile.png'),full_page=True)
-        checks.append('元旦Mauri在米拉前，兩筆已訂午餐同框擇一、18:30七扇門與Paradiso可查看；12/1訂位行事曆可下載')
+        checks.append('元旦Mauri在米拉前，兩筆已訂午餐同框擇一、19:00七扇門與Paradiso可查看；12/1訂位行事曆可下載')
 
         page.locator('[data-action="day"][data-date="2027-01-02"]').click()
         expect(page.locator('#stop-d02-galisteo')).to_contain_text('Restaurant Galisteo')
@@ -143,8 +143,8 @@ try:
         page.locator('.nav-item[data-tab="tickets"]').click()
         page.locator('#ticket-search').fill('REGLOP')
         expect(page.locator('.ticket-card')).to_contain_text('El Glop')
-        expect(page.locator('.ticket-card')).to_contain_text('已訂位')
-        for tid,time in [('RMARGHERITA','13:45'),('RFURACU','14:00'),('R7PORTES','18:30'),('P02','13:00彈性目標'),('P03','15:30彈性目標'),('RSAGARDI','19:00')]:
+        expect(page.locator('.ticket-card')).to_contain_text('待補信用卡')
+        for tid,time in [('RMARGHERITA','13:45'),('RFURACU','14:00'),('R7PORTES','19:00'),('P02','13:00彈性目標'),('P03','15:30彈性目標'),('RSAGARDI','19:00')]:
             page.locator('#ticket-search').fill(tid)
             expect(page.locator('.ticket-card .ticket-time')).to_have_text(time)
         checks.append('原10/16同行包自動套用新版；混合城市日顯示正確飯店、新訂位進票夾，原資料保留')
