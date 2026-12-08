@@ -39,10 +39,11 @@ test('flights, airport steps and the New Year lunch choice resolve sensibly', ()
 
 test('restaurant bookings are classified from the itinerary notes', () => {
   const byName = Object.fromEntries(bookingOverview(trip).map(x => [x.en, x.kind]));
-  // team booking sheet 2026-12-08: El Paseíllo booked; El Glop and Margherita still need a credit card
-  for (const n of ['Los Galayos', 'Botín', 'El Rinconcillo', 'Bar Postiguillo Tapas', 'Restaurante El Paseíllo', '7 Portes', 'Sagardi Argenteria', 'El Furacu Restaurant']) assert.equal(byName[n], 'booked', n);
-  for (const n of ['El Glop Plaça Catalunya', 'Margherita']) assert.equal(byName[n], 'card', n);
-  for (const n of ['Murillo Café - Restaurante', 'Sartoria Panatieri - Pizzeria Barcelona']) assert.equal(byName[n], 'todo', n);
+  // team booking sheet 2026-12-08 (+ cards added, Sartoria booked 12/31 14:15, Murillo closed on 12/25)
+  for (const n of ['Los Galayos', 'Botín', 'El Rinconcillo', 'Bar Postiguillo Tapas', 'Restaurante El Paseíllo', 'El Glop Plaça Catalunya', '7 Portes', 'Sagardi Argenteria', 'Margherita', 'El Furacu Restaurant', 'Sartoria Panatieri - Pizzeria Barcelona']) assert.equal(byName[n], 'booked', n);
+  assert.equal(byName['El Perro y la Galleta'], 'todo', 'Christmas lunch still to book');
+  assert.equal(byName['Hasta Los Andares | Sagrada Família'], 'walkin');
+  assert.ok(!('Murillo Café - Restaurante' in byName));
   for (const n of ['La Sitarilla', 'Vinitus']) assert.equal(byName[n], 'walkin', n);
   assert.equal(byName['Gelateria MITO'], 'open', 'a note about the next booked lunch does not count');
   assert.equal(bookingStatus({ category: '交通', venue: {} }), null);
@@ -88,10 +89,10 @@ test('booking sheet: penalties, free-cancel deadlines and card-pending bookings 
   assert.deepEqual(fees, {
     'Botín': [100, '2026-12-26T01:00:00+01:00', false],
     'El Rinconcillo': [40, '2026-12-25T22:30:00+01:00', false],
-    'El Glop Plaça Catalunya': [40, '2026-12-28T20:00:00+01:00', true],
-    'Margherita': [80, '2027-01-01T09:45:00+01:00', true],
+    'El Glop Plaça Catalunya': [40, '2026-12-28T20:00:00+01:00', false],
+    'Margherita': [80, '2027-01-01T09:45:00+01:00', false],
   });
-  assert.equal(list.filter(x => x.cancel).length, 10, 'all 10 reservations from the sheet carry their terms');
+  assert.equal(list.filter(x => x.cancel).length, 11, 'the 10 sheet reservations plus Sartoria carry their terms');
   for (const x of list.filter(x => x.cancel)) assert.ok(x.cancel.rule && x.cancel.platform && x.cancel.address, x.en);
   assert.match(JSON.stringify(trip), /2小時|2 小時/);
   assert.ok(!/1688813253|1688614125|1688610283|1687230820/.test(JSON.stringify(trip)), 'booking numbers stay in the e-mails, not the public site');

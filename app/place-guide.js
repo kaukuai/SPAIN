@@ -37,19 +37,18 @@ export const GUIDE = {
     quests: [['pq-sangines-porras', '🥖', '同時吃到細的 churros 和粗的 porras，選出最愛', 10]],
     src: ['https://www.timeout.com/madrid/bars-and-pubs/chocolateria-san-gines', 'https://www.esmadrid.com/churros-con-chocolate-receta-san-gines-madrid'],
   },
-  'madrid|Murillo Café - Restaurante': {
+  'madrid|El Perro y la Galleta': {
     kind: 'food',
-    intro: '就在普拉多美術館 Murillo 入口對面的咖啡餐廳，露台和早午餐最受好評，部分食材來自老闆家的農場。',
+    intro: '阿爾卡拉門旁的創意國際料理餐廳，所有甜點都用了餅乾當食材，也歡迎帶狗。2025 年出現在「聖誕節有營業」的名單上，這次是 12/25 午餐首選（待訂）。',
     eat: [
-      ['松露披薩', 'Pizza de trufa', '網路評論最常推薦'],
-      ['委內瑞拉起司條', 'Tequeños', '外酥內牽絲的小點'],
-      ['安達魯西亞冷番茄湯', 'Salmorejo', '濃稠版西班牙冷湯，配火腿碎'],
-      ['週末早午餐', 'Brunch: gofres / huevos Benedict', '鬆餅、班尼迪克蛋'],
-      ['水果調酒', 'Aperol Spritz / daiquiri de maracuyá', '逛完美術館放鬆'],
+      ['鮭魚韃靼', 'Tartar de salmón', '評論最推薦'],
+      ['紙包烤鮭魚', 'Salmón al papillote', '評論推薦'],
+      ['餅乾甜點', 'Postres con galleta', '店名招牌，每道甜點都有餅乾'],
     ],
-    tips: ['評論認為咖啡、氣氛與早午餐比正餐更出色；午晚餐建議訂位。'],
+    tips: ['評論提到牛肉韃靼表現普通、茄子料理不推薦。', '聖誕節可能只供應節慶套餐，訂位時先問。'],
     quests: [],
-    src: ['https://www.esmadrid.com/en/restaurants/murillo-cafe', 'https://macarfi.com/en/mad/restaurant-card/murillo-cafe'],
+    src: ['https://www.timeout.com/madrid/restaurants/el-perro-y-la-galleta', 'https://www.opentable.com/r/el-perro-y-la-galleta-juan-bravo-madrid'],
+    thin: true,
   },
   'madrid|Álex Cordobés | Velázquez': {
     kind: 'food',
@@ -618,6 +617,19 @@ export const GUIDE = {
     tips: ['El Quim 吧台只有十幾個位子、不能訂位，站在快吃完的客人後面等。', '往市場後段走，人少、價格也比較實在。'],
     quests: [['pq-el-quim', '🍳', '在 El Quim 吧台吃到小卷煎蛋', 10]],
     src: ['https://devourtours.com/blog/places-to-eat-in-la-boqueria-market', 'https://www.timeout.com/barcelona/shopping/barcelona-markets-the-top-ten'],
+  },
+  'barcelona|Jon Cake': {
+    kind: 'food',
+    intro: '巴塞隆納最紅的起司蛋糕店之一，用多種熟成起司做出濃郁、偏鹹香的「起司味」蛋糕；Sant Pere Més Baix 店每天 10:00–20:30。',
+    eat: [
+      ['藍起司蛋糕', 'Tarta de queso azul', '⭐ 這次必試！Sant Pere 店的藍起司版本用 Gorgonzola，鹹甜濃郁'],
+      ['經典四起司', 'La Clásica', 'Parmigiano 24 個月、Grana Padano、Gorgonzola、Mascarpone'],
+      ['曼徹格起司蛋糕', 'Manchego', '西班牙羊奶起司版本'],
+      ['開心果白巧克力', 'Pistacho con chocolate blanco', '甜口味'],
+    ],
+    tips: ['菜單會輪替，藍起司不一定每天有，先問 "¿Tenéis tarta de queso azul?"；沒有就點 La Clásica。', 'Time Out Market（Maremagnum 二樓）也有攤位，每天 10:00–23:00。'],
+    quests: [['pq-joncake-blue', '💙', '在 Jon Cake 吃到藍起司蛋糕', 10]],
+    src: ['https://en.ara.cat/food/in-20-square-meter-workshop-ve-managed-to-make-1-000-cheesecakes-week_128_5318002.html', 'https://www.timeout.es/barcelona/es/tiendas/jon-cake'],
   },
   'barcelona|Casa Batlló': {
     kind: 'sight',

@@ -435,6 +435,14 @@ export const places = {
     ],
     "source": "https://www.openstreetmap.org/node/4212026089"
   },
+  "madrid|El Perro y la Galleta": {
+    "coordinates": null,
+    "note": "店址 Claudio Coello 1（阿爾卡拉門旁）；尚未核對座標，請用 Google Maps 開啟。"
+  },
+  "barcelona|Jon Cake": {
+    "coordinates": null,
+    "note": "Sant Pere Més Baix 36 店；尚未核對座標，請用 Google Maps 開啟。"
+  },
   "barcelona|Sartoria Panatieri - Pizzeria Barcelona": {
     "coordinates": null,
     "note": "有多間分店，請先確認訂位分店，再標示位置。"

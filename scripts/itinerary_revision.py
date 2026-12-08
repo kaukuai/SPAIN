@@ -58,6 +58,9 @@ def apply_patch(trip, revision):
         for stop in day.get('optionalStops', []):
             if stop['title'] in revision.get('optionalDetails', {}):
                 stop.update(deepcopy(revision['optionalDetails'][stop['title']]))
+    # eventDetails may move start times, so order each day again afterwards.
+    for day in trip['days']:
+        day['events'].sort(key=lambda e:datetime.fromisoformat(e['start']).timestamp())
     if private:
         bookings = {}
         for day in trip['days']:

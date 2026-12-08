@@ -1,0 +1,462 @@
+{
+ "version": "2026-12-08-v2",
+ "note": "Sartoria 12/31 14:15 已訂、El Glop／Margherita 已補卡、Murillo 12/25 不營業改找聖誕午餐、Hasta Los Andares 無法訂位改現場、新增 Jon Cake（藍起司蛋糕）。",
+ "days": [
+  {
+   "date": "2026-12-31",
+   "addEvents": [
+    {
+     "id": "d31-to-sartoria",
+     "date": "2026-12-31",
+     "start": "2026-12-31T14:00:00+01:00",
+     "end": "2026-12-31T14:15:00+01:00",
+     "category": "交通",
+     "title": "步行至 Sartoria Panatieri",
+     "displayTitle": "步行至 Sartoria Panatieri（Gràcia）",
+     "transport": "",
+     "note": "",
+     "ticketIds": [],
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Sartoria+Panatieri+Carrer+de+l'Encarnaci%C3%B3+51+Barcelona",
+     "infoUrl": "",
+     "conditional": false,
+     "status": "",
+     "statusKind": "neutral",
+     "activity": {
+      "description": "從 Bodega Quimet 步行約 10 分鐘到 Gràcia 分店；若訂的是 Eixample 分店（Provença 330）需改搭車約 20 分鐘，請提早出發。",
+      "tips": []
+     }
+    },
+    {
+     "id": "d31-sartoria-lunch",
+     "date": "2026-12-31",
+     "start": "2026-12-31T14:15:00+01:00",
+     "end": "2026-12-31T15:45:00+01:00",
+     "category": "午餐",
+     "title": "Sartoria Panatieri 披薩午餐",
+     "displayTitle": "歐洲最佳披薩（Sartoria Panatieri）｜14:15 已訂位",
+     "transport": "",
+     "note": "",
+     "ticketIds": [],
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Sartoria+Panatieri+Carrer+de+l'Encarnaci%C3%B3+51+Barcelona",
+     "infoUrl": "",
+     "conditional": false,
+     "status": "14:15已訂位・四位",
+     "statusKind": "confirmed",
+     "activity": {
+      "description": "使用者已訂 12/31 14:15 四位。2023 年「義大利以外歐洲最佳披薩店」，元旦訂不到改到跨年日午餐。",
+      "mustTry": [
+       "披薩（使用者指定）：瑪格麗特、自製熟肉、Provola、'Nduja 都是推薦口味。"
+      ],
+      "tips": [
+       "分店以確認信為準：Gràcia（Carrer de l'Encarnació 51）或 Eixample（Provença 330）。",
+       "15:45 結帳，之後在 Gràcia 散步消化，17:45 前回飯店準備跨年。"
+      ]
+     },
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "歐洲最佳披薩店",
+      "nameEn": "Sartoria Panatieri - Pizzeria Barcelona"
+     },
+     "reservation": {
+      "id": "RSARTORIA",
+      "title": "歐洲最佳披薩（Sartoria Panatieri）｜午餐",
+      "date": "2026-12-31",
+      "time": "14:15",
+      "report": "14:05 到店",
+      "status": "已訂位 · 使用者確認",
+      "statusKind": "confirmed",
+      "note": "使用者確認 12/31 14:15 四位。",
+      "files": [],
+      "url": "",
+      "platform": "確認信",
+      "address": "Gràcia：Carrer de l'Encarnació 51（或 Eixample：Provença 330，以確認信為準）",
+      "phone": "",
+      "email": "",
+      "fee": 0,
+      "deadline": null,
+      "cancelRule": "取消規定請看確認信（總表未列）。",
+      "hold": "",
+      "prepaid": "",
+      "cardPending": false
+     }
+    }
+   ],
+   "optionalStops": [
+    {
+     "id": "d31-puigmarti",
+     "title": "貝爾慕酒小館（Vermuteria Puigmartí）",
+     "displayTitle": "貝爾慕酒小館（Vermuteria Puigmartí）",
+     "description": "午餐後沿路加吃第1站；依食量分食，不另排固定時間。",
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Vermuteria+Puigmart%C3%AD+Barcelona",
+     "mustTry": [
+      "可詢問 vermut（貝爾慕酒）與當日小食；菜單供應待確認。"
+     ],
+     "note": "依序 Puigmartí → del Tano → Puertecillo；12/31開門時間待確認。",
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "貝爾慕酒小館",
+      "nameEn": "Vermuteria Puigmartí"
+     },
+     "openingHours": "當日營業待確認",
+     "afterEventId": "d31-sartoria-lunch"
+    },
+    {
+     "id": "d31-tano",
+     "title": "貝爾慕酒小館（La Vermuteria del Tano）",
+     "displayTitle": "貝爾慕酒小館（La Vermuteria del Tano）",
+     "description": "午餐後沿路加吃第2站；可少量分食，與其他酒館依體力調整。",
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=La+Vermuteria+del+Tano+Barcelona",
+     "mustTry": [
+      "可詢問 vermut 與當日小食，品項依現場。"
+     ],
+     "note": "接在 Vermuteria Puigmartí 後，接著視食量前往 Puertecillo。",
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "貝爾慕酒小館",
+      "nameEn": "La Vermuteria del Tano"
+     },
+     "openingHours": "當日營業待確認",
+     "afterEventId": "d31-sartoria-lunch"
+    },
+    {
+     "id": "d31-puertecillo",
+     "title": "聖家堂海鮮餐廳（Puertecillo Sagrada Familia）",
+     "displayTitle": "聖家堂海鮮餐廳（Puertecillo Sagrada Familia）",
+     "description": "午餐後沿路加吃第3站；想吃海鮮時再進店，不當作另一頓完整正餐。",
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Puertecillo+Sagrada+Familia+Barcelona",
+     "mustTry": [
+      "海鮮依當日供應、料理方式與份量詢問後分食。"
+     ],
+     "note": "先核對聖家堂分店與12/31是否供餐；可依前兩站食量略過，傍晚再返宿。",
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "聖家堂海鮮餐廳",
+      "nameEn": "Puertecillo Sagrada Familia"
+     },
+     "openingHours": "當日營業待確認",
+     "afterEventId": "d31-sartoria-lunch"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-01",
+   "optionalStops": [
+    {
+     "id": "d01-mauri",
+     "title": "茂里百年甜點店（Mauri）",
+     "displayTitle": "茂里百年甜點店（Mauri）",
+     "description": "參觀米拉之家之前可先吃甜點，無固定時間；有營業且時間足夠才去。",
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Mauri+pastisseria+Barcelona",
+     "mustTry": [
+      "可看當日甜點、糕點或巧克力櫃，實際品項依現場供應。"
+     ],
+     "note": "先確認元旦營業；11:00米拉之家報到、11:30票面入場優先，時間不足就略過。",
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "茂里百年甜點店",
+      "nameEn": "Mauri"
+     },
+     "openingHours": "當日營業待確認",
+     "beforeEventId": "593680afdf45"
+    },
+    {
+     "id": "d01-paradiso",
+     "title": "天堂酒吧・晚餐後（Paradiso）",
+     "displayTitle": "天堂酒吧・晚餐後（Paradiso）",
+     "description": "出發前先確認1/1是否營業；元旦有營業就在7 Portes晚餐後前往，否則可提前改12/29或12/30擇一。",
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Paradiso+cocktail+bar+Barcelona",
+     "mustTry": [
+      "可詢問當季調酒及無酒精選項；品項依店家當日酒單。"
+     ],
+     "note": "沒有訂位或固定到店時間，視營業與候位調整。若需提前改12/29、12/30，請在出發前確認，避免元旦當天才發現未開。",
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "天堂酒吧・晚餐後",
+      "nameEn": "Paradiso"
+     },
+     "openingHours": "當日營業待確認",
+     "afterEventId": "d01-7portes-dinner",
+     "visitGroup": "paradiso-once",
+     "conditional": true
+    }
+   ]
+  },
+  {
+   "date": "2027-01-02",
+   "addEvents": [
+    {
+     "id": "d02-joncake",
+     "date": "2027-01-02",
+     "start": "2027-01-02T17:15:00+01:00",
+     "end": "2027-01-02T17:45:00+01:00",
+     "category": "甜點",
+     "title": "Jon Cake 起司蛋糕",
+     "displayTitle": "起司蛋糕名店（Jon Cake）｜必試藍起司蛋糕",
+     "transport": "",
+     "note": "",
+     "ticketIds": [],
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Jon+Cake+Carrer+de+Sant+Pere+M%C3%A9s+Baix+36+Barcelona",
+     "infoUrl": "",
+     "conditional": false,
+     "status": "免訂位・必試藍起司",
+     "statusKind": "neutral",
+     "activity": {
+      "description": "畢卡索博物館走 5–8 分鐘到 Jon Cake（Sant Pere Més Baix 36，每天 10:00–20:30），四人分一兩片，再去海洋聖母教堂散步、19:00 Sagardi 晚餐。",
+      "mustTry": [
+       "⭐ 必試：藍起司蛋糕（Tarta de queso azul）——這家店的藍起司版本用 Gorgonzola。",
+       "若當天沒有藍起司口味，點招牌 La Clásica（Parmigiano、Grana Padano、Gorgonzola、Mascarpone 四種起司，也吃得到藍起司香）。"
+      ],
+      "tips": [
+       "菜單會輪替，藍起司不一定每天有，先問 \"¿Tenéis tarta de queso azul?\"",
+       "備案：1/1 下午逛舊港時，Time Out Market（Maremagnum 二樓，每天 10:00–23:00）也有 Jon Cake 攤位。"
+      ]
+     },
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "起司蛋糕名店",
+      "nameEn": "Jon Cake"
+     }
+    }
+   ]
+  }
+ ],
+ "eventDetails": {
+  "15f19243c583": {
+   "title": "聖誕午餐（Murillo 12/25 不營業）",
+   "displayTitle": "聖誕午餐｜El Perro y la Galleta（首選・待訂）",
+   "status": "尚未訂位・12/25 營業待確認",
+   "statusKind": "warning",
+   "venue": {
+    "cityId": "madrid",
+    "nameZh": "聖誕午餐首選",
+    "nameEn": "El Perro y la Galleta"
+   },
+   "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Perro+y+la+Galleta+Claudio+Coello+1+Madrid",
+   "activity": {
+    "description": "Murillo Café 12/25 不營業、無法訂位，改找聖誕節當天有開的餐廳。首選就在阿爾卡拉門旁，吃完往北去 CSIC 也順路。",
+    "mustTry": [
+     "聖誕節可能只供應節慶套餐（Menú de Navidad），訂位時先問菜色與價格。"
+    ],
+    "tips": [
+     "首選 El Perro y la Galleta（Claudio Coello 1，約 €30／人）：出現在 2025 年「聖誕節有營業的馬德里餐廳」名單，OpenTable 可訂；今年 12/25 是否營業請先打電話或上 OpenTable 確認後再訂。",
+     "備選①Mandarin Oriental Ritz（Plaza de la Lealtad 5，就在普拉多對面）：飯店餐廳聖誕節通常有午餐套餐，價位高、需訂位。",
+     "備選②Haroma（Hotel Heritage，Diego de León 43，近 CSIC）：過去聖誕節供應早午餐，約 €120／人，資訊年份較舊。",
+     "12:45 從普拉多出發（步行約 15 分鐘），13:00–14:30 用餐；14:30 搭車往 CSIC。訂到後告訴我，我會把店家改成確定。"
+    ]
+   }
+  },
+  "e73db37f5dc9": {
+   "title": "前往聖誕午餐",
+   "displayTitle": "前往聖誕午餐（El Perro y la Galleta・待訂）",
+   "status": "",
+   "statusKind": "neutral",
+   "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Perro+y+la+Galleta+Claudio+Coello+1+Madrid"
+  },
+  "f5477f951eaa": {
+   "title": "午餐→CSIC",
+   "displayTitle": "午餐→CSIC"
+  },
+  "d30-hasta-lunch": {
+   "status": "無法訂位・現場候位（備案 Sagradas Tapas）",
+   "statusKind": "neutral",
+   "activity": {
+    "description": "午餐改為西班牙火腿、起司盤配啤酒；Sagradas Tapas 為同餐次備案，兩間擇一，不重複排餐。",
+    "tips": [
+     "無法訂位，12:30 直接到店候位。",
+     "人太多或沒開就改走 3–5 分鐘到高第大道的 Sagradas Tapas（備案）；不管吃哪間，13:30 都要結束，保留 14:00 聖家堂報到。"
+    ],
+    "mustTry": [
+     "西班牙火腿、起司拼盤配啤酒（使用者指定）；品項與供應依當日菜單。"
+    ]
+   }
+  },
+  "d29-el-glop-dinner": {
+   "status": "20:00已訂位・已綁卡",
+   "statusKind": "confirmed",
+   "reservation": {
+    "id": "REGLOP",
+    "title": "El Glop Plaça Catalunya｜晚餐",
+    "date": "2026-12-29",
+    "time": "20:00",
+    "report": "提早 10 分鐘到店",
+    "status": "已訂位 · 已綁信用卡",
+    "statusKind": "confirmed",
+    "note": "依團員訂位總表（2026/12/08）：12/29 20:00 四位。",
+    "files": [],
+    "url": "",
+    "platform": "CoverManager",
+    "address": "C/ de Casp 21, L'Eixample, 08010 Barcelona",
+    "phone": "+34 635 53 57 33",
+    "email": "braseria@grupelglop.com",
+    "fee": 40,
+    "deadline": "2026-12-28T20:00:00+01:00",
+    "cancelRule": "須提前至少 24 小時取消或修改；逾時取消或 No-show 每人扣 €10（共 €40）。",
+    "hold": "座位只保留 15 分鐘",
+    "prepaid": "已綁信用卡（12/28 20:00 後取消或 No-show 扣 €40）",
+    "cardPending": false
+   }
+  },
+  "d01-lunch-options": {
+   "mealOptions": [
+    {
+     "id": "RMARGHERITA",
+     "title": "午餐候選・13:45已訂位（Margherita）",
+     "start": "2027-01-01T13:45:00+01:00",
+     "displayTime": "13:45 訂位・兩間擇一",
+     "category": "午餐候選・擇一",
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "午餐候選・13:45已訂位",
+      "nameEn": "Margherita"
+     },
+     "reservation": {
+      "id": "RMARGHERITA",
+      "title": "餐廳（Margherita）｜元旦午餐候選",
+      "date": "2027-01-01",
+      "time": "13:45",
+      "report": "提早 10 分鐘到店",
+      "status": "已訂位 · 已綁信用卡",
+      "statusKind": "confirmed",
+      "note": "依訂位總表：13:45 四位，信用卡已補上。與 14:00 El Furacu 擇一：選 El Furacu 就必須在 1/1 09:45 前取消 Margherita，否則扣 €80。",
+      "files": [],
+      "url": "",
+      "platform": "CoverManager",
+      "address": "C/ del Rosselló 253, 08008 Barcelona",
+      "phone": "+34 936 11 56 67",
+      "email": "info@ristorantemargheritabcn.com",
+      "fee": 80,
+      "deadline": "2027-01-01T09:45:00+01:00",
+      "cancelRule": "須提前至少 4 小時取消或修改；逾時取消或 No-show 每人扣 €20（共 €80）。",
+      "hold": "座位只保留 15 分鐘",
+      "prepaid": "已綁信用卡（1/1 09:45 後取消或 No-show 扣 €80）",
+      "cardPending": false
+     },
+     "status": "已訂位・午餐擇一",
+     "statusKind": "confirmed",
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Margherita+Barcelona",
+     "activity": {
+      "description": "13:45 已訂位（使用者確認）；與另一間午餐候選擇一。",
+      "mustTry": [
+       "未指定必點菜，依當日菜單與食量選擇。"
+      ],
+      "tips": [
+       "確認訂位分店、姓名、人數與取消條款。"
+      ]
+     }
+    },
+    {
+     "id": "RFURACU",
+     "title": "午餐候選・14:00已訂位（El Furacu Restaurant）",
+     "start": "2027-01-01T14:00:00+01:00",
+     "displayTime": "14:00 訂位・兩間擇一",
+     "category": "午餐候選・擇一",
+     "venue": {
+      "cityId": "barcelona",
+      "nameZh": "午餐候選・14:00已訂位",
+      "nameEn": "El Furacu Restaurant"
+     },
+     "reservation": {
+      "id": "RFURACU",
+      "title": "餐廳（El Furacu Restaurant）｜元旦午餐候選",
+      "date": "2027-01-01",
+      "time": "14:00",
+      "report": "提早 10 分鐘到店",
+      "status": "已訂位 · 訂位總表",
+      "statusKind": "confirmed",
+      "note": "依團員訂位總表（2026/12/08）：14:00 四位，可在 TheFork 免費取消。與 13:45 Margherita 擇一。",
+      "files": [],
+      "url": "",
+      "platform": "TheFork",
+      "address": "Girona 52, 08009 Barcelona",
+      "phone": "",
+      "email": "",
+      "fee": 0,
+      "deadline": null,
+      "cancelRule": "可透過 TheFork 修改或取消，無違約金。",
+      "hold": "",
+      "prepaid": "",
+      "cardPending": false
+     },
+     "status": "已訂位・午餐擇一",
+     "statusKind": "confirmed",
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Furacu+Restaurant+Barcelona",
+     "activity": {
+      "description": "14:00 已訂位（使用者確認）；與另一間午餐候選擇一。",
+      "mustTry": [
+       "未指定必點菜，依當日菜單與食量選擇。"
+      ],
+      "tips": [
+       "確認訂位分店、姓名、人數與取消條款。"
+      ]
+     }
+    }
+   ],
+   "status": "2間已訂位・午餐擇一"
+  },
+  "02a9956e2777": {
+   "start": "2026-12-31T13:15:00+01:00",
+   "end": "2026-12-31T14:00:00+01:00",
+   "category": "餐前小酌",
+   "title": "Bodega Quimet 餐前 vermut",
+   "displayTitle": "格拉西亞區塔帕斯酒館（Bodega Quimet Gràcia）｜餐前 vermut・可略過",
+   "status": "可略過・現場",
+   "statusKind": "conditional",
+   "activity": {
+    "description": "14:15 有 Sartoria 披薩午餐，這站只喝一杯 vermut 配一小盤罐頭海鮮，當作西班牙人的「餐前酒時間」。",
+    "mustTry": [
+     "一杯 vermut＋一小盤罐頭海鮮就好，留胃給披薩。"
+    ],
+    "tips": [
+     "14:00 前離開，步行到 Sartoria；累了可以直接略過、先去披薩店附近散步。"
+    ]
+   }
+  },
+  "d31-food-walk": {
+   "start": "2026-12-31T15:45:00+01:00",
+   "title": "格拉西亞區散步｜vermut 小館有空再去",
+   "displayTitle": "格拉西亞區散步｜vermut 小館有空再去",
+   "status": "彈性・依食量",
+   "statusKind": "conditional",
+   "activity": {
+    "description": "披薩午餐後在 Gràcia 散步消化；Vermuteria Puigmartí、La Vermuteria del Tano、Puertecillo 改為有空、吃得下再去，17:45 前返回飯店準備跨年。",
+    "tips": [
+     "午餐吃得很飽就只散步，不必每間都去。",
+     "先確認 12/31 各店實際營業。"
+    ]
+   }
+  },
+  "d02-born-stroll": {
+   "start": "2027-01-02T17:45:00+01:00"
+  }
+ },
+ "planningReminders": [
+  {
+   "id": "xmas-lunch-0125",
+   "title": "訂 12/25 聖誕午餐（Murillo 當天不營業）",
+   "note": "首選 El Perro y la Galleta（Claudio Coello 1，OpenTable），先確認 12/25 有營業；備選 Mandarin Oriental Ritz、Haroma。訂到後更新行程。",
+   "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Perro+y+la+Galleta+Claudio+Coello+1+Madrid"
+  },
+  {
+   "id": "choose-newyear-lunch",
+   "title": "1/1午餐訂位擇一，處理未使用訂位",
+   "note": "Margherita 13:45（已綁卡，1/1 09:45 後取消扣 €80）與 El Furacu 14:00（TheFork，免費取消）兩間擇一；選 El Furacu 就要在 1/1 09:45 前取消 Margherita。",
+   "mapUrl": ""
+  },
+  {
+   "id": "palau-picasso-booking",
+   "title": "12/31 10:00 搶奎爾宮 1/2 門票，再銜接畢卡索",
+   "note": "奎爾宮1/2尚未購票：官方規定前一個週四西班牙時間 10:00 開放預約，也就是 12/31（四）10:00（台灣 17:00）。行程目標13:00，畢卡索15:30亦未購；放票後可調整，午餐可略過。19:00 Sagardi已訂位。",
+   "mapUrl": "https://inici.palauguell.cat/en/",
+   "date": "2026-12-31",
+   "calendar": true
+  }
+ ],
+ "todoUpdates": [
+  {
+   "matchTitle": "Prado與奎爾宮仍待購票",
+   "title": "奎爾宮與畢卡索仍待購票（Prado已購）",
+   "note": "Prado 已購（12/26 15:45）。1/2 奎爾宮13:00、畢卡索15:30 皆為未購彈性目標；奎爾宮官方規定前一個週四西班牙時間 10:00 開放預約，也就是 12/31（四）10:00（台灣 17:00）。",
+   "url": "https://inici.palauguell.cat/en/"
+  }
+ ]
+}

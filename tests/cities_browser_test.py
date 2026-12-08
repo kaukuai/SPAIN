@@ -64,7 +64,7 @@ try:
         expect(page.locator('.timeline')).not_to_contain_text('Tabernnus')
         expect(page.locator('.timeline')).not_to_contain_text('El Nacional')
         expect(page.locator('#event-d29-el-glop-dinner')).to_contain_text('20:00')
-        expect(page.locator('#event-d29-el-glop-dinner .badge')).to_contain_text('待補信用卡')  # booking sheet 2026-12-08
+        expect(page.locator('#event-d29-el-glop-dinner .badge')).to_contain_text('已訂位')  # booking sheet 2026-12-08, card added
         expect(page.locator('#event-d29-carrefour')).to_contain_text('家樂福')
         page.locator('#event-d29-carrefour summary').click()
         expect(page.locator('#event-d29-carrefour')).to_contain_text('23:30')
@@ -73,7 +73,7 @@ try:
         meal_color=page.locator('#event-d29-el-glop-dinner .event-content').evaluate('el=>getComputedStyle(el).backgroundColor')
         lodging_color=page.locator('#event-d29-return-hotel .event-content').evaluate('el=>getComputedStyle(el).backgroundColor')
         assert meal_color!=lodging_color
-        checks.append('12/29取消機場午餐、20:00 El Glop待補信用卡與飯後家樂福，住宿／餐飲有不同顏色及文字')
+        checks.append('12/29取消機場午餐、20:00 El Glop已訂（已綁卡）與飯後家樂福，住宿／餐飲有不同顏色及文字')
 
         page.locator('[data-action="day"][data-date="2026-12-30"]').click()
         expect(page.locator('.timeline')).to_contain_text('Forn de pa Puiggròs 1')
@@ -106,19 +106,18 @@ try:
         expect(page.locator('#event-d01-7portes-dinner .time-rail strong')).to_have_text('19:00')  # booking sheet 2026-12-08
         expect(page.locator('#event-d01-7portes-dinner .badge')).to_contain_text('已訂位')
         expect(page.locator('#stop-d01-paradiso')).to_contain_text('Paradiso')
-        page.locator('#stop-d01-sartoria summary').click()
-        with page.expect_download() as download_info:
-            page.locator('#stop-d01-sartoria [data-action="calendar"]').click()
-        download=download_info.value
-        calendar=Path(download.path()).read_text()
-        assert 'DTSTART;VALUE=DATE:20261201' in calendar
-        assert 'Sartoria Panatieri' in calendar.replace('\n ','')
+        # Sartoria is no longer a 1/1 alternative: it is booked for 12/31 14:15 (user, 2026-12-08)
+        assert page.locator('#stop-d01-sartoria').count()==0
+        page.locator('[data-action="day"][data-date="2026-12-31"]').click()
+        expect(page.locator('#event-d31-sartoria-lunch .time-rail strong')).to_have_text('14:15')
+        expect(page.locator('#event-d31-sartoria-lunch .badge')).to_contain_text('已訂位')
+        page.locator('[data-action="day"][data-date="2027-01-01"]').click()
         for width in [320,390,768,1280]:
             page.set_viewport_size({'width':width,'height':844})
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
         page.set_viewport_size({'width':390,'height':844})
         page.screenshot(path=str(ROOT/'artifacts/newyear-dining-mobile.png'),full_page=True)
-        checks.append('元旦Mauri在米拉前，兩筆已訂午餐同框擇一、19:00七扇門與Paradiso可查看；12/1訂位行事曆可下載')
+        checks.append('元旦Mauri在米拉前，兩筆已訂午餐同框擇一、19:00七扇門與Paradiso可查看；Sartoria 改為 12/31 14:15 已訂午餐')
 
         page.locator('[data-action="day"][data-date="2027-01-02"]').click()
         expect(page.locator('#stop-d02-galisteo')).to_contain_text('Restaurant Galisteo')
@@ -143,7 +142,7 @@ try:
         page.locator('.nav-item[data-tab="tickets"]').click()
         page.locator('#ticket-search').fill('REGLOP')
         expect(page.locator('.ticket-card')).to_contain_text('El Glop')
-        expect(page.locator('.ticket-card')).to_contain_text('待補信用卡')
+        expect(page.locator('.ticket-card')).to_contain_text('已綁信用卡')
         for tid,time in [('RMARGHERITA','13:45'),('RFURACU','14:00'),('R7PORTES','19:00'),('P02','13:00彈性目標'),('P03','15:30彈性目標'),('RSAGARDI','19:00')]:
             page.locator('#ticket-search').fill(tid)
             expect(page.locator('.ticket-card .ticket-time')).to_have_text(time)
@@ -169,7 +168,7 @@ try:
         expect(page.locator('#city-overview')).to_contain_text('El Furacu Restaurant')
         expect(page.locator('#city-overview')).to_contain_text('Mauri')
         page.locator('.nav-item[data-tab="trip"]').click()
-        expect(page.locator('.planning-reminders')).to_contain_text('12/1')
+        expect(page.locator('.planning-reminders')).to_contain_text('12/25 聖誕午餐')
         checks.append('飛航模式重新開啟仍可查看新日期、餐飲及可點選的城市總覽')
         browser.close()
 finally:

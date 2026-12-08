@@ -30,12 +30,12 @@ test('Untimed visits stay next to the correct meal or attraction in the city ove
   const lunchIndices=entries('2027-01-01').map((e,i)=>e.stop.reservation?.id==='RMARGHERITA'||e.stop.reservation?.id==='RFURACU'?i:-1).filter(i=>i>=0);
   assert.equal(lunchIndices.length,2);
   assert.ok(lunchIndices[0]<lunchIndices[1]);
-  const sartoria=jan1.findIndex(s=>s.includes('Sartoria'));
-  assert.ok(sartoria>lunchIndices[1]&&sartoria<jan1.findIndex(s=>s.includes('Port Vell')));
+  assert.equal(jan1.findIndex(s=>s.includes('Sartoria')),-1,'Sartoria moved to a booked 12/31 lunch');
   const dec31=names('2026-12-31');
+  assert.ok(dec31.findIndex(s=>s.includes('Bodega Quimet'))<dec31.findIndex(s=>s.includes('Sartoria')));
   const route=['Vermuteria Puigmartí','La Vermuteria del Tano','Puertecillo Sagrada Familia'].map(name=>dec31.findIndex(s=>s.includes(name)));
   assert.ok(route[0]<route[1]&&route[1]<route[2]);
-  assert.ok(route[0]>dec31.findIndex(s=>s.includes('Bodega Quimet')));
+  assert.ok(route[0]>dec31.findIndex(s=>s.includes('Sartoria')),'vermouth bars come after the pizza lunch');
   const jan2=names('2027-01-02');
   assert.ok(jan2.findIndex(s=>s.includes('Galisteo'))<jan2.findIndex(s=>s.includes('地下教堂')));
   for(const date of ['2026-12-29','2026-12-30','2027-01-01']) {
@@ -54,17 +54,17 @@ test('Restaurant updates preserve a device PDF while adding both alternatives an
   assert.equal(merged.tickets.find(t=>t.id==='R7PORTES').time,'19:00');
   const lunch=merged.days.find(d=>d.date==='2027-01-01').events.find(e=>e.mealOptions?.length);
   assert.deepEqual(lunch.ticketIds,['RMARGHERITA','RFURACU']);
-  assert.equal(merged.planningReminders[0].date,'2026-12-01');
+  assert.equal(merged.planningReminders[0].id,'xmas-lunch-0125');
   assert.equal(privateTrip.tickets.length,1);
 });
 
-test('The one-month booking reminder is an importable all-day December 1 event',()=>{
-  const reminder=trip.planningReminders.find(r=>r.id==='sartoria-booking-0101');
+test('The Palau Güell booking reminder is an importable all-day December 31 event',()=>{
+  const reminder=trip.planningReminders.find(r=>r.id==='palau-picasso-booking');
   const ics=calendarText({...reminder,note:reminder.note+'\n備註,分號;反斜線\\'},new Date('2026-10-21T01:00:00Z'));
   const unfolded=ics.replace(/\r\n /g,'');
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'));
-  assert.match(unfolded,/DTSTART;VALUE=DATE:20261201\r\n/);
-  assert.match(unfolded,/DTEND;VALUE=DATE:20261202\r\n/);
+  assert.match(unfolded,/DTSTART;VALUE=DATE:20261231\r\n/);
+  assert.match(unfolded,/DTEND;VALUE=DATE:20270101\r\n/);
   assert.match(unfolded,/DTSTAMP:20261021T010000Z/);
   assert.ok(unfolded.includes('\\n備註\\,分號\\;反斜線\\\\'));
   assert.ok(ics.split('\r\n').every(line=>new TextEncoder().encode(line).length<=75));

@@ -81,7 +81,7 @@ test('Older packs gain new dates and the confirmed dinner while keeping their PD
   assert.equal(result.days.length,13);
   assert.equal(result.hotels,privateTrip.hotels);
   assert.deepEqual(result.tickets.find(t=>t.id==='F01').files,[{assetId:'local-pdf'}]);
-  assert.equal(result.tickets.find(t=>t.id==='REGLOP').status,'待補信用卡 · 訂位未完成'); // booking sheet 2026-12-08
+  assert.equal(result.tickets.find(t=>t.id==='REGLOP').status,'已訂位 · 已綁信用卡'); // booking sheet 2026-12-08, card added
   assert.deepEqual(result.days[0].events[0].ticketIds,['F01']);
   assert.equal(result.ticketReview.status,'current');
   assert.equal(privateTrip.tickets.length,1);
