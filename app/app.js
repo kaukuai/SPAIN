@@ -11,7 +11,7 @@ import { TeamSync } from './sync.js';
 import { LODGING, lodgingKey } from './lodging-data.js';
 import { guideFor, guideQuests } from './place-guide.js';
 import { cpWishes } from './cp-data.js';
-import { locate, eventCity, bookingStatus, bookingOverview, hotelLink, directionsFor, CITY_NAMES } from './navigation.js';
+import { locate, eventCity, bookingStatus, bookingOverview, cancelInfo, deadlineLabel, hotelLink, directionsFor, CITY_NAMES } from './navigation.js';
 import { PARTY } from './world/team.js';
 import { emptyToolsState, toolsPage, makeExpense, settleText, fetchToolWeather, fetchRate } from './tools.js';
 
@@ -123,7 +123,23 @@ function navChip(e) {
 }
 function bookingBadge(e) {
   const b=bookingStatus(e); if(!b) return '';
-  return `<span class="book book-${b.kind}">${b.icon} ${esc(b.label)}</span>`;
+  const c=cancelInfo(e);
+  return `<span class="book book-${b.kind}">${b.icon} ${esc(b.label)}</span>${c?.fee?`<span class="book book-fee" title="${esc(c.rule)}">💳 違約金 €${c.fee}</span>`:''}`;
+}
+// When the free-cancel window closes, relative to now.
+function deadlineState(iso) {
+  if(!iso) return '';
+  const ms=Date.parse(iso)-Number(now());
+  if(ms<=0) return '<b class="dl-past">已過免費取消期限</b>';
+  const h=ms/36e5; return h<48?`<b class="dl-soon">剩 ${Math.max(1,Math.round(h))} 小時</b>`:`還有 ${Math.round(h/24)} 天`;
+}
+function reservationBlock(e) {
+  const c=cancelInfo(e); if(!c) return '';
+  const tel=c.phone?`<a href="tel:${esc(c.phone.replace(/\s/g,''))}">${esc(c.phone)}</a>`:'';
+  const mail=c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'';
+  const head=c.cardPending?'<p class="resv-warn">💳 <b>訂位尚未完成：</b>確認信提示要補填信用卡，補卡後才算訂到。</p>':'';
+  const fee=c.fee?`<p class="resv-fee">⚠️ <b>違約金 €${c.fee}</b>${c.deadline?`：<b>${esc(deadlineLabel(c.deadline))}</b> 前可免費取消（${deadlineState(c.deadline)}）`:''}</p>`:'<p class="resv-free">✅ 可免費取消</p>';
+  return `<div class="activity-block resv-block"><h4>訂位資訊</h4>${head}${fee}<dl class="resv-dl">${c.time?`<dt>時間</dt><dd>${esc(c.time)}・四位</dd>`:''}${c.platform?`<dt>訂位管道</dt><dd>${esc(c.platform)}（編號見確認信）</dd>`:''}${c.prepaid?`<dt>預付</dt><dd>${esc(c.prepaid)}</dd>`:''}<dt>取消規定</dt><dd>${esc(c.rule)}</dd>${c.hold?`<dt>注意</dt><dd>${esc(c.hold)}</dd>`:''}${c.extra?`<dt>座位</dt><dd>${esc(c.extra)}</dd>`:''}${c.address?`<dt>地址</dt><dd>${esc(c.address)}</dd>`:''}${tel||mail?`<dt>聯絡</dt><dd>${[tel,mail].filter(Boolean).join('<br>')}</dd>`:''}</dl></div>`;
 }
 function eventActions(e) {
   return `<div class="actions">${navButtons(e)}${e.ticketPlan?extLink(e.ticketPlan.url,'購票／官方資訊 ↗'):''}${ticketAction(e)}</div>`;
@@ -169,7 +185,7 @@ function activityDetails(e) {
   const mustTry=g?.kind==='food'?(info.mustTry||[]).filter(x=>!PLACEHOLDER_TRY.test(x)):info.mustTry;
   const list=(items,label)=>items?.length?`<div class="activity-block"><h4>${label}</h4><ul>${items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></div>`:'';
   const choices=e.mealOptions?.length?`<div class="meal-options"><h4>已訂午餐・兩間擇一</h4>${e.mealOptions.map(option=>`<article class="meal-option"><h4>${esc(option.title)}</h4><p>${esc(option.displayTime)}</p>${badge(option)}${bookingBadge({...option,category:e.category})}${activityDetails(option)}<div class="actions">${navLink(directionsFor(option.mapUrl),'🧭 導航到這間')}${navLink(option.mapUrl,'地圖位置 ↗','inline-link')}</div></article>`).join('')}</div>`:'';
-  return `<div class="activity-details">${info.description?`<div class="activity-block"><h4>活動資訊</h4><p>${esc(info.description)}</p></div>`:''}${choices}${guideHtml(key)}${list(info.highlights,'參觀重點')}${list(mustTry,g?.kind==='food'?'我們這餐的計畫':'必點／推薦')}${info.openingHours?`<div class="activity-block"><h4>營業資訊</h4><p>${esc(info.openingHours)}</p></div>`:''}${list(info.tips,'注意事項')}${info.photoTip?`<div class="activity-block"><h4>拍照提示</h4><p>${esc(info.photoTip)}</p></div>`:''}</div>`;
+  return `<div class="activity-details">${info.description?`<div class="activity-block"><h4>活動資訊</h4><p>${esc(info.description)}</p></div>`:''}${reservationBlock(e)}${choices}${guideHtml(key)}${list(info.highlights,'參觀重點')}${list(mustTry,g?.kind==='food'?'我們這餐的計畫':'必點／推薦')}${info.openingHours?`<div class="activity-block"><h4>營業資訊</h4><p>${esc(info.openingHours)}</p></div>`:''}${list(info.tips,'注意事項')}${info.photoTip?`<div class="activity-block"><h4>拍照提示</h4><p>${esc(info.photoTip)}</p></div>`:''}</div>`;
 }
 function optionalStops(day, stops=(day.optionalStops||[]).filter(stop=>!stop.beforeEventId&&!stop.afterEventId), anchored=false) {
   if(!stops.length)return '';
@@ -295,10 +311,11 @@ function quickNav(current,next) {
 }
 function bookingCard() {
   const list=bookingOverview(data());
-  const groups=[['todo','⚠️ 尚未訂位，記得處理'],['unconfirmed','❔ 未確認訂位'],['walkin','🚶 不能訂位，現場排隊'],['booked','✅ 已訂位'],['open','🙂 免訂位・直接去']];
+  const groups=[['card','💳 待補信用卡（訂位未完成）'],['todo','⚠️ 尚未訂位，記得處理'],['unconfirmed','❔ 未確認訂位'],['walkin','🚶 不能訂位，現場排隊'],['booked','✅ 已訂位'],['open','🙂 免訂位・直接去']];
+  const risky=list.filter(x=>x.cancel?.fee).sort((a,b)=>String(a.cancel.deadline).localeCompare(String(b.cancel.deadline)));
   const counts=Object.fromEntries(groups.map(([k])=>[k,list.filter(x=>x.kind===k).length]));
-  return `<section class="settings-card booking-card"><h2>🍽️ 餐廳訂位總覽</h2><div class="book-summary">${groups.slice(0,4).map(([k,l])=>`<span class="book book-${k}">${l.split(' ')[0]} ${counts[k]}</span>`).join('')}</div>
-    ${groups.filter(([k])=>counts[k]).map(([k,l])=>`<details ${k==='todo'||k==='unconfirmed'?'open':''}><summary>${l}（${counts[k]}）</summary><ul class="book-list">${list.filter(x=>x.kind===k).map(x=>`<li><button class="text-button" data-action="day" data-date="${x.date}">${x.date.slice(5).replace('-','/')} ${esc(x.time)}</button><span><b>${esc(x.en)}</b><small>${esc(x.name)}・${esc(x.category)}</small></span>${navLink(directionsFor(x.mapUrl||''),'🧭','nav-chip')}</li>`).join('')}</ul></details>`).join('')}
+  return `<section class="settings-card booking-card"><h2>🍽️ 餐廳訂位總覽</h2>${risky.length?`<div class="resv-risk"><h3>⚠️ 行程有變動時，先處理這幾間</h3><p class="caption">有綁卡或違約金，超過期限取消或沒出現會被扣款。</p><ul>${risky.map(x=>`<li><button class="text-button" data-action="day" data-date="${x.date}"><b>${esc(x.en||x.name)}</b>　${esc(shortDate(x.date))} ${esc(x.time)}</button><span>💳 €${x.cancel.fee}${x.cancel.cardPending?'・待補卡':''}${x.cancel.prepaid?'・已預授權':''}</span><small>${x.cancel.deadline?`${esc(deadlineLabel(x.cancel.deadline))} 前免費取消・${deadlineState(x.cancel.deadline)}`:esc(x.cancel.rule)}</small></li>`).join('')}</ul></div>`:''}<div class="book-summary">${groups.slice(0,5).map(([k,l])=>`<span class="book book-${k}">${l.split(' ')[0]} ${counts[k]}</span>`).join('')}</div>
+    ${groups.filter(([k])=>counts[k]).map(([k,l])=>`<details ${k==='todo'||k==='unconfirmed'||k==='card'?'open':''}><summary>${l}（${counts[k]}）</summary><ul class="book-list">${list.filter(x=>x.kind===k).map(x=>`<li><button class="text-button" data-action="day" data-date="${x.date}">${x.date.slice(5).replace('-','/')} ${esc(x.time)}</button><span><b>${esc(x.en)}</b><small>${esc(x.name)}・${esc(x.category)}</small></span>${navLink(directionsFor(x.mapUrl||''),'🧭','nav-chip')}</li>`).join('')}</ul></details>`).join('')}
     <p class="caption">依行程備註判斷；實際訂位以餐廳確認信為準。</p></section>`;
 }
 function updatesPanel() {

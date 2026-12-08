@@ -91,6 +91,7 @@ export function bookingStatus(e) {
   if (!isMeal) return null;
   if (!e.venue && !e.reservation) return null;
   const text = [e.status, e.note, e.description, e.activity?.description, ...(e.activity?.tips || []), e.reservation?.status].filter(Boolean).join(' ');
+  if (e.reservation?.cardPending) return { kind: 'card', label: '待補信用卡・訂位未完成', icon: '💳' };
   if (e.reservation) return { kind: 'booked', label: '已訂位', icon: '✅' };
   if (/尚未訂|未訂位|四位未訂|待訂|開始查位|需訂位/.test(text)) return { kind: 'todo', label: '尚未訂位', icon: '⚠️' };
   if (/無法訂位|無法預訂|不接受訂位|現場候位|先到排隊/.test(text)) return { kind: 'walkin', label: '不能訂・現場排隊', icon: '🚶' };
@@ -100,6 +101,17 @@ export function bookingStatus(e) {
   return { kind: 'open', label: '未訂位・現場用餐', icon: '🙂' };
 }
 
+// Cancellation terms of a reservation: penalty, free-cancel deadline and contact (null = no booking).
+export function cancelInfo(e) {
+  const r = e?.reservation; if (!r) return null;
+  return { fee: Number(r.fee) || 0, deadline: r.deadline || null, rule: r.cancelRule || '', hold: r.hold || '', prepaid: r.prepaid || '', cardPending: !!r.cardPending, platform: r.platform || '', address: r.address || '', phone: r.phone || '', email: r.email || '', extra: r.extra || '', time: r.time || '' };
+}
+// "12/26（六）01:00" in the restaurant's local time.
+export function deadlineLabel(iso) {
+  if (!iso) return '';
+  const wd = '日一二三四五六'[new Date(iso.slice(0, 10) + 'T12:00:00Z').getUTCDay()];
+  return `${+iso.slice(5, 7)}/${+iso.slice(8, 10)}（${wd}）${iso.slice(11, 16)}`;
+}
 // Every dining stop of the trip with its booking state, for the overview list.
 export function bookingOverview(trip) {
   const out = [];
@@ -107,7 +119,7 @@ export function bookingOverview(trip) {
     for (const e of day.events) {
       for (const c of e.mealOptions?.length ? e.mealOptions.map(o => ({ ...e, ...o, category: e.category, activity: { ...e.activity, ...o.activity } })) : [e]) {
         const b = bookingStatus(c);
-        if (b && c.venue) out.push({ date: day.date, time: (c.start || e.start).slice(11, 16), name: c.venue.nameZh?.split(/[・／]/)[0] || c.venue.nameEn, en: c.venue.nameEn, key: `${c.venue.cityId}|${c.venue.nameEn}`, category: e.category, mapUrl: c.mapUrl || e.mapUrl, ...b });
+        if (b && c.venue) out.push({ date: day.date, time: c.reservation?.time || (c.start || e.start).slice(11, 16), name: c.venue.nameZh?.split(/[・／]/)[0] || c.venue.nameEn, en: c.venue.nameEn, key: `${c.venue.cityId}|${c.venue.nameEn}`, category: e.category, mapUrl: c.mapUrl || e.mapUrl, cancel: cancelInfo(c), ...b });
       }
     }
     for (const s of day.optionalStops || []) {

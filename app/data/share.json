@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026-11-24-v1",
+  "version": "2026-12-08-v1",
   "title": "西班牙・口袋旅程",
   "timezone": "Europe/Madrid",
   "people": 4,
@@ -1071,7 +1071,29 @@
             "nameZh": "傳統西班牙餐廳",
             "nameEn": "Los Galayos"
           },
-          "cityId": "madrid"
+          "cityId": "madrid",
+          "reservation": {
+            "id": "RGALAYOS",
+            "title": "傳統西班牙餐廳（Los Galayos）｜晚餐",
+            "date": "2026-12-25",
+            "time": "19:00",
+            "report": "提早 10 分鐘到店",
+            "status": "已訂位 · 訂位總表",
+            "statusKind": "confirmed",
+            "note": "依團員訂位總表（2026/12/08）：12/25 19:00 四位。",
+            "files": [],
+            "url": "",
+            "platform": "TheFork",
+            "address": "Calle de Botoneras 5, 28012 Madrid",
+            "phone": "",
+            "email": "",
+            "fee": 0,
+            "deadline": null,
+            "cancelRule": "可透過 TheFork 修改或取消，未設定違約金。",
+            "hold": "",
+            "prepaid": "",
+            "cardPending": false
+          }
         },
         {
           "id": "2015cff95fc2",
@@ -1350,7 +1372,29 @@
             "nameZh": "波丁烤乳豬餐廳",
             "nameEn": "Botín"
           },
-          "cityId": "madrid"
+          "cityId": "madrid",
+          "reservation": {
+            "id": "RBOTIN",
+            "title": "波丁烤乳豬餐廳（Botín）｜午餐",
+            "date": "2026-12-26",
+            "time": "13:00",
+            "report": "提早 10 分鐘到店",
+            "status": "已訂位 · 訂位總表",
+            "statusKind": "confirmed",
+            "note": "依團員訂位總表（2026/12/08）：12/26 13:00 四位。",
+            "files": [],
+            "url": "",
+            "platform": "TheFork",
+            "address": "Calle de Cuchilleros 17, 28005 Madrid",
+            "phone": "",
+            "email": "",
+            "fee": 100,
+            "deadline": "2026-12-26T01:00:00+01:00",
+            "cancelRule": "12/26 01:00 前可免費取消；逾時取消或 No-show 扣款 €100。",
+            "hold": "",
+            "prepaid": "已預先綁定信用卡預授權 €100（每人 €25）",
+            "cardPending": false
+          }
         },
         {
           "id": "1e93e75d8dab",
@@ -1656,7 +1700,30 @@
             "nameZh": "老牌塔帕斯酒館",
             "nameEn": "El Rinconcillo"
           },
-          "cityId": "sevilla"
+          "cityId": "sevilla",
+          "reservation": {
+            "id": "RRINCONCILLO",
+            "title": "老牌塔帕斯酒館（El Rinconcillo）｜晚餐",
+            "date": "2026-12-26",
+            "time": "22:30",
+            "report": "提早 10 分鐘到店",
+            "status": "已訂位 · 訂位總表",
+            "statusKind": "confirmed",
+            "note": "依團員訂位總表（2026/12/08）：12/26 22:30 四位。",
+            "files": [],
+            "url": "",
+            "platform": "CoverManager",
+            "address": "C. Gerona 40, 41003 Sevilla",
+            "phone": "+34 628 15 09 95",
+            "email": "reservas@elrinconcillo.es",
+            "fee": 40,
+            "deadline": "2026-12-25T22:30:00+01:00",
+            "cancelRule": "須提前至少 24 小時取消或修改；逾時取消或 No-show 每人扣 €10（共 €40）。",
+            "hold": "座位只保留 10 分鐘",
+            "prepaid": "",
+            "cardPending": false,
+            "extra": "訂的是餐廳用餐區：用餐區不供應 Tapas，Tapas 只在吧檯區且不能預約（可點整份 ración）。"
+          }
         },
         {
           "id": "aa05f20049ef",
@@ -1999,7 +2066,29 @@
             "nameZh": "塔帕斯餐廳",
             "nameEn": "Bar Postiguillo Tapas"
           },
-          "cityId": "sevilla"
+          "cityId": "sevilla",
+          "reservation": {
+            "id": "RPOSTIGUILLO",
+            "title": "塔帕斯餐廳（El Postiguillo）｜午餐",
+            "date": "2026-12-27",
+            "time": "13:00",
+            "report": "提早 10 分鐘到店",
+            "status": "已訂位 · 訂位總表",
+            "statusKind": "confirmed",
+            "note": "依團員訂位總表（2026/12/08）：12/27 13:00 四位。",
+            "files": [],
+            "url": "",
+            "platform": "TheFork",
+            "address": "Calle Dos de Mayo 4, 41001 Sevilla",
+            "phone": "",
+            "email": "",
+            "fee": 0,
+            "deadline": null,
+            "cancelRule": "可透過 TheFork 修改或取消，無違約金。",
+            "hold": "",
+            "prepaid": "",
+            "cardPending": false
+          }
         },
         {
           "id": "87c5a73787e8",
@@ -2272,8 +2361,8 @@
           "mapUrl": "https://www.google.com/maps/search/?api=1&query=Restaurante+El+Pase%C3%ADllo+Sevilla",
           "infoUrl": "",
           "conditional": false,
-          "status": "尚未訂位",
-          "statusKind": "warning",
+          "status": "19:30已訂位・訂位總表",
+          "statusKind": "confirmed",
           "displayTitle": "墨魚燉飯餐廳（Restaurante El Paseíllo）｜晚餐",
           "activity": {
             "description": "12/27 19:30四位晚餐目標，尚未訂位",
@@ -2281,8 +2370,8 @@
               "墨魚燉飯（待確認）"
             ],
             "tips": [
-              "12/27 19:30四位晚餐目標，尚未訂位；想吃墨魚燉飯，菜單供應與米飯預訂需餐廳確認。使用者提供僅提前一個月開放，11/27開始查位；精確放位時間未核。18:00–19:00佛朗明哥後前往，20:45結帳目標，回住宿準備隔日08:00巴士。",
-              "主選El Paseíllo19:30四位未訂；11/27開始查位，墨魚燉飯待確認。備選須另確認，不能當已訂。20:45結帳返宿。",
+              "已訂 12/27 19:30 四位（訂位總表，CoverManager）；座位只保留 15 分鐘、用餐上限 2 小時。18:00–19:00 佛朗明哥後前往，20:45 結帳回住宿準備隔日 08:00 巴士。",
+              "想吃墨魚燉飯（arroz negro）：米飯類可能需現點等候，入座先問。",
               "推薦餐點依既有美食指南；價格、當日供應與過敏原請點餐前向店家確認。"
             ]
           },
@@ -2291,7 +2380,29 @@
             "nameZh": "墨魚燉飯餐廳",
             "nameEn": "Restaurante El Paseíllo"
           },
-          "cityId": "sevilla"
+          "cityId": "sevilla",
+          "reservation": {
+            "id": "RPASEILLO",
+            "title": "墨魚燉飯餐廳（Restaurante El Paseíllo）｜晚餐",
+            "date": "2026-12-27",
+            "time": "19:30",
+            "report": "提早 10 分鐘到店",
+            "status": "已訂位 · 訂位總表",
+            "statusKind": "confirmed",
+            "note": "依團員訂位總表（2026/12/08）：12/27 19:30 四位。",
+            "files": [],
+            "url": "",
+            "platform": "CoverManager",
+            "address": "Calle General Polavieja 4, Sevilla",
+            "phone": "+34 955 38 66 62",
+            "email": "elpaseillosevilla@gmail.com",
+            "fee": 0,
+            "deadline": null,
+            "cancelRule": "無法出席請儘早透過確認信連結取消，無違約金。",
+            "hold": "座位只保留 15 分鐘；用餐上限 2 小時",
+            "prepaid": "",
+            "cardPending": false
+          }
         },
         {
           "id": "77b3eca90f2e",
@@ -3455,8 +3566,8 @@
           "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Glop+Pla%C3%A7a+Catalunya+Barcelona",
           "infoUrl": "",
           "conditional": false,
-          "status": "20:00 已訂位 · 使用者確認",
-          "statusKind": "confirmed",
+          "status": "20:00已訂位・待補信用卡",
+          "statusKind": "warning",
           "activity": {
             "description": "20:00 晚餐已訂位（使用者確認）；用餐結束時間為規劃估計，依現場上菜調整。",
             "tips": [
@@ -3472,12 +3583,22 @@
             "title": "El Glop Plaça Catalunya｜晚餐",
             "date": "2026-12-29",
             "time": "20:00",
-            "report": "19:45 到店目標",
-            "status": "已訂位 · 使用者確認",
-            "statusKind": "confirmed",
-            "note": "20:00 已訂位，使用者於 10/19 確認；尚未提供確認信，訂位人數與姓名請依訂位紀錄。",
+            "report": "提早 10 分鐘到店",
+            "status": "待補信用卡 · 訂位未完成",
+            "statusKind": "warning",
+            "note": "依團員訂位總表（2026/12/08）：12/29 20:00 四位。",
             "files": [],
-            "url": ""
+            "url": "",
+            "platform": "CoverManager",
+            "address": "C/ de Casp 21, L'Eixample, 08010 Barcelona",
+            "phone": "+34 635 53 57 33",
+            "email": "braseria@grupelglop.com",
+            "fee": 40,
+            "deadline": "2026-12-28T20:00:00+01:00",
+            "cancelRule": "須提前至少 24 小時取消或修改；逾時取消或 No-show 每人扣 €10（共 €40）。",
+            "hold": "座位只保留 15 分鐘",
+            "prepaid": "",
+            "cardPending": true
           },
           "venue": {
             "cityId": "barcelona",
@@ -4900,7 +5021,7 @@
           "mapUrl": "",
           "infoUrl": "",
           "conditional": false,
-          "status": "2間已訂位・午餐擇一",
+          "status": "2間已訂位・午餐擇一（Margherita 待補卡）",
           "statusKind": "confirmed",
           "activity": {
             "description": "兩間都已訂位，當天擇一：Margherita 13:45、El Furacu Restaurant 14:00。15:15用餐結束為規劃估計，依選定餐廳調整。",
@@ -4929,12 +5050,22 @@
                 "title": "餐廳（Margherita）｜元旦午餐候選",
                 "date": "2027-01-01",
                 "time": "13:45",
-                "report": "依選定店家提早到店",
-                "status": "已訂位 · 使用者確認",
-                "statusKind": "confirmed",
-                "note": "使用者確認已訂位13:45；與14:00 El Furacu擇一，尚未提供確認信。兩間不是可接續的兩餐，選定後依訂位條款處理未使用的一筆。",
+                "report": "提早 10 分鐘到店",
+                "status": "待補信用卡 · 訂位未完成",
+                "statusKind": "warning",
+                "note": "依團員訂位總表（2026/12/08）：13:45 四位，信件提示尚需補填信用卡才完成。與 14:00 El Furacu 擇一：選 El Furacu 就不要補卡／直接取消，選 Margherita 須補卡並取消 El Furacu。",
                 "files": [],
-                "url": ""
+                "url": "",
+                "platform": "CoverManager",
+                "address": "C/ del Rosselló 253, 08008 Barcelona",
+                "phone": "+34 936 11 56 67",
+                "email": "info@ristorantemargheritabcn.com",
+                "fee": 80,
+                "deadline": "2027-01-01T09:45:00+01:00",
+                "cancelRule": "須提前至少 4 小時取消或修改；逾時取消或 No-show 每人扣 €20（共 €80）。",
+                "hold": "座位只保留 15 分鐘",
+                "prepaid": "",
+                "cardPending": true
               },
               "status": "已訂位・午餐擇一",
               "statusKind": "confirmed",
@@ -4965,12 +5096,22 @@
                 "title": "餐廳（El Furacu Restaurant）｜元旦午餐候選",
                 "date": "2027-01-01",
                 "time": "14:00",
-                "report": "依選定店家提早到店",
-                "status": "已訂位 · 使用者確認",
+                "report": "提早 10 分鐘到店",
+                "status": "已訂位 · 訂位總表",
                 "statusKind": "confirmed",
-                "note": "使用者確認已訂位14:00；與13:45 Margherita擇一，尚未提供確認信。兩間不是可接續的兩餐，選定後依訂位條款處理未使用的一筆。",
+                "note": "依團員訂位總表（2026/12/08）：14:00 四位，可在 TheFork 免費取消。與 13:45 Margherita 擇一。",
                 "files": [],
-                "url": ""
+                "url": "",
+                "platform": "TheFork",
+                "address": "Girona 52, 08009 Barcelona",
+                "phone": "",
+                "email": "",
+                "fee": 0,
+                "deadline": null,
+                "cancelRule": "可透過 TheFork 修改或取消，無違約金。",
+                "hold": "",
+                "prepaid": "",
+                "cardPending": false
               },
               "status": "已訂位・午餐擇一",
               "statusKind": "confirmed",
@@ -5045,7 +5186,7 @@
           "id": "c3cc0ab27a17",
           "date": "2027-01-01",
           "start": "2027-01-01T16:35:00+01:00",
-          "end": "2027-01-01T17:45:00+01:00",
+          "end": "2027-01-01T18:15:00+01:00",
           "category": "必逛",
           "title": "Barceloneta海邊夕照",
           "transport": "",
@@ -5078,8 +5219,8 @@
         {
           "id": "d01-to-7portes",
           "date": "2027-01-01",
-          "start": "2027-01-01T17:45:00+01:00",
-          "end": "2027-01-01T18:15:00+01:00",
+          "start": "2027-01-01T18:15:00+01:00",
+          "end": "2027-01-01T18:45:00+01:00",
           "category": "交通",
           "title": "海邊散步後前往七扇門餐廳（7 Portes）",
           "displayTitle": "海邊散步後前往七扇門餐廳（7 Portes）",
@@ -5099,8 +5240,8 @@
         {
           "id": "d01-7portes-checkin",
           "date": "2027-01-01",
-          "start": "2027-01-01T18:15:00+01:00",
-          "end": "2027-01-01T18:30:00+01:00",
+          "start": "2027-01-01T18:45:00+01:00",
+          "end": "2027-01-01T19:00:00+01:00",
           "category": "報到",
           "title": "七扇門餐廳（7 Portes）｜晚餐訂位報到",
           "displayTitle": "七扇門餐廳（7 Portes）｜晚餐訂位報到",
@@ -5120,8 +5261,8 @@
         {
           "id": "d01-7portes-dinner",
           "date": "2027-01-01",
-          "start": "2027-01-01T18:30:00+01:00",
-          "end": "2027-01-01T20:15:00+01:00",
+          "start": "2027-01-01T19:00:00+01:00",
+          "end": "2027-01-01T21:00:00+01:00",
           "category": "晚餐",
           "title": "七扇門餐廳（7 Portes）｜元旦晚餐",
           "displayTitle": "七扇門餐廳（7 Portes）｜元旦晚餐",
@@ -5131,12 +5272,12 @@
           "mapUrl": "https://www.google.com/maps/search/?api=1&query=7+Portes+Barcelona",
           "infoUrl": "",
           "conditional": false,
-          "status": "18:30已訂位・使用者確認",
+          "status": "19:00已訂位・訂位總表",
           "statusKind": "confirmed",
           "activity": {
             "description": "海邊散步後18:30晚餐已訂位；用餐結束20:15為規劃估計。飯後Paradiso有營業再去。",
             "tips": [
-              "18:30已訂位（使用者確認）；依訂位確認紀錄核對分店、姓名與人數。",
+              "19:00已訂位（使用者確認）；依訂位確認紀錄核對分店、姓名與人數。",
               "米飯料理份量及等待時間先問店家；飯後酒吧依營業與候位調整。"
             ],
             "mustTry": [
@@ -5153,20 +5294,30 @@
             "id": "R7PORTES",
             "title": "七扇門餐廳（7 Portes）｜元旦晚餐",
             "date": "2027-01-01",
-            "time": "18:30",
-            "report": "依選定店家提早到店",
-            "status": "已訂位 · 使用者確認",
+            "time": "19:00",
+            "report": "提早 10 分鐘到店",
+            "status": "已訂位 · 訂位總表",
             "statusKind": "confirmed",
-            "note": "使用者確認1/1 18:30已訂位，改為海邊散步後晚餐；原午餐安排已移除。確認信尚未提供。",
+            "note": "依團員訂位總表（2026/12/08）：1/1 19:00 四位（原記 18:30，已更正）；標準用餐時間 2 小時。",
             "files": [],
-            "url": ""
+            "url": "",
+            "platform": "CoverManager",
+            "address": "Passeig d'Isabel II 14, 08003 Barcelona",
+            "phone": "+34 933 19 30 33",
+            "email": "reserves@7portes.com",
+            "fee": 0,
+            "deadline": null,
+            "cancelRule": "可隨時點確認信連結取消，無違約金。",
+            "hold": "標準用餐時間 2 小時",
+            "prepaid": "",
+            "cardPending": false
           }
         },
         {
           "id": "d01-return-after-dinner",
           "date": "2027-01-01",
-          "start": "2027-01-01T20:15:00+01:00",
-          "end": "2027-01-01T21:00:00+01:00",
+          "start": "2027-01-01T21:00:00+01:00",
+          "end": "2027-01-01T21:45:00+01:00",
           "category": "交通",
           "title": "住宿｜晚餐後返宿或續去酒吧",
           "displayTitle": "住宿｜晚餐後返宿或續去酒吧",
@@ -5710,12 +5861,22 @@
             "title": "巴斯克餐廳（Sagardi Argenteria）｜晚餐",
             "date": "2027-01-02",
             "time": "19:00",
-            "report": "18:40到店目標",
-            "status": "已訂位・使用者確認",
+            "report": "提早 10 分鐘到店",
+            "status": "已訂位 · 訂位總表",
             "statusKind": "confirmed",
-            "note": "1/2 19:00已訂位，使用者於10/22確認；確認信尚未提供。",
+            "note": "依團員訂位總表（2026/12/08）：01/02 19:00 四位。",
             "files": [],
-            "url": ""
+            "url": "",
+            "platform": "CoverManager",
+            "address": "Carrer de l'Argenteria 62, 08003 Barcelona",
+            "phone": "+34 933 19 99 93",
+            "email": "reservas@gruposagardi.com",
+            "fee": 0,
+            "deadline": null,
+            "cancelRule": "可隨時點確認信連結取消，無違約金。",
+            "hold": "座位只保留 15 分鐘；只限點菜餐廳區",
+            "prepaid": "",
+            "cardPending": false
           }
         },
         {
@@ -6116,7 +6277,7 @@
     {
       "id": "choose-newyear-lunch",
       "title": "1/1午餐訂位擇一，處理未使用訂位",
-      "note": "Margherita 13:45、El Furacu Restaurant 14:00 都已訂位，兩間擇一。Sartoria Panatieri另為未訂的替代／加吃；決定後依店家條款取消或調整未使用訂位。",
+      "note": "Margherita 13:45（CoverManager，待補信用卡；4 小時內取消扣 €80）、El Furacu 14:00（TheFork，免費取消）兩間擇一。選 El Furacu：不要補卡並取消 Margherita；選 Margherita：補卡後取消 El Furacu。",
       "mapUrl": ""
     },
     {
@@ -6126,6 +6287,12 @@
       "mapUrl": "https://inici.palauguell.cat/en/",
       "date": "2026-12-31",
       "calendar": true
+    },
+    {
+      "id": "card-pending-glop",
+      "title": "補信用卡：El Glop 12/29 20:00",
+      "note": "CoverManager 信件提示尚需補填信用卡才完成訂位；補卡後 24 小時內（12/28 20:00 之後）取消或 No-show 扣 €40。",
+      "mapUrl": ""
     }
   ],
   "todoUpdates": [

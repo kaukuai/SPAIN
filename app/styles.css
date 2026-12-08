@@ -729,3 +729,12 @@ dialog{border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:2
 .cp-tip{font-size:12.5px;line-height:1.7;margin:6px 0 0;background:#f4f1ea;border-radius:10px;padding:8px 10px}
 .cp-tipbox{margin:6px 0 18px;padding:12px 14px;border:2px solid #2b2433;border-radius:16px;background:#fff}
 .cp-tipbox h3{margin:0 0 6px;font-size:15px}.cp-tipbox details{border-top:1px dashed #d8d0c2;padding:8px 0}.cp-tipbox summary{font-weight:800;font-size:13px;cursor:pointer}.cp-tipbox p{font-size:12.5px;line-height:1.7;margin:6px 0 0}
+/* reservations: card pending, penalties, cancel deadlines */
+.book-card{background:#ffe1dc;color:#9b2c1f}.book-fee{background:#fff1c9;color:#7a4b00;border:1px solid #e0a800}
+.resv-block{border:1.5px solid #e0c9a8;border-radius:12px;padding:10px 12px;background:#fffaf2}
+.resv-warn{background:#ffe1dc;border-radius:8px;padding:6px 8px;color:#9b2c1f}.resv-fee{background:#fff1c9;border-radius:8px;padding:6px 8px;color:#6b4300}.resv-free{color:#1d7a34;font-weight:700}
+.resv-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 0;font-size:12px}.resv-dl dt{color:#8a7f72;font-weight:700}.resv-dl dd{margin:0;overflow-wrap:anywhere}
+.dl-past{color:#c8423a}.dl-soon{color:#d9480f}
+.resv-risk{margin:10px 0 12px;padding:10px 12px;border:2px solid #e0a800;border-radius:12px;background:#fff8d6}.resv-risk h3{margin:0 0 4px;font-size:14px}
+.resv-risk ul{list-style:none;margin:6px 0 0;padding:0}.resv-risk li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:6px 0;border-top:1px dashed #e6d38a}
+.resv-risk li span{font-weight:800;font-size:12px;color:#7a4b00}.resv-risk li small{flex-basis:100%;font-size:11.5px;color:#6f665e}

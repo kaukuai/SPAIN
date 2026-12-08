@@ -15,7 +15,8 @@ test('Two confirmed New Year lunches occupy one choice block, never two current 
   const current=currentAndNext(day('2027-01-01').events,new Date('2027-01-01T14:00:00+01:00')).current;
   assert.equal(current.id,lunch.id);
   assert.match(current.title,/擇一/);
-  assert.equal(day('2027-01-01').events.find(e=>e.reservation?.id==='R7PORTES').start,'2027-01-01T18:30:00+01:00');
+  // booking sheet 2026-12-08: the 7 Portes table is at 19:00 (earlier notes said 18:30)
+  assert.equal(day('2027-01-01').events.find(e=>e.reservation?.id==='R7PORTES').start,'2027-01-01T19:00:00+01:00');
   assert.equal(day('2027-01-01').events.find(e=>e.id==='166eff210f86').start,'2027-01-01T11:30:00+01:00');
   assert.ok(!JSON.stringify(day('2027-01-01')).match(/Ugot|Mussol/));
 });
@@ -50,7 +51,7 @@ test('Restaurant updates preserve a device PDF while adding both alternatives an
   const merged=currentTrip(trip,privateTrip);
   assert.deepEqual(merged.tickets.find(t=>t.id==='RMARGHERITA').files,[{assetId:'local-confirmation'}]);
   assert.equal(merged.tickets.find(t=>t.id==='RFURACU').time,'14:00');
-  assert.equal(merged.tickets.find(t=>t.id==='R7PORTES').time,'18:30');
+  assert.equal(merged.tickets.find(t=>t.id==='R7PORTES').time,'19:00');
   const lunch=merged.days.find(d=>d.date==='2027-01-01').events.find(e=>e.mealOptions?.length);
   assert.deepEqual(lunch.ticketIds,['RMARGHERITA','RFURACU']);
   assert.equal(merged.planningReminders[0].date,'2026-12-01');
