@@ -109,7 +109,7 @@ try:
         # Sartoria is no longer a 1/1 alternative: it is booked for 12/31 14:15 (user, 2026-12-08)
         assert page.locator('#stop-d01-sartoria').count()==0
         page.locator('[data-action="day"][data-date="2026-12-31"]').click()
-        expect(page.locator('#event-d31-sartoria-lunch .time-rail strong')).to_have_text('14:15')
+        expect(page.locator('#event-d31-sartoria-lunch .time-rail strong')).to_have_text('13:30')
         expect(page.locator('#event-d31-sartoria-lunch .badge')).to_contain_text('已訂位')
         page.locator('[data-action="day"][data-date="2027-01-01"]').click()
         for width in [320,390,768,1280]:
@@ -117,7 +117,7 @@ try:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
         page.set_viewport_size({'width':390,'height':844})
         page.screenshot(path=str(ROOT/'artifacts/newyear-dining-mobile.png'),full_page=True)
-        checks.append('元旦Mauri在米拉前，兩筆已訂午餐同框擇一、19:00七扇門與Paradiso可查看；Sartoria 改為 12/31 14:15 已訂午餐')
+        checks.append('元旦Mauri在米拉前，兩筆已訂午餐同框擇一、19:00七扇門與Paradiso可查看；Sartoria 改為 12/31 13:30 已訂午餐')
 
         page.locator('[data-action="day"][data-date="2027-01-02"]').click()
         expect(page.locator('#stop-d02-galisteo')).to_contain_text('Restaurant Galisteo')
@@ -168,7 +168,7 @@ try:
         expect(page.locator('#city-overview')).to_contain_text('El Furacu Restaurant')
         expect(page.locator('#city-overview')).to_contain_text('Mauri')
         page.locator('.nav-item[data-tab="trip"]').click()
-        expect(page.locator('.planning-reminders')).to_contain_text('12/25 聖誕午餐')
+        expect(page.locator('.planning-reminders')).to_contain_text('1/1午餐訂位擇一')
         checks.append('飛航模式重新開啟仍可查看新日期、餐飲及可點選的城市總覽')
         browser.close()
 finally:

@@ -35,7 +35,8 @@ test('unknown and ambiguous addresses remain listed without fabricating map coor
   const stop=dailyMapPlaces(day('2026-12-27')).find(p=>p.title.includes('99 Cheesecake'));
   assert.equal(stop.coordinates,null);
   assert.match(stop.mapUrl,/google.com\/maps/);
-  assert.equal(places['barcelona|Sartoria Panatieri - Pizzeria Barcelona'].coordinates,null);
+  // booked Gràcia branch, pin from the team's Google Maps link (2026-12-08)
+  assert.deepEqual(places['barcelona|Sartoria Panatieri - Pizzeria Barcelona'].coordinates,[41.406654,2.1603187]);
   for(const value of [[NaN,2],[91,2],[40,181],null,['40',2],[40]])assert.equal(validCoordinates(value),false);
   assert.ok(validCoordinates([41.38,2.17]));
 });

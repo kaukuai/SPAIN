@@ -95,6 +95,7 @@
 - 11/24 更新（`scripts/data/itinerary-2026-11-24.json`）：依雲端票券資料夾核對，12/26 Prado 改為已購（15:45）；1/2 地下教堂已重新購票（10:00），舊日期原票作廢；奎爾宮仍未購，加註 12/31（四）西班牙時間 10:00 開放預約並新增行事曆提醒。
 - 12/08 更新（`scripts/data/itinerary-2026-12-08.json`）：依團員「餐廳訂位與取消政策總表」核對 10 筆訂位——El Paseíllo 12/27 19:30 已訂、7 Portes 更正為 1/1 19:00（之後行程順延 30 分）、El Glop 與 Margherita 待補信用卡；每筆訂位加上管道、地址、聯絡、座位保留、取消規定，Botín €100（已預授權）、El Rinconcillo €40、El Glop €40、Margherita €80 標示違約金與免費取消期限，「旅程」頁訂位總覽列出改行程前要先處理的店家。訂位編號只留在確認信，不放公開網站。
 - 12/08 第二次更新（`scripts/data/itinerary-2026-12-08b.json`）：Sartoria Panatieri 已訂 12/31 14:15 四位（Bodega Quimet 改為餐前 vermut、vermut 小館移到午餐後、1/1 披薩備選移除）；El Glop、Margherita 已補信用卡（違約金仍適用）；Murillo Café 12/25 不營業，改為聖誕午餐待訂（首選 El Perro y la Galleta）；Hasta Los Andares 無法訂位改現場候位（備案 Sagradas Tapas）；1/2 畢卡索後新增 Jon Cake，必試藍起司蛋糕。`itinerary_revision.py` 套用 eventDetails 後會重新依時間排序。
+- 12/08 第三次更新（`scripts/data/itinerary-2026-12-08c.json`）：Sartoria 改訂 Gràcia 分店（Carrer de l'Encarnació 51，座標取自團員地圖連結）12/31 13:30 四位，Bodega Quimet 改為飯後 vermut；12/25 午餐改為彈性、不一定要吃，取消訂位提醒。
 
 已提供可直接由 GitHub 匯入 Vercel 的設定。公開行程連網後會自動更新，已匯入舊同行包的手機也會顯示最新安排；票券、私人提醒與離線路線圖需另匯入新版同行包。尚未在實體 iPhone Safari 測試。沒有伺服器帳號、多人即時同步、背景推播或 Google Drive 自動同步。
 

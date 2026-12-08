@@ -32,10 +32,10 @@ test('Untimed visits stay next to the correct meal or attraction in the city ove
   assert.ok(lunchIndices[0]<lunchIndices[1]);
   assert.equal(jan1.findIndex(s=>s.includes('Sartoria')),-1,'Sartoria moved to a booked 12/31 lunch');
   const dec31=names('2026-12-31');
-  assert.ok(dec31.findIndex(s=>s.includes('Bodega Quimet'))<dec31.findIndex(s=>s.includes('Sartoria')));
+  assert.ok(dec31.findIndex(s=>s.includes('Sartoria'))<dec31.findIndex(s=>s.includes('Bodega Quimet')),'13:30 pizza, then an after-lunch vermut');
   const route=['Vermuteria Puigmartí','La Vermuteria del Tano','Puertecillo Sagrada Familia'].map(name=>dec31.findIndex(s=>s.includes(name)));
   assert.ok(route[0]<route[1]&&route[1]<route[2]);
-  assert.ok(route[0]>dec31.findIndex(s=>s.includes('Sartoria')),'vermouth bars come after the pizza lunch');
+  assert.ok(route[0]>dec31.findIndex(s=>s.includes('Bodega Quimet')),'vermouth bars come after lunch and Quimet');
   const jan2=names('2027-01-02');
   assert.ok(jan2.findIndex(s=>s.includes('Galisteo'))<jan2.findIndex(s=>s.includes('地下教堂')));
   for(const date of ['2026-12-29','2026-12-30','2027-01-01']) {
@@ -54,7 +54,7 @@ test('Restaurant updates preserve a device PDF while adding both alternatives an
   assert.equal(merged.tickets.find(t=>t.id==='R7PORTES').time,'19:00');
   const lunch=merged.days.find(d=>d.date==='2027-01-01').events.find(e=>e.mealOptions?.length);
   assert.deepEqual(lunch.ticketIds,['RMARGHERITA','RFURACU']);
-  assert.equal(merged.planningReminders[0].id,'xmas-lunch-0125');
+  assert.equal(merged.planningReminders[0].id,'choose-newyear-lunch');
   assert.equal(privateTrip.tickets.length,1);
 });
 

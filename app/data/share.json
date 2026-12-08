@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026-12-08-v2",
+  "version": "2026-12-08-v3",
   "title": "西班牙・口袋旅程",
   "timezone": "Europe/Madrid",
   "people": 4,
@@ -699,7 +699,7 @@
           "start": "2026-12-25T12:45:00+01:00",
           "end": "2026-12-25T13:00:00+01:00",
           "category": "報到",
-          "title": "前往聖誕午餐",
+          "title": "找午餐（彈性）",
           "transport": "",
           "note": "",
           "ticketIds": [],
@@ -708,7 +708,7 @@
           "conditional": false,
           "status": "",
           "statusKind": "neutral",
-          "displayTitle": "前往聖誕午餐（El Perro y la Galleta・待訂）",
+          "displayTitle": "午餐彈性：附近找有開的店",
           "activity": {
             "description": "到入口或車站後，先確認安檢、驗票及排隊位置。這段是報到緩衝，下一段票面入場或發車時間優先。",
             "tips": []
@@ -719,27 +719,26 @@
           "date": "2026-12-25",
           "start": "2026-12-25T13:00:00+01:00",
           "end": "2026-12-25T14:30:00+01:00",
-          "category": "午餐",
-          "title": "聖誕午餐（Murillo 12/25 不營業）",
+          "category": "彈性午餐",
+          "title": "聖誕午餐（彈性）",
           "transport": "",
           "note": "",
           "ticketIds": [],
           "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Perro+y+la+Galleta+Claudio+Coello+1+Madrid",
           "infoUrl": "",
           "conditional": false,
-          "status": "尚未訂位・12/25 營業待確認",
-          "statusKind": "warning",
-          "displayTitle": "聖誕午餐｜El Perro y la Galleta（首選・待訂）",
+          "status": "彈性・不一定要吃",
+          "statusKind": "conditional",
+          "displayTitle": "聖誕午餐・彈性（不一定要吃，現場再看）",
           "activity": {
-            "description": "Murillo Café 12/25 不營業、無法訂位，改找聖誕節當天有開的餐廳。首選就在阿爾卡拉門旁，吃完往北去 CSIC 也順路。",
+            "description": "12/25 大部分餐廳不營業、也很難訂到，這餐不排固定店家：附近看到有開、不用等太久就吃，沒有也沒關係。",
             "mustTry": [
-              "聖誕節可能只供應節慶套餐（Menú de Navidad），訂位時先問菜色與價格。"
+              "有開就吃：聖誕節可能只有節慶套餐（Menú de Navidad），先看門口菜單和價格。"
             ],
             "tips": [
-              "首選 El Perro y la Galleta（Claudio Coello 1，約 €30／人）：出現在 2025 年「聖誕節有營業的馬德里餐廳」名單，OpenTable 可訂；今年 12/25 是否營業請先打電話或上 OpenTable 確認後再訂。",
-              "備選①Mandarin Oriental Ritz（Plaza de la Lealtad 5，就在普拉多對面）：飯店餐廳聖誕節通常有午餐套餐，價位高、需訂位。",
-              "備選②Haroma（Hotel Heritage，Diego de León 43，近 CSIC）：過去聖誕節供應早午餐，約 €120／人，資訊年份較舊。",
-              "12:45 從普拉多出發（步行約 15 分鐘），13:00–14:30 用餐；14:30 搭車往 CSIC。訂到後告訴我，我會把店家改成確定。"
+              "可以順路看看：阿爾卡拉門旁的 El Perro y la Galleta（Claudio Coello 1，2025 年聖誕節有營業）、普拉多對面 Mandarin Oriental Ritz 的飯店餐廳。",
+              "真的沒地方吃就買點東西墊胃，晚上 19:00 的 Los Galayos 晚餐已經訂好。",
+              "14:30 照原計畫搭車往 CSIC。"
             ]
           },
           "venue": {
@@ -4544,101 +4543,68 @@
           "id": "fa0321a7e5e6",
           "date": "2026-12-31",
           "start": "2026-12-31T13:00:00+01:00",
-          "end": "2026-12-31T13:15:00+01:00",
+          "end": "2026-12-31T13:20:00+01:00",
           "category": "交通",
-          "title": "往Gràcia午餐",
+          "title": "文森之家→Sartoria",
           "transport": "",
           "note": "",
           "ticketIds": [],
-          "mapUrl": "https://www.google.com/maps/search/?api=1&query=Bodega+Quimet+Gr%C3%A0cia+Carrer+de+Vic+23+Barcelona",
+          "mapUrl": "https://maps.app.goo.gl/xGkTzG1s2tZ2ToqB8",
           "infoUrl": "",
           "conditional": false,
           "status": "",
           "statusKind": "neutral",
-          "displayTitle": "往Gràcia午餐",
+          "displayTitle": "步行往 Sartoria Panatieri（Gràcia）",
           "activity": {
-            "description": "從上一站前往往Gràcia午餐。先核對接車點、交通方式與行李安排，再開啟導航；表列時間包含規劃緩衝。",
+            "description": "文森之家看完步行約 15 分鐘到 Sartoria Gràcia 分店（Carrer de l'Encarnació 51）。",
             "tips": []
           }
         },
         {
-          "id": "02a9956e2777",
-          "date": "2026-12-31",
-          "start": "2026-12-31T13:15:00+01:00",
-          "end": "2026-12-31T14:00:00+01:00",
-          "category": "餐前小酌",
-          "title": "Bodega Quimet 餐前 vermut",
-          "transport": "",
-          "note": "",
-          "ticketIds": [],
-          "mapUrl": "https://www.google.com/maps/search/?api=1&query=Bodega+Quimet+Gr%C3%A0cia+Carrer+de+Vic+23+Barcelona",
-          "infoUrl": "",
-          "conditional": false,
-          "status": "可略過・現場",
-          "statusKind": "conditional",
-          "displayTitle": "格拉西亞區塔帕斯酒館（Bodega Quimet Gràcia）｜餐前 vermut・可略過",
-          "activity": {
-            "description": "14:15 有 Sartoria 披薩午餐，這站只喝一杯 vermut 配一小盤罐頭海鮮，當作西班牙人的「餐前酒時間」。",
-            "mustTry": [
-              "一杯 vermut＋一小盤罐頭海鮮就好，留胃給披薩。"
-            ],
-            "tips": [
-              "14:00 前離開，步行到 Sartoria；累了可以直接略過、先去披薩店附近散步。"
-            ]
-          },
-          "venue": {
-            "cityId": "barcelona",
-            "nameZh": "格拉西亞區塔帕斯酒館",
-            "nameEn": "Bodega Quimet Gràcia"
-          },
-          "cityId": "barcelona",
-          "reminderUpdated": true
-        },
-        {
           "id": "d31-to-sartoria",
           "date": "2026-12-31",
-          "start": "2026-12-31T14:00:00+01:00",
-          "end": "2026-12-31T14:15:00+01:00",
-          "category": "交通",
-          "title": "步行至 Sartoria Panatieri",
-          "displayTitle": "步行至 Sartoria Panatieri（Gràcia）",
+          "start": "2026-12-31T13:20:00+01:00",
+          "end": "2026-12-31T13:30:00+01:00",
+          "category": "報到",
+          "title": "Sartoria 訂位報到",
+          "displayTitle": "Sartoria Panatieri｜13:30 訂位報到",
           "transport": "",
           "note": "",
           "ticketIds": [],
-          "mapUrl": "https://www.google.com/maps/search/?api=1&query=Sartoria+Panatieri+Carrer+de+l'Encarnaci%C3%B3+51+Barcelona",
+          "mapUrl": "https://maps.app.goo.gl/xGkTzG1s2tZ2ToqB8",
           "infoUrl": "",
           "conditional": false,
           "status": "",
           "statusKind": "neutral",
           "activity": {
-            "description": "從 Bodega Quimet 步行約 10 分鐘到 Gràcia 分店；若訂的是 Eixample 分店（Provença 330）需改搭車約 20 分鐘，請提早出發。",
+            "description": "13:20 到店報到，13:30 準時入座。",
             "tips": []
           }
         },
         {
           "id": "d31-sartoria-lunch",
           "date": "2026-12-31",
-          "start": "2026-12-31T14:15:00+01:00",
-          "end": "2026-12-31T15:45:00+01:00",
+          "start": "2026-12-31T13:30:00+01:00",
+          "end": "2026-12-31T15:00:00+01:00",
           "category": "午餐",
           "title": "Sartoria Panatieri 披薩午餐",
-          "displayTitle": "歐洲最佳披薩（Sartoria Panatieri）｜14:15 已訂位",
+          "displayTitle": "歐洲最佳披薩（Sartoria Panatieri）｜13:30 已訂位",
           "transport": "",
           "note": "",
           "ticketIds": [],
-          "mapUrl": "https://www.google.com/maps/search/?api=1&query=Sartoria+Panatieri+Carrer+de+l'Encarnaci%C3%B3+51+Barcelona",
+          "mapUrl": "https://maps.app.goo.gl/xGkTzG1s2tZ2ToqB8",
           "infoUrl": "",
           "conditional": false,
-          "status": "14:15已訂位・四位",
+          "status": "13:30已訂位・四位",
           "statusKind": "confirmed",
           "activity": {
-            "description": "使用者已訂 12/31 14:15 四位。2023 年「義大利以外歐洲最佳披薩店」，元旦訂不到改到跨年日午餐。",
+            "description": "使用者已訂 12/31 13:30 四位，Gràcia 分店（Carrer de l'Encarnació 51）。2023 年「義大利以外歐洲最佳披薩店」。",
             "mustTry": [
               "披薩（使用者指定）：瑪格麗特、自製熟肉、Provola、'Nduja 都是推薦口味。"
             ],
             "tips": [
-              "分店以確認信為準：Gràcia（Carrer de l'Encarnació 51）或 Eixample（Provença 330）。",
-              "15:45 結帳，之後在 Gràcia 散步消化，17:45 前回飯店準備跨年。"
+              "15:00 結帳，飯後可去 5 分鐘外的 Bodega Quimet 喝杯 vermut，或直接在 Gràcia 散步。",
+              "17:45 前回飯店準備跨年。"
             ]
           },
           "venue": {
@@ -4650,15 +4616,15 @@
             "id": "RSARTORIA",
             "title": "歐洲最佳披薩（Sartoria Panatieri）｜午餐",
             "date": "2026-12-31",
-            "time": "14:15",
-            "report": "14:05 到店",
+            "time": "13:30",
+            "report": "13:20 到店",
             "status": "已訂位 · 使用者確認",
             "statusKind": "confirmed",
-            "note": "使用者確認 12/31 14:15 四位。",
+            "note": "使用者確認 12/31 13:30 四位，Gràcia 分店（原訂較遠的分店已改掉）。",
             "files": [],
             "url": "",
             "platform": "確認信",
-            "address": "Gràcia：Carrer de l'Encarnació 51（或 Eixample：Provença 330，以確認信為準）",
+            "address": "Carrer de l'Encarnació 51, Gràcia, Barcelona",
             "phone": "",
             "email": "",
             "fee": 0,
@@ -4668,6 +4634,39 @@
             "prepaid": "",
             "cardPending": false
           }
+        },
+        {
+          "id": "02a9956e2777",
+          "date": "2026-12-31",
+          "start": "2026-12-31T15:00:00+01:00",
+          "end": "2026-12-31T15:45:00+01:00",
+          "category": "餐後小酌",
+          "title": "Bodega Quimet 飯後 vermut",
+          "transport": "",
+          "note": "",
+          "ticketIds": [],
+          "mapUrl": "https://www.google.com/maps/search/?api=1&query=Bodega+Quimet+Gr%C3%A0cia+Carrer+de+Vic+23+Barcelona",
+          "infoUrl": "",
+          "conditional": false,
+          "status": "可略過・現場",
+          "statusKind": "conditional",
+          "displayTitle": "格拉西亞區塔帕斯酒館（Bodega Quimet Gràcia）｜飯後 vermut・可略過",
+          "activity": {
+            "description": "披薩吃完走 5 分鐘到 Bodega Quimet（Carrer de Vic 23），喝一杯 vermut 配一小盤罐頭海鮮；吃太飽就略過。",
+            "mustTry": [
+              "一杯 vermut＋一小盤罐頭海鮮就好。"
+            ],
+            "tips": [
+              "之後在 Gràcia 散步，vermut 小館有空再去，17:45 前回飯店。"
+            ]
+          },
+          "venue": {
+            "cityId": "barcelona",
+            "nameZh": "格拉西亞區塔帕斯酒館",
+            "nameEn": "Bodega Quimet Gràcia"
+          },
+          "cityId": "barcelona",
+          "reminderUpdated": true
         },
         {
           "id": "d31-food-walk",
@@ -4840,7 +4839,7 @@
             "nameEn": "Vermuteria Puigmartí"
           },
           "openingHours": "當日營業待確認",
-          "afterEventId": "d31-sartoria-lunch"
+          "afterEventId": "02a9956e2777"
         },
         {
           "id": "d31-tano",
@@ -4858,7 +4857,7 @@
             "nameEn": "La Vermuteria del Tano"
           },
           "openingHours": "當日營業待確認",
-          "afterEventId": "d31-sartoria-lunch"
+          "afterEventId": "02a9956e2777"
         },
         {
           "id": "d31-puertecillo",
@@ -4876,7 +4875,7 @@
             "nameEn": "Puertecillo Sagrada Familia"
           },
           "openingHours": "當日營業待確認",
-          "afterEventId": "d31-sartoria-lunch"
+          "afterEventId": "02a9956e2777"
         }
       ],
       "offlineMapNeedsUpdate": false
@@ -6353,12 +6352,6 @@
   },
   "budget": null,
   "planningReminders": [
-    {
-      "id": "xmas-lunch-0125",
-      "title": "訂 12/25 聖誕午餐（Murillo 當天不營業）",
-      "note": "首選 El Perro y la Galleta（Claudio Coello 1，OpenTable），先確認 12/25 有營業；備選 Mandarin Oriental Ritz、Haroma。訂到後更新行程。",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Perro+y+la+Galleta+Claudio+Coello+1+Madrid"
-    },
     {
       "id": "choose-newyear-lunch",
       "title": "1/1午餐訂位擇一，處理未使用訂位",

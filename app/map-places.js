@@ -444,8 +444,12 @@ export const places = {
     "note": "Sant Pere Més Baix 36 店；尚未核對座標，請用 Google Maps 開啟。"
   },
   "barcelona|Sartoria Panatieri - Pizzeria Barcelona": {
-    "coordinates": null,
-    "note": "有多間分店，請先確認訂位分店，再標示位置。"
+    "coordinates": [
+      41.406654,
+      2.1603187
+    ],
+    "source": "https://maps.app.goo.gl/xGkTzG1s2tZ2ToqB8",
+    "note": "已訂 Gràcia 分店（Carrer de l'Encarnació 51），座標取自團員提供的 Google 地圖連結。"
   },
   "barcelona|Cripta de la Colònia Güell": {
     "coordinates": [
