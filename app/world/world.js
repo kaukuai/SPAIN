@@ -65,7 +65,6 @@ export class TravelWorld {
           <button class="wbtn round" data-w="overview" aria-label="看全地圖">🗺️</button>
         </div>
       </header>
-      <nav class="world-cities" aria-label="城市"></nav>
       <div class="world-status"><span class="ws-coins" data-w="wardrobe" role="button" title="收集的金幣">🪙 0</span><span class="ws-weather" hidden></span></div>
       <section class="world-quest" aria-live="polite"></section>
       <div class="world-ride" hidden></div>
@@ -198,7 +197,6 @@ export class TravelWorld {
     this.controls.maxDist = 640;
     this.controls.flyTo(BLOCKS.madrid.cx, BLOCKS.madrid.cz, 260); this.controls.update(1);
     this.buildLabels();
-    this.$('.world-cities').innerHTML = [...CITY_ORDER, 'tpe'].map(id => `<button class="wchip" data-w="city" data-city="${id}" style="--c:${BLOCKS[id].accent}">${BLOCKS[id].name}</button>`).join('');
     this.raycaster = new THREE.Raycaster();
     this.clock = new THREE.Clock(); this.time = 0;
     new ResizeObserver(() => this.resize()).observe(this.root);

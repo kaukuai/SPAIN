@@ -102,6 +102,21 @@ export const places = {
     ],
     "source": "https://www.openstreetmap.org/node/4451986389"
   },
+  "madrid|DCorazón": {
+    "coordinates": [
+      40.4157836,
+      -3.7066659
+    ],
+    "source": "https://maps.app.goo.gl/edZ5MMKaLS1QNKBo9",
+    "note": "Plaza Mayor 30；座標取自團員提供的 Google 地圖連結。"
+  },
+  "madrid|Catedral de la Almudena": {
+    "coordinates": [
+      40.4157,
+      -3.7146
+    ],
+    "source": "https://en.wikipedia.org/wiki/Almudena_Cathedral"
+  },
   "madrid|Botín": {
     "coordinates": [
       40.4141745,

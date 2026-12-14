@@ -41,11 +41,6 @@ body.is-world{overflow:hidden;overscroll-behavior:none;background:#62c6ff}
 .world-day-label strong{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .world-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .world-tools .wbtn.round{width:40px;height:40px;min-height:40px;font-size:17px}
-.world-cities{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:10px;right:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:none;padding-bottom:6px}
-.world-cities::-webkit-scrollbar{display:none}
-.wchip{pointer-events:auto;flex-shrink:0;min-height:32px;padding:0 12px;border-radius:999px;background:#fff;border:2.5px solid #2b2433;box-shadow:0 3px 0 #2b2433;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px}
-.wchip:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid #2b2433}
-.wchip:active{transform:translateY(2px);box-shadow:0 1px 0 #2b2433}
 .world-labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .wl{position:absolute;left:0;top:0;display:none;align-items:center;gap:4px;pointer-events:auto;cursor:pointer;background:#fff;border:2.5px solid #2b2433;border-radius:999px;padding:3px 9px 3px 4px;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 rgba(43,36,51,.35);will-change:transform}
 .wl.on{display:flex}
@@ -151,7 +146,6 @@ body.is-world .bottom-nav{background:rgba(255,253,245,.96);border:3px solid #2b2
 @media (min-width:900px){
   .world-card{left:auto;right:16px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);bottom:100px;width:420px;max-height:none;margin:0}
   .world-quest{left:16px;right:auto;width:440px;margin:0}
-  .world-cities{right:auto}
 }
 @media (max-width:380px){.world-tools .wbtn.round{width:36px;height:36px;min-height:36px;font-size:15px}.world-day-label strong{font-size:13px}.wq-title{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.wl.target .wl-num,.wt-logo,.wt-face,.wt-inner .wbtn.big{animation:none}}
@@ -232,12 +226,11 @@ body.is-world .bottom-nav{background:rgba(255,253,245,.96);border:3px solid #2b2
 @media (max-width:520px){.wish-hero{padding:14px;gap:12px}.wish-level{width:70px;height:70px}.wish-level span{font-size:20px}.wish-form-row{grid-template-columns:1fr 1fr}.wish-form-row label:last-child{grid-column:span 2}}
 .world [hidden]{display:none!important}
 .world-tools{flex-direction:column;flex-wrap:nowrap}
-.world-cities{right:62px}
 /* ===== world v2: status, banners, stamps, photo, tags, quiz ===== */
 .world-tools .wbtn.round{width:38px;height:38px;min-height:38px;font-size:16px;box-shadow:0 3px 0 #2b2433;border-width:2.5px}
 .world-tools{gap:5px}
 .world-tools .wbtn.off{opacity:.55}
-.world-status{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 100px);left:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;max-width:calc(100% - 80px)}
+.world-status{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 60px);left:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;max-width:calc(100% - 80px)}
 .world-status span{pointer-events:auto;background:rgba(255,253,245,.92);border:2.5px solid #2b2433;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;box-shadow:0 3px 0 #2b2433}
 .world-banner{position:absolute;z-index:7;left:50%;top:32%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#fff}
 .world-banner.show{animation:banner 2.6s ease forwards}
@@ -271,7 +264,7 @@ body.is-world .bottom-nav{background:rgba(255,253,245,.96);border:3px solid #2b2
 .wp-inner{max-width:min(92vw,900px);display:flex;flex-direction:column;gap:12px;align-items:center;animation:card-pop .4s cubic-bezier(.2,1.6,.4,1)}
 .wp-inner img{max-width:100%;max-height:68dvh;border-radius:12px;border:4px solid #fff;box-shadow:0 10px 40px rgba(0,0,0,.4);transform:rotate(-1.5deg)}
 .wp-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.world.photo-mode .world-top,.world.photo-mode .world-cities,.world.photo-mode .world-status,.world.photo-mode .world-quest,.world.photo-mode .world-labels{visibility:hidden}
+.world.photo-mode .world-top,.world.photo-mode .world-status,.world.photo-mode .world-quest,.world.photo-mode .world-labels{visibility:hidden}
 body.is-world:has(.world.photo-mode) .bottom-nav{visibility:hidden}
 .wt-face.holyman:after{content:"🚩";position:absolute;right:-16px;top:-18px;font-size:22px}
 .wt-face:nth-child(4){width:42px;height:42px}

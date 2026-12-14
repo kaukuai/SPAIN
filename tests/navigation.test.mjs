@@ -40,7 +40,7 @@ test('flights, airport steps and the New Year lunch choice resolve sensibly', ()
 test('restaurant bookings are classified from the itinerary notes', () => {
   const byName = Object.fromEntries(bookingOverview(trip).map(x => [x.en, x.kind]));
   // team booking sheet 2026-12-08 (+ cards added, Sartoria booked 12/31 14:15, Murillo closed on 12/25)
-  for (const n of ['Los Galayos', 'Botín', 'El Rinconcillo', 'Bar Postiguillo Tapas', 'Restaurante El Paseíllo', 'El Glop Plaça Catalunya', '7 Portes', 'Sagardi Argenteria', 'Margherita', 'El Furacu Restaurant', 'Sartoria Panatieri - Pizzeria Barcelona']) assert.equal(byName[n], 'booked', n);
+  for (const n of ['Los Galayos', 'Botín', 'El Rinconcillo', 'Bar Postiguillo Tapas', 'Restaurante El Paseíllo', 'El Glop Plaça Catalunya', '7 Portes', 'Sagardi Argenteria', 'Margherita', 'El Furacu Restaurant', 'Sartoria Panatieri - Pizzeria Barcelona', 'DCorazón']) assert.equal(byName[n], 'booked', n);
   assert.equal(byName['El Perro y la Galleta'], 'open', 'Christmas lunch is flexible, no booking');
   assert.equal(byName['Hasta Los Andares | Sagrada Família'], 'walkin');
   assert.ok(!('Murillo Café - Restaurante' in byName));
@@ -92,7 +92,7 @@ test('booking sheet: penalties, free-cancel deadlines and card-pending bookings 
     'El Glop Plaça Catalunya': [40, '2026-12-28T20:00:00+01:00', false],
     'Margherita': [80, '2027-01-01T09:45:00+01:00', false],
   });
-  assert.equal(list.filter(x => x.cancel).length, 11, 'the 10 sheet reservations plus Sartoria carry their terms');
+  assert.equal(list.filter(x => x.cancel).length, 12, 'the 10 sheet reservations plus Sartoria and DCorazón carry their terms');
   for (const x of list.filter(x => x.cancel)) assert.ok(x.cancel.rule && x.cancel.platform && x.cancel.address, x.en);
   assert.match(JSON.stringify(trip), /2小時|2 小時/);
   assert.ok(!/\b168\d{7}\b|編號:/.test(JSON.stringify(trip)), 'TheFork booking numbers stay in the e-mails / private pack, not the public site');

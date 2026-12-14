@@ -161,6 +161,27 @@ export const GUIDE = {
     quests: [['pq-stradivarius', '🎻', '在王宮找到史特拉第瓦里名琴', 10], ['pq-throne-lions', '🦁', '數一數王座廳裡守護王座的獅子', 10]],
   },
 
+  'madrid|DCorazón': {
+    kind: 'food',
+    intro: '就在主廣場上（Plaza Mayor 30），傳統西班牙、馬德里菜和創意菜都有，還有不定期更換的隱藏菜單；評論數很多、價位中等。',
+    eat: [
+      ['伊比利火腿松露破蛋', 'Huevos rotos con jamón ibérico y trufa negra', '評論最常點名'],
+      ['慢烤伊比利豬肋排', 'Costillas de cerdo ibérico', '烤 30 小時，軟嫩多汁'],
+      ['大牛排', 'Chuletón', '四人分食'],
+      ['炸魷魚', 'Calamares fritos', '主廣場一帶的經典'],
+    ],
+    tips: ['平安夜不少餐廳只供套餐或提早打烊，點菜前先問今晚的菜單。', '在主廣場用餐，記得欣賞聖誕燈飾和市集。'],
+    quests: [['pq-nochebuena-dinner', '🎄', '在主廣場吃平安夜晚餐，四人乾杯說 ¡Feliz Navidad!', 10]],
+    src: ['https://www.esmadrid.com/en/node/102800', 'https://www.opentable.com/r/dcorazon-madrid'],
+  },
+  'madrid|Catedral de la Almudena': {
+    kind: 'sight',
+    intro: '馬德里的主教座堂，1883 年動工、1993 年才完工並由教宗若望保祿二世祝聖；外觀是新古典風，內部卻是色彩繽紛的新哥德式天花板，就在王宮正對面。',
+    see: ['教堂內彩色幾何圖案的現代天花板', '主祭壇後方的阿穆德納聖母像（相傳藏在城牆裡數百年後被發現）', '前廊的耶穌誕生場景（Belén）', '教堂和王宮之間的兵器廣場夜景'],
+    facts: ['西班牙稱平安夜子夜彌撒為「公雞彌撒」（Misa del Gallo），傳說公雞在耶穌誕生那夜第一個報喜。', '「Almudena」源自阿拉伯語的「城牆」，指聖母像被藏在城牆裡的傳說。'],
+    quests: [['pq-misa-gallo', '⛪', '參加平安夜子夜彌撒（Misa del Gallo）', 15]],
+  },
+
   // ───────────── 塞維亞 ─────────────
   'sevilla|El Rinconcillo': {
     kind: 'food',

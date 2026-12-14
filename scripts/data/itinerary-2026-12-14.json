@@ -1,0 +1,194 @@
+{
+ "version": "2026-12-14-v1",
+ "note": "12/24 晚上改為 DCorazón 平安夜晚餐（20:30 四位，已訂），飯後到阿穆德納主教座堂參加子夜彌撒（Misa del Gallo）。",
+ "days": [
+  {
+   "date": "2026-12-24",
+   "title": "落地、市場午餐、平安夜晚餐與子夜彌撒",
+   "addEvents": [
+    {
+     "id": "d1224-walk-dinner",
+     "date": "2026-12-24",
+     "start": "2026-12-24T20:15:00+01:00",
+     "end": "2026-12-24T20:30:00+01:00",
+     "category": "交通",
+     "title": "步行至Plaza Mayor",
+     "displayTitle": "步行至Plaza Mayor",
+     "transport": "",
+     "note": "",
+     "ticketIds": [],
+     "mapUrl": "https://maps.app.goo.gl/edZ5MMKaLS1QNKBo9",
+     "infoUrl": "",
+     "conditional": false,
+     "status": "",
+     "statusKind": "neutral",
+     "activity": {
+      "description": "從住宿步行到主廣場上的 DCorazón，20:20 到店報到（步行約 5–8 分鐘）。",
+      "tips": []
+     },
+     "cityId": "madrid"
+    },
+    {
+     "id": "d1224-walk-church",
+     "date": "2026-12-24",
+     "start": "2026-12-24T22:00:00+01:00",
+     "end": "2026-12-24T22:15:00+01:00",
+     "category": "交通",
+     "title": "沿Calle Mayor步行至阿穆德納主教座堂",
+     "displayTitle": "沿Calle Mayor步行至阿穆德納主教座堂",
+     "transport": "",
+     "note": "",
+     "ticketIds": [],
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Catedral+de+la+Almudena+Madrid",
+     "infoUrl": "",
+     "conditional": false,
+     "status": "",
+     "statusKind": "neutral",
+     "activity": {
+      "description": "吃飽後從主廣場沿 Calle Mayor 往西走到 Bailén 街的大教堂，路上經過市政廳舊址 Plaza de la Villa（步行約 10–12 分鐘）。",
+      "tips": []
+     },
+     "cityId": "madrid"
+    },
+    {
+     "id": "d1224-mass-queue",
+     "date": "2026-12-24",
+     "start": "2026-12-24T22:15:00+01:00",
+     "end": "2026-12-24T23:55:00+01:00",
+     "category": "報到",
+     "title": "提早排隊入座・兵器廣場看王宮夜景",
+     "displayTitle": "提早排隊入座・兵器廣場看王宮夜景",
+     "transport": "",
+     "note": "",
+     "ticketIds": [],
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Catedral+de+la+Almudena+Madrid",
+     "infoUrl": "",
+     "conditional": false,
+     "status": "",
+     "statusKind": "neutral",
+     "activity": {
+      "description": "子夜彌撒免費、不用票，但由馬德里總主教主禮，人很多：建議最晚 23:00 前進教堂找位子，進場可能有安檢。先到的話可以在教堂和王宮之間的兵器廣場（Plaza de la Armería）看王宮夜景。",
+      "tips": [
+       "教堂裡和排隊的戶外都冷，穿暖一點；包包背前面。",
+       "彌撒進行中請保持安靜、手機靜音，不要用閃光燈拍照。"
+      ]
+     },
+     "cityId": "madrid"
+    },
+    {
+     "id": "d1224-misa-gallo",
+     "date": "2026-12-24",
+     "start": "2026-12-24T23:55:00+01:00",
+     "end": "2026-12-25T01:15:00+01:00",
+     "category": "彌撒",
+     "title": "阿穆德納主教座堂｜平安夜子夜彌撒（Misa del Gallo）",
+     "displayTitle": "阿穆德納主教座堂（Catedral de la Almudena）｜子夜彌撒",
+     "transport": "",
+     "note": "",
+     "ticketIds": [],
+     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Catedral+de+la+Almudena+Madrid",
+     "infoUrl": "",
+     "conditional": false,
+     "status": "免費・不用票",
+     "statusKind": "neutral",
+     "activity": {
+      "description": "西班牙稱平安夜子夜彌撒為「公雞彌撒」（Misa del Gallo）。往年由馬德里總主教在 23:55 左右先祝福教堂前廊的耶穌誕生場景（Belén），午夜正式開始，約 1 小時 15 分鐘；2026 年的時間請以總教區公告為準。",
+      "highlights": [
+       "前廊的 Belén 祝福儀式；彌撒中的聖誕頌歌與管風琴；教堂內彩色的現代天花板。"
+      ],
+      "tips": [
+       "免費入場，座位先到先坐；中途離場請從側邊安靜離開。",
+       "彌撒以西班牙文進行，總教區 YouTube 頻道會直播。",
+       "結束後約 01:15，走回住宿約 12 分鐘，請四人一起走。"
+      ],
+      "photoTip": "彌撒前在兵器廣場拍教堂正面與王宮夜景；彌撒中不拍照。"
+     },
+     "venue": {
+      "cityId": "madrid",
+      "nameZh": "阿穆德納主教座堂",
+      "nameEn": "Catedral de la Almudena"
+     },
+     "cityId": "madrid"
+    }
+   ]
+  }
+ ],
+ "eventDetails": {
+  "e8253714cdfb": {
+   "start": "2026-12-24T18:30:00+01:00",
+   "end": "2026-12-24T20:15:00+01:00",
+   "category": "休息",
+   "title": "住宿補眠、洗澡與換裝",
+   "displayTitle": "住宿補眠、洗澡與換裝",
+   "lodgingAction": "補眠與換裝",
+   "cityId": "madrid",
+   "activity": {
+    "description": "MU709 一早落地，晚上還有平安夜晚餐和子夜彌撒，這段盡量補眠；出門前換上保暖衣物。",
+    "tips": [
+     "今晚約 01:30 才回到住宿；12/25 早餐可依體力延後。"
+    ]
+   }
+  },
+  "7e729cc97289": {
+   "start": "2026-12-24T20:30:00+01:00",
+   "end": "2026-12-24T22:00:00+01:00",
+   "category": "晚餐",
+   "title": "DCorazón",
+   "displayTitle": "平安夜晚餐（DCorazón）｜晚餐",
+   "mapUrl": "https://maps.app.goo.gl/edZ5MMKaLS1QNKBo9",
+   "status": "20:30已訂位・四位",
+   "statusKind": "confirmed",
+   "activity": {
+    "description": "就在主廣場上（Plaza Mayor 30）的餐廳，有傳統西班牙、馬德里菜，也有創意菜和不定期的隱藏菜單。",
+    "mustTry": [
+     "伊比利火腿松露破蛋、慢烤伊比利豬肋排，四人可加點一份大牛排分食"
+    ],
+    "tips": [
+     "已訂12/24 20:30四人；使用者確認。",
+     "平安夜（Nochebuena）不少餐廳只供套餐或提早打烊，菜單與營業時間以店家當天為準；22:00 前結帳，留時間走去教堂。"
+    ]
+   },
+   "venue": {
+    "cityId": "madrid",
+    "nameZh": "主廣場餐廳",
+    "nameEn": "DCorazón"
+   },
+   "cityId": "madrid",
+   "reservation": {
+    "id": "RDCORAZON",
+    "title": "平安夜晚餐（DCorazón）｜晚餐",
+    "date": "2026-12-24",
+    "time": "20:30",
+    "report": "20:20 到店",
+    "status": "已訂位 · 使用者確認",
+    "statusKind": "confirmed",
+    "note": "使用者確認 12/24 20:30 四位。",
+    "files": [],
+    "url": "",
+    "platform": "確認信",
+    "address": "Plaza Mayor 30, 28012 Madrid",
+    "phone": "",
+    "email": "",
+    "fee": 0,
+    "deadline": null,
+    "cancelRule": "取消規定請看確認信（總表未列）。",
+    "hold": "",
+    "prepaid": "",
+    "cardPending": false
+   }
+  },
+  "38986535218b": {
+   "start": "2026-12-25T01:15:00+01:00",
+   "end": "2026-12-25T01:35:00+01:00",
+   "category": "休息",
+   "title": "步行回住宿休息",
+   "displayTitle": "步行回住宿休息",
+   "lodgingAction": "回住宿休息",
+   "cityId": "madrid",
+   "activity": {
+    "description": "彌撒結束後沿 Calle Mayor 走回住宿，約 12 分鐘；聖誕節早上多睡一點。",
+    "tips": []
+   }
+  }
+ }
+}

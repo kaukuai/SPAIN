@@ -70,3 +70,19 @@ test('The Palau Güell booking reminder is an importable all-day December 26 eve
   assert.ok(ics.split('\r\n').every(line=>new TextEncoder().encode(line).length<=75));
   assert.throws(()=>calendarText({...reminder,date:'invalid'}));
 });
+
+test('Christmas Eve: DCorazón 20:30 dinner, then the Almudena midnight mass and back after 01:15',()=>{
+  const ev=day('2026-12-24').events;
+  const dinner=ev.find(e=>e.venue?.nameEn==='DCorazón');
+  assert.equal(dinner.start,'2026-12-24T20:30:00+01:00');
+  assert.equal(dinner.reservation.time,'20:30');
+  assert.equal(dinner.mapUrl,'https://maps.app.goo.gl/edZ5MMKaLS1QNKBo9');
+  const mass=ev.find(e=>e.venue?.nameEn==='Catedral de la Almudena');
+  assert.ok(ev.indexOf(dinner)<ev.indexOf(mass));
+  assert.match(mass.title,/Misa del Gallo/);
+  assert.equal(mass.end,'2026-12-25T01:15:00+01:00');
+  assert.ok(!ev.some(e=>/晚餐未安排/.test(e.title)));
+  const all=trip.days.flatMap(d=>d.events);
+  assert.equal(currentAndNext(all,new Date('2026-12-25T00:30:00+01:00')).current.id,mass.id,'past midnight the mass is still the current activity');
+  assert.match(day('2026-12-24').title,/子夜彌撒/);
+});
