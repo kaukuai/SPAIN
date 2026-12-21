@@ -86,3 +86,15 @@ test('Christmas Eve: DCorazón 20:30 dinner, then the Almudena midnight mass and
   assert.equal(currentAndNext(all,new Date('2026-12-25T00:30:00+01:00')).current.id,mass.id,'past midnight the mass is still the current activity');
   assert.match(day('2026-12-24').title,/子夜彌撒/);
 });
+
+test('Booking confirmations: check-in windows are on the lodging steps, without private details',()=>{
+  const ev=Object.fromEntries(trip.days.flatMap(d=>d.events).map(e=>[e.id,e]));
+  const tip=id=>ev[id].activity.tips.find(t=>t.startsWith('🏨'));
+  assert.match(tip('7e3a31eba804'),/15:00 起才能入住/,'Barcelona arrival 14:15 is before check-in');
+  assert.match(tip('e88e0422f2b6'),/10:00/,'Granada desk opens at 10:00, we leave 07:25');
+  assert.match(tip('b996636e0765'),/00:00/);
+  assert.match(ev['281b57de2fec'].activity.tips[0],/Vueling/,'existing tips are kept');
+  const r=trip.planningReminders.find(r=>r.id==='lodging-checkin-times');
+  assert.ok(r);
+  assert.ok(!/\d{4}\.\d{3}\.\d{3}|911 21 24 41|628 25 94 07|636 40 00 61|932 68 28 68|Arenal 8|Princep Jordi|Párraga|Ruiz de Alda/.test(JSON.stringify(trip)),'no booking numbers, phones or addresses on the public site');
+});
