@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026-12-21-v2",
+  "version": "2026-12-21-v3",
   "title": "西班牙・口袋旅程",
   "timezone": "Europe/Madrid",
   "people": 4,
@@ -55,7 +55,7 @@
           "status": "",
           "statusKind": "neutral",
           "activity": {
-            "description": "20:25 抵達，隔日 00:50 續飛馬德里；依轉機流程與航司指示前往下一航段。",
+            "description": "20:25 抵達，隔日 01:00 續飛馬德里；依轉機流程與航司指示前往下一航段。",
             "tips": []
           },
           "timezone": "Asia/Shanghai"
@@ -101,7 +101,7 @@
           "endTimezone": "Europe/Madrid",
           "isFlight": true,
           "number": "MU709",
-          "displayTime": "12/24 00:50 → 12/24 08:00（各地時間）"
+          "displayTime": "12/24 01:00 → 12/24 08:00（各地時間）"
         },
         {
           "id": "08a37c9eec4e",
@@ -6444,7 +6444,7 @@
           "status": "",
           "statusKind": "neutral",
           "activity": {
-            "description": "05:30 抵達上海，12:05 續飛台灣；轉機時間依票面，留意航班異動。",
+            "description": "05:30 抵達上海，12:10 續飛台灣；轉機時間依票面，留意航班異動。",
             "tips": []
           },
           "timezone": "Asia/Shanghai"
@@ -6476,7 +6476,7 @@
           "endTimezone": "Asia/Taipei",
           "isFlight": true,
           "number": "MU5007",
-          "displayTime": "01/04 12:05 → 01/04 14:00（各地時間）"
+          "displayTime": "01/04 12:10 → 01/04 14:00（各地時間）"
         },
         {
           "id": "journey-home-arrival",

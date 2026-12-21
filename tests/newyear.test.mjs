@@ -98,3 +98,18 @@ test('Booking confirmations: check-in windows are on the lodging steps, without 
   assert.ok(r);
   assert.ok(!/\d{4}\.\d{3}\.\d{3}|911 21 24 41|628 25 94 07|636 40 00 61|932 68 28 68|Arenal 8|Princep Jordi|Párraga|Ruiz de Alda/.test(JSON.stringify(trip)),'no booking numbers, phones or addresses on the public site');
 });
+
+test('Flight labels and transfer notes match the ticketed departure times',()=>{
+  const all=trip.days.flatMap(d=>d.events);
+  const hm=iso=>iso.slice(11,16);
+  for(const e of all.filter(x=>x.isFlight&&x.displayTime)){
+    const [dep,arr]=e.displayTime.split('→');
+    assert.ok(dep.includes(hm(e.start)),`${e.number} label ${e.displayTime} vs start ${e.start}`);
+    assert.ok(arr.includes(hm(e.end)),`${e.number} label ${e.displayTime} vs end ${e.end}`);
+  }
+  const ev=id=>all.find(e=>e.id===id);
+  assert.match(ev('journey-outbound-transfer').activity.description,/01:00 續飛/);
+  assert.match(ev('journey-return-transfer').activity.description,/12:10 續飛/);
+  assert.equal(ev('journey-outbound-transfer').end,ev('journey-mu709').start);
+  assert.equal(ev('journey-return-transfer').end,ev('journey-mu5007').start);
+});

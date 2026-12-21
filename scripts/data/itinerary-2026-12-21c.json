@@ -1,0 +1,25 @@
+{
+ "version": "2026-12-21-v3",
+ "note": "出發前總檢查：MU709 01:00、MU5007 12:10 的顯示時間與轉機說明同步更正（12/8 只改了起飛時刻）。",
+ "days": [],
+ "eventDetails": {
+  "journey-outbound-transfer": {
+   "activity": {
+    "description": "20:25 抵達，隔日 01:00 續飛馬德里；依轉機流程與航司指示前往下一航段。",
+    "tips": []
+   }
+  },
+  "journey-mu709": {
+   "displayTime": "12/24 01:00 → 12/24 08:00（各地時間）"
+  },
+  "journey-return-transfer": {
+   "activity": {
+    "description": "05:30 抵達上海，12:10 續飛台灣；轉機時間依票面，留意航班異動。",
+    "tips": []
+   }
+  },
+  "journey-mu5007": {
+   "displayTime": "01/04 12:10 → 01/04 14:00（各地時間）"
+  }
+ }
+}
