@@ -1,0 +1,24 @@
+{
+ "version": "2026-12-21-v1",
+ "note": "12/25 兩段移動的名稱還寫著已取消的 Murillo，改成實際的普拉多周邊與彈性午餐。",
+ "days": [],
+ "eventDetails": {
+  "1fca8b4525ad": {
+   "title": "Retiro→普拉多美術館周邊",
+   "displayTitle": "Retiro→普拉多美術館周邊",
+   "mapUrl": "https://www.google.com/maps/search/?api=1&query=Museo+Nacional+del+Prado+Madrid",
+   "activity": {
+    "description": "從麗池公園西側步行到普拉多美術館周邊，約 15–20 分鐘。",
+    "tips": []
+   }
+  },
+  "f5477f951eaa": {
+   "title": "午餐→CSIC",
+   "displayTitle": "午餐→CSIC",
+   "activity": {
+    "description": "從午餐地點前往 Serrano 街的 CSIC 外觀；表列時間包含規劃緩衝。",
+    "tips": []
+   }
+  }
+ }
+}

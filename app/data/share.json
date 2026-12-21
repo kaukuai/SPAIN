@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026-12-14-v1",
+  "version": "2026-12-21-v1",
   "title": "西班牙・口袋旅程",
   "timezone": "Europe/Madrid",
   "people": 4,
@@ -792,18 +792,18 @@
           "start": "2026-12-25T11:40:00+01:00",
           "end": "2026-12-25T12:00:00+01:00",
           "category": "交通",
-          "title": "Retiro→Murillo附近",
+          "title": "Retiro→普拉多美術館周邊",
           "transport": "",
           "note": "",
           "ticketIds": [],
-          "mapUrl": "https://www.google.com/maps/search/?api=1&query=Murillo+Caf%C3%A9+Restaurante+Calle+Ruiz+de+Alarc%C3%B3n+27+Madrid",
+          "mapUrl": "https://www.google.com/maps/search/?api=1&query=Museo+Nacional+del+Prado+Madrid",
           "infoUrl": "",
           "conditional": false,
           "status": "",
           "statusKind": "neutral",
-          "displayTitle": "Retiro→Murillo附近",
+          "displayTitle": "Retiro→普拉多美術館周邊",
           "activity": {
-            "description": "從上一站前往Retiro→Murillo附近。先核對接車點、交通方式與行李安排，再開啟導航；表列時間包含規劃緩衝。",
+            "description": "從麗池公園西側步行到普拉多美術館周邊，約 15–20 分鐘。",
             "tips": []
           }
         },
@@ -906,7 +906,7 @@
           "statusKind": "neutral",
           "displayTitle": "午餐→CSIC",
           "activity": {
-            "description": "從上一站前往Murillo→CSIC。先核對接車點、交通方式與行李安排，再開啟導航；表列時間包含規劃緩衝。",
+            "description": "從午餐地點前往 Serrano 街的 CSIC 外觀；表列時間包含規劃緩衝。",
             "tips": []
           }
         },
