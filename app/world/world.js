@@ -64,6 +64,7 @@ export class TravelWorld {
           <button class="wbtn round" data-w="wardrobe" aria-label="團隊衣櫃">👒</button>
           <button class="wbtn round" data-w="party" aria-label="回到隊伍">⌖</button>
           <button class="wbtn round" data-w="overview" aria-label="看全地圖">🗺️</button>
+          <button class="wbtn round" data-w="reset" aria-label="重新出發／重置進度">🔄</button>
         </div>
       </header>
       <div class="world-status"><span class="ws-coins" data-w="wardrobe" role="button" title="收集的金幣">🪙 0</span><span class="ws-weather" hidden></span></div>
@@ -74,6 +75,7 @@ export class TravelWorld {
       <aside class="world-card" hidden aria-live="polite"></aside>
       <div class="world-photo" hidden></div>
       <div class="world-wardrobe" hidden></div>
+      <div class="world-reset" hidden></div>
       <div class="world-title" hidden></div>
       <div class="world-loading"><div class="world-spinner"></div><p>正在搭建西班牙小鎮…</p></div>`;
     this.$ = s => this.root.querySelector(s);
@@ -558,14 +560,15 @@ export class TravelWorld {
     clearTimeout(this.bannerTimer); this.bannerTimer = setTimeout(() => { el.hidden = true; }, 2600);
   }
   passportStamp(cityId) {
-    if (this.passport.has(cityId) || !BLOCKS[cityId]) return;
+    if (!BLOCKS[cityId]) return;
     this.passport.add(cityId);
     try { localStorage.setItem(COIN_KEY, JSON.stringify([...this.passport])); } catch {}
     const blk = BLOCKS[cityId], el = this.$('.world-stamp');
     el.innerHTML = `<div style="--c:${blk.accent}"><small>PASSPORT · 入境章</small><b>${esc(blk.en)}</b><span>${esc(blk.name)}</span><em>${new Date().toLocaleDateString('zh-TW')}</em></div>`;
     el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     sfx.play('stamp'); navigator.vibrate?.(30);
-    setTimeout(() => { el.hidden = true; }, 2400);
+    clearTimeout(this.stampTimer); this.stampUntil = performance.now() + 2400;
+    this.stampTimer = setTimeout(() => { el.hidden = true; }, 2400);
   }
   collectCoin() {
     sfx.play('coin'); navigator.vibrate?.(12);
@@ -615,6 +618,7 @@ export class TravelWorld {
     card.scrollTop = top;
   }
   initialQuestIndex() {
+    if (this.fromStart) { this.fromStart = false; return 0; }
     const now = this.ctx.now(), today = this.ctx.today();
     if (today !== this.date) return 0;
     const ev = id => this.day.events.find(e => e.id === id);
@@ -623,19 +627,53 @@ export class TravelWorld {
   }
   placeForDay(first) {
     const stop = this.stops[Math.max(0, this.questIndex - 1)] || this.stops[0];
-    let item = stop && this.layout.byKey.get(stop.key);
+    this.startAt(stop && this.layout.byKey.get(stop.key), first);
+  }
+  // Puts the team at a place straight away and ends whatever walk, ride, stamp or card was still going on.
+  startAt(item, first = false) {
     if (!item) {
       const city = /巴塞/.test(this.day.city) ? 'barcelona' : /格拉/.test(this.day.city) ? 'granada' : /塞維/.test(this.day.city) ? 'sevilla' : /馬德/.test(this.day.city) ? 'madrid' : /^上海/.test(this.day.city) ? 'sha' : 'tpe';
       item = { x: BLOCKS[city].cx, z: BLOCKS[city].cz + 4, r: 0, city };
     }
-    this.token++;
-    this.riding = null; Object.values(this.vehicles).flat().forEach(v => { v.visible = false; }); this.party.group.visible = true;
+    this.token++; this.party.onArrive = null; this.stampUntil = 0; this.$('.world-stamp').hidden = true; this.closeCard();
+    this.riding = null; this.skipRide = null; Object.values(this.vehicles).flat().forEach(v => { v.visible = false; }); this.party.group.visible = true;
     this.$('.world-ride').hidden = true;
     const d = item.r ? doorPoint(item) : item;
     this.party.place(d.x, d.z, Math.PI);
     this.partyCity = item.city; this.applyPalette();
     this.controls.flyTo(d.x, d.z, first ? null : (this.controls.portrait ? 72 : 80), this.clearYaw(d.x, d.z));
     if (!first) { this.party.celebrate(); sfx.play('jump'); }
+  }
+  // "再去一次": play the whole way again from the stop before, flight, train and stamp included.
+  replay(i) {
+    const s = this.stops[i], days = this.ctx.getTrip().days, d = days.findIndex(x => x.date === this.day.date);
+    const usable = list => list.filter(x => !x.optional && x.key !== s.key && this.layout.byKey.has(x.key)).pop();
+    const from = usable(this.stops.slice(0, i)) || (d > 0 ? usable(dailyMapPlaces(days[d - 1])) : null);
+    if (!from) return this.goToPlace(s.key);
+    this.startAt(this.layout.byKey.get(from.key));
+    const my = this.token;
+    setTimeout(() => { if (my === this.token) this.goToPlace(s.key); }, 900);
+  }
+  openReset() {
+    const el = this.$('.world-reset');
+    el.innerHTML = `<div class="ww-inner"><header><div><small>RESTART</small><h2>🔄 重新出發</h2></div><button class="wbtn round" data-w="reset-close" aria-label="關閉">✕</button></header>
+      <button class="wbtn go wr-opt" data-w="reset-day"><b>🎬 今天重來</b><small>回到今天第 1 站，任務打勾清空；金幣和帽子保留</small></button>
+      <button class="wbtn wr-opt danger" data-w="reset-all"><b>🧹 全部重置</b><small>回到 DAY 1 開始畫面；金幣、帽子、問答、入境章全部清空，無法復原</small></button>
+      <p class="caption">只影響這支手機的冒險遊戲；行程、票券、願望清單和分帳都不會動。</p></div>`;
+    el.hidden = false;
+  }
+  restart(all) {
+    this.$('.world-reset').hidden = true;
+    if (all) {
+      for (const k of [COIN_KEY, 'spain-coins', 'spain-quiz', 'spain-wardrobe']) try { localStorage.removeItem(k); } catch {}
+      this.passport.clear(); this.coins.reset(); this.party.setHat(''); this.updateCoins();
+      try { sessionStorage.removeItem('spain-title'); } catch {}
+    }
+    const first = this.ctx.getTrip().days[0].date;
+    this.fromStart = true;
+    if (all && this.date !== first) this.ctx.setDate(first); // refresh() then starts that day from its first stop
+    if (this.fromStart) { this.visited = new Set(); this.questIndex = this.initialQuestIndex(); this.placeForDay(false); this.markRoute(); this.updateHud(); }
+    if (all) this.showTitle(); else this.ctx.toast?.('🎬 回到今天第 1 站，可以重新出發了！');
   }
   // How much stands between the camera and somebody at (x, z), 0 = clear view.
   viewBlocked(x, z, yaw) {
@@ -872,11 +910,15 @@ export class TravelWorld {
     else if (w === 'quiz') this.answerQuiz(btn.dataset.key, +btn.dataset.i);
     else if (w === 'wardrobe') { sfx.play('select'); this.openWardrobe(); }
     else if (w === 'wardrobe-close') this.$('.world-wardrobe').hidden = true;
+    else if (w === 'reset') { sfx.play('select'); this.openReset(); }
+    else if (w === 'reset-close') this.$('.world-reset').hidden = true;
+    else if (w === 'reset-all' && !btn.dataset.sure) { btn.dataset.sure = '1'; btn.querySelector('b').textContent = '⚠️ 再按一次，確定全部重置'; sfx.play('tap'); }
+    else if (w === 'reset-day' || w === 'reset-all') { sfx.play('go'); this.restart(w === 'reset-all'); }
     else if (w === 'hat') this.chooseHat(btn.dataset.hat);
     else if (w === 'wish') this.completeChallengeWish(btn.dataset.id);
     else if (w === 'city') this.flyCity(btn.dataset.city);
     else if (w === 'pip') { this.questIndex = +btn.dataset.i; sfx.play('tap'); this.markRoute(); this.updateHud(); const it = this.markerItem; if (it) this.controls.flyTo(it.x, it.z, Math.min(this.controls.goalDist, 60)); }
-    else if (w === 'go') { const s = this.stops[this.questIndex]; if (s) { sfx.play('go'); this.goToPlace(s.key); } }
+    else if (w === 'go') { const s = this.stops[this.questIndex]; if (s) { sfx.play('go'); if (this.visited.has(s.key)) this.replay(this.questIndex); else this.goToPlace(s.key); } }
     else if (w === 'info') { const s = this.stops[this.questIndex]; if (s) { sfx.play('select'); this.openCard(s.key); } }
     else if (w === 'qnext') { if (this.stops.length) { this.questIndex = (this.questIndex + 1) % this.stops.length; sfx.play('tap'); this.markRoute(); this.updateHud(); const it = this.markerItem; if (it) this.controls.flyTo(it.x, it.z, Math.min(this.controls.goalDist, 60)); } }
     else if (w === 'fold') { this.questCollapsed = !this.questCollapsed; this.updateHud(); }
@@ -939,7 +981,11 @@ export class TravelWorld {
       if (i === this.questIndex) { const nxt = this.stops.findIndex((s, j) => j > i && !this.visited.has(s.key)); if (nxt >= 0) this.questIndex = nxt; }
       this.markRoute(); this.updateHud();
     }
-    setTimeout(() => this.openCard(key), 380);
+    const my = this.token;
+    setTimeout(() => {
+      const wait = Math.max(0, (this.stampUntil || 0) + 60 - performance.now()); // the entry stamp plays first, then the card opens
+      setTimeout(() => { if (my === this.token) this.openCard(key); }, wait);
+    }, 380);
   }
 
   // Walk inside an island, hopping on the train / bus / plane when the target is elsewhere.
@@ -1029,7 +1075,7 @@ export class TravelWorld {
       let t = 0, last = null;
       const finish = ok => {
         this.riding = null; this.skipRide = null; cars.forEach(c => { c.visible = false; }); this.party.group.visible = true; banner.hidden = true;
-        if (ok) { const d = doorPoint(z); this.party.place(d.x, d.z, Math.PI); this.partyCity = cb; this.region = cb; this.updateWeatherChip(); this.applyPalette(); this.controls.follow = this.party.position; this.controls.goalDist = Math.min(this.controls.goalDist, 72); sfx.play('jump'); this.party.celebrate(); setTimeout(() => this.passportStamp(cb), 300); }
+        if (ok) { const d = doorPoint(z); this.party.place(d.x, d.z, Math.PI); this.partyCity = cb; this.region = cb; this.updateWeatherChip(); this.applyPalette(); this.controls.follow = this.party.position; this.controls.goalDist = Math.min(this.controls.goalDist, 72); sfx.play('jump'); this.party.celebrate(); setTimeout(() => { if (my === this.token) this.passportStamp(cb); }, 300); }
         resolve(ok);
       };
       this.skipRide = () => { t = duration; };

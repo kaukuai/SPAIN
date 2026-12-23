@@ -214,6 +214,7 @@ export class Coins {
       scene.add(m); return { ...s, m, pop: -1 };
     });
   }
+  reset() { this.got.clear(); for (const c of this.list) { c.pop = -1; c.m.visible = true; c.m.scale.setScalar(1); } }
   get total() { return this.list.length; }
   get count() { return this.got.size; }
   get mapCount() { return this.list.filter(c => this.got.has(c.id)).length; }

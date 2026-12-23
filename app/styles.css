@@ -594,8 +594,9 @@ dialog{border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:2
 .wq-wish.done{background:#bff0c9;text-decoration:line-through}
 .wq-wish.done::after{content:"✔";margin-left:2px;text-decoration:none}
 .world-quest.collapsed .wq-wishes{display:none}
-.world-wardrobe{position:absolute;inset:0;z-index:11;display:grid;place-items:center;background:rgba(20,20,40,.5);padding:16px}
+.world-wardrobe,.world-reset{position:absolute;inset:0;z-index:11;display:grid;place-items:center;background:rgba(20,20,40,.5);padding:16px}
 .ww-inner{width:min(420px,100%);background:#fffdf5;border:3px solid #2b2433;box-shadow:0 6px 0 #2b2433;border-radius:24px;padding:16px;animation:card-pop .35s cubic-bezier(.2,1.6,.4,1)}
+.wr-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:12px 14px;margin-top:12px;border-radius:18px}.wr-opt b{font-size:16px}.wr-opt small{font-size:12px;font-weight:700;line-height:1.45;opacity:.8}.wr-opt.danger b{color:#c0392b}.wr-opt.danger[data-sure]{background:#ffe1dc}.world-reset .caption{margin-top:16px}
 .ww-inner header{display:flex;justify-content:space-between;align-items:flex-start}
 .ww-inner header small{font-size:10px;font-weight:900;letter-spacing:2px;color:#e2553a}
 .ww-inner h2{font-size:22px;font-weight:900}
