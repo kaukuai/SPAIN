@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { worldLayout, BLOCKS, insideBlock, doorPoint } from '../app/world/layout.js';
+import { NavGrid } from '../app/world/nav.js';
 import { dailyMapPlaces, venueKey } from '../app/map-data.js';
 import { allWishes, emptyWishState, levelFor, score, badges, pickGacha, makeCustom, wishesForPlace, validWishData } from '../app/wishlist.js';
 
@@ -94,4 +95,40 @@ test('holyman 100-item list is complete, numbered and filterable', async () => {
   assert.deepEqual(picks, dailyPicks(items, state, 'granada', '2026-12-28'), 'daily picks are stable for the same day');
   state.done[picks[0].id] = 1;
   assert.ok(!dailyPicks(items, state, 'granada', '2026-12-28').some(i => i.id === picks[0].id));
+});
+
+test('Shanghai is its own island and every city change uses a real connection', () => {
+  const { byKey, connectors, items } = worldLayout();
+  assert.equal(new Set(items.map(i => i.key)).size, items.length, 'no building is built twice');
+  assert.equal(byKey.get('transport|pvg').city, 'sha');
+  assert.equal(byKey.get('transport|tpe').city, 'tpe');
+  const linked = (a, b) => connectors.find(c => (c.a === a && c.b === b) || (c.a === b && c.b === a));
+  for (const [a, b] of [['tpe', 'sha'], ['sha', 'madrid'], ['barcelona', 'sha'], ['granada', 'barcelona']]) assert.equal(linked(a, b)?.mode, 'plane', `${a}-${b} is a flight`);
+  assert.equal(linked('madrid', 'sevilla').mode, 'train');
+  assert.equal(linked('sevilla', 'granada').mode, 'bus');
+  // islands and islets of different cities never touch
+  const blocks = Object.values(BLOCKS);
+  for (const a of blocks) for (const b of blocks) if (a !== b) for (const p of [...a.poly, ...a.islets.flatMap(i => Array.from({ length: 16 }, (_, k) => ({ x: i.x + Math.cos(k * .3927) * i.r, z: i.z + Math.sin(k * .3927) * i.r })))]) assert.ok(!insideBlock(b, p.x, p.z), `${a.id} touches ${b.id}`);
+});
+
+test('walking between any two stops of a city never crosses the sea', () => {
+  const { items } = worldLayout();
+  for (const block of Object.values(BLOCKS)) {
+    const nav = new NavGrid(block, (x, z) => insideBlock(block, x, z, .9));
+    const its = items.filter(i => i.city === block.id);
+    for (const it of its) nav.blockCircle(it.x, it.z, it.r * .8, true);
+    for (const it of its) { const d = doorPoint(it); nav.unblockCircle(d.x, d.z, 1); }
+    const hub = its.find(i => !i.satellite) || its[0], start = doorPoint(hub);
+    for (const it of its) {
+      if (it === hub) continue;
+      const d = doorPoint(it), path = [start, ...nav.find(start.x, start.z, d.x, d.z)];
+      assert.ok(path.length > 1, `${it.key} can be reached on foot`);
+      for (let i = 0; i + 1 < path.length; i++) for (let k = 0; k <= 20; k++) {
+        const x = path[i].x + (path[i + 1].x - path[i].x) * k / 20, z = path[i].z + (path[i + 1].z - path[i].z) * k / 20;
+        assert.ok(insideBlock(block, x, z), `walk to ${it.key} stays on land`);
+      }
+    }
+    // a click in open water is refused instead of answered with a straight line over it
+    assert.ok(nav.find(start.x, start.z, block.cx + 500, block.cz).every(p => insideBlock(block, p.x, p.z)));
+  }
 });

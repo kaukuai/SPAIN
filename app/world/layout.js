@@ -3,7 +3,7 @@
 // (zoomed) positions and are nudged apart only as much as needed to fit.
 import { places } from '../map-places.js';
 import { LODGING, lodgingKey } from '../lodging-data.js';
-import { CITIES, TAIWAN, DECOR, project, projectPath, chaikin, pointInPolygon, distToPolygonEdge, closestOnPolygon } from './geo.js';
+import { CITIES, HOME_ISLANDS, DECOR, project, projectPath, chaikin, pointInPolygon, distToPolygonEdge, closestOnPolygon } from './geo.js';
 
 export const CITY_ORDER = ['madrid', 'sevilla', 'granada', 'barcelona'];
 
@@ -12,7 +12,7 @@ for (const id of CITY_ORDER) {
   const c = CITIES[id];
   BLOCKS[id] = { id, name: c.name, en: c.en, top: c.top, side: c.side, accent: c.accent, cx: c.cx, cz: c.cz, R: c.R, poly: chaikin(projectPath(id, c.outline), 2), islets: [] };
 }
-BLOCKS.tpe = { id: 'tpe', name: TAIWAN.name, en: TAIWAN.en, top: TAIWAN.top, side: TAIWAN.side, accent: TAIWAN.accent, cx: TAIWAN.at.x, cz: TAIWAN.at.z, R: TAIWAN.R, poly: chaikin(projectPath('tpe', TAIWAN.outline), 2), islets: [] };
+for (const [id, h] of Object.entries(HOME_ISLANDS)) BLOCKS[id] = { id, name: h.name, en: h.en, top: h.top, side: h.side, accent: h.accent, cx: h.at.x, cz: h.at.z, R: h.R, poly: chaikin(projectPath(id, h.outline), 2), islets: [] };
 for (const b of Object.values(BLOCKS)) {
   const xs = b.poly.map(p => p.x), zs = b.poly.map(p => p.z);
   b.minX = Math.min(...xs); b.maxX = Math.max(...xs); b.minZ = Math.min(...zs); b.maxZ = Math.max(...zs);
@@ -23,12 +23,13 @@ export const CONNECTORS = [
   { id: 'mad-svq', a: 'madrid', b: 'sevilla', mode: 'train', label: 'AVE 高鐵', stations: ['transport|atocha', 'transport|santa-justa'] },
   { id: 'svq-grx', a: 'sevilla', b: 'granada', mode: 'bus', label: 'ALSA 巴士', stations: ['transport|plaza-armas', 'transport|granada-bus'] },
   { id: 'grx-bcn', a: 'granada', b: 'barcelona', mode: 'plane', label: '國內線班機', stations: ['transport|grx', 'transport|bcn'] },
-  { id: 'tpe-mad', a: 'tpe', b: 'madrid', mode: 'plane', label: '國際航班（上海轉機）', stations: ['transport|tpe', 'transport|mad'] },
-  { id: 'bcn-tpe', a: 'barcelona', b: 'tpe', mode: 'plane', label: '國際航班（上海轉機）', stations: ['transport|bcn', 'transport|tpe'] },
+  { id: 'tpe-sha', a: 'tpe', b: 'sha', mode: 'plane', label: '東方航空 MU5006', labelBack: '東方航空 MU5007', stations: ['transport|tpe', 'transport|pvg'] },
+  { id: 'sha-mad', a: 'sha', b: 'madrid', mode: 'plane', label: '東方航空 MU709', labelBack: '國際航班', stations: ['transport|pvg', 'transport|mad'] },
+  { id: 'bcn-sha', a: 'barcelona', b: 'sha', mode: 'plane', label: '東方航空 MU250', labelBack: '國際航班', stations: ['transport|bcn', 'transport|pvg'] },
 ];
 
 const TRANSPORT_CITY = {
-  'transport|tpe': 'tpe', 'transport|pvg': 'tpe', 'transport|mad': 'madrid', 'transport|atocha': 'madrid',
+  'transport|tpe': 'tpe', 'transport|pvg': 'sha', 'transport|mad': 'madrid', 'transport|atocha': 'madrid',
   'transport|santa-justa': 'sevilla', 'transport|plaza-armas': 'sevilla', 'transport|granada-bus': 'granada',
   'transport|grx': 'granada', 'transport|bcn': 'barcelona', 'transport|fgc-guell': 'barcelona', 'transport|fgc-espanya': 'barcelona',
 };
@@ -49,7 +50,7 @@ export const SIZES = {
   'barcelona|El Born / Santa Maria del Mar': 4.8, 'barcelona|Palau Güell': 3.6, 'barcelona|Museu Picasso': 3.8,
   'barcelona|Mercat de la Boqueria': 4.4, 'barcelona|Cripta de la Colònia Güell': 4.6,
   'transport|atocha': 5.2, 'transport|santa-justa': 4.6, 'transport|plaza-armas': 4, 'transport|granada-bus': 4,
-  'transport|mad': 7, 'transport|grx': 6.2, 'transport|bcn': 7, 'transport|tpe': 6, 'transport|pvg': 3.2,
+  'transport|mad': 7, 'transport|grx': 6.2, 'transport|bcn': 7, 'transport|tpe': 6, 'transport|pvg': 6,
   'transport|fgc-guell': 2.4, 'transport|fgc-espanya': 2.4,
 };
 export const SHOP_RADIUS = 2.4;
@@ -59,7 +60,7 @@ export const cityOf = key => TRANSPORT_CITY[key] || key.split('|')[0];
 
 export function insideBlock(block, x, z, margin = 0) {
   if (pointInPolygon(x, z, block.poly) && distToPolygonEdge(x, z, block.poly) >= margin) return true;
-  return block.islets.some(i => Math.hypot(x - i.x, z - i.z) <= i.r - margin) || block.islets.some(i => i.bridge && onBridge(i.bridge, x, z, margin));
+  return block.islets.some(i => Math.hypot(x - i.x, z - i.z) <= i.r - margin) || block.islets.some(i => i.bridge && onBridge(i.bridge, x, z, Math.min(margin, .4)));
 }
 function onBridge(b, x, z, margin) {
   const dx = b.b.x - b.a.x, dz = b.b.z - b.a.z, L = dx * dx + dz * dz || 1e-9;
@@ -81,9 +82,10 @@ export function worldLayout(catalog = places) {
   for (const [key, place] of Object.entries(catalog)) {
     const city = cityOf(key);
     if (!BLOCKS[city]) continue;
-    add({ key, city, r: SIZES[key] || SHOP_RADIUS, coords: Array.isArray(place.coordinates) ? place.coordinates : null, title: place.title || '', transport: key.startsWith('transport|') });
+    add({ key, city, r: SIZES[key] || DECOR[key]?.r || SHOP_RADIUS, coords: Array.isArray(place.coordinates) ? place.coordinates : null, title: place.title || '', transport: key.startsWith('transport|') });
   }
-  for (const [key, d] of Object.entries(DECOR)) add({ key, city: cityOf(key), r: d.r, coords: d.at, decor: true });
+  // a sight that is already an itinerary stop must not be built twice
+  for (const [key, d] of Object.entries(DECOR)) if (!catalog[key]) add({ key, city: cityOf(key), r: d.r, coords: d.at, decor: true });
   for (const city of CITY_ORDER) add({ key: souvenirKey(city), city, r: 2.6, coords: null, souvenir: true });
   for (const city of CITY_ORDER) if (LODGING[city]) add({ key: lodgingKey(city), city, r: 3.2, coords: LODGING[city].coordinates, hotel: true });
 
@@ -91,7 +93,6 @@ export function worldLayout(catalog = places) {
     const block = BLOCKS[id];
     const list = items.filter(i => i.city === id);
     for (const item of list) {
-      if (item.key === 'transport|pvg') { item.x = block.cx - 30; item.z = block.cz - 26; item.fixed = true; item.satellite = true; continue; }
       if (item.coords) { const p = project(id, ...item.coords); item.x = p.x; item.z = p.z; }
       else { const h = hash(item.key), a = (h % 360) * Math.PI / 180, rr = block.R * (.12 + (h % 5) / 40); item.x = block.cx + Math.cos(a) * rr; item.z = block.cz + Math.sin(a) * rr; }
       if (!onLand(block, item.x, item.z, item.r)) {
@@ -102,12 +103,14 @@ export function worldLayout(catalog = places) {
     }
     relax(list, block);
     for (const sat of list.filter(i => i.satellite)) {
+      clearOfNeighbours(sat, block);
       const edge = closestOnPolygon(sat.x, sat.z, block.poly);
       const islet = { x: sat.x, z: sat.z, r: sat.r + 3.2, key: sat.key };
       const gap = Math.hypot(sat.x - edge.x, sat.z - edge.z) - islet.r;
-      if (gap > -1) {
+      // A causeway even when the islet touches the coast, so there is always a dry way across.
+      if (gap > -5) {
         const ux = (sat.x - edge.x) / (edge.d || 1), uz = (sat.z - edge.z) / (edge.d || 1);
-        islet.bridge = { a: { x: edge.x - ux * 2, z: edge.z - uz * 2 }, b: { x: sat.x - ux * (islet.r - 1), z: sat.z - uz * (islet.r - 1) }, w: 3 };
+        islet.bridge = { a: { x: edge.x - ux * 3, z: edge.z - uz * 3 }, b: { x: sat.x - ux * (islet.r - 2.5), z: sat.z - uz * (islet.r - 2.5) }, w: 3.6 };
       }
       block.islets.push(islet);
     }
@@ -120,6 +123,27 @@ export function worldLayout(catalog = places) {
   const byKey = new Map(items.map(i => [i.key, i]));
   const connectors = CONNECTORS.map(c => ({ ...c, from: portPoint(c.a, c.b), to: portPoint(c.b, c.a) }));
   return { blocks: BLOCKS, items, byKey, connectors };
+}
+
+// An islet must not land on another city's island, on another islet, or on the road between cities:
+// slide it along its own coast to the nearest open water.
+function clearOfNeighbours(sat, block) {
+  const r = sat.r + 3.2;
+  const others = Object.values(BLOCKS).filter(b => b !== block);
+  const ports = CONNECTORS.filter(c => c.mode !== 'plane' && (c.a === block.id || c.b === block.id)).map(c => portPoint(block.id, c.a === block.id ? c.b : c.a));
+  const clear = (x, z) => others.every(b => !pointInPolygon(x, z, b.poly) && distToPolygonEdge(x, z, b.poly) > r + 3 && b.islets.every(i => Math.hypot(i.x - x, i.z - z) > r + i.r + 3))
+    && block.islets.every(i => Math.hypot(i.x - x, i.z - z) > r + i.r + 1) && ports.every(p => Math.hypot(p.x - x, p.z - z) > r + 3);
+  if (clear(sat.x, sat.z)) return;
+  const a0 = Math.atan2(sat.z - block.cz, sat.x - block.cx);
+  for (let k = 1; k <= 36; k++) for (const s of [1, -1]) {
+    const a = a0 + s * k * Math.PI / 36;
+    for (let d = 0; d < block.R * 3; d += .5) {
+      const x = block.cx + Math.cos(a) * d, z = block.cz + Math.sin(a) * d;
+      if (pointInPolygon(x, z, block.poly) || distToPolygonEdge(x, z, block.poly) < r + 1.5) continue;
+      if (clear(x, z)) { sat.x = x; sat.z = z; return; }
+      break;
+    }
+  }
 }
 
 // Where a land route leaves an island towards another city.
@@ -155,8 +179,7 @@ function relax(list, block, gap = 1.4) {
       if (d >= need) continue;
       if (d < 1e-3) { dx = Math.cos(i + j); dz = Math.sin(i + j); d = 1; }
       const push = (need - d) / 2 + .01, ux = dx / d, uz = dz / d;
-      const wa = a.key === 'transport|pvg' ? 0 : b.key === 'transport|pvg' ? 2 : 1, wb = 2 - wa;
-      a.x -= ux * push * wa; a.z -= uz * push * wa; b.x += ux * push * wb; b.z += uz * push * wb;
+      a.x -= ux * push; a.z -= uz * push; b.x += ux * push; b.z += uz * push;
       moved = true;
     }
     for (const it of list) {

@@ -2,13 +2,13 @@
 // sitting at its true position on a map of Spain; the four-person team runs between stops.
 import { THREE, Batch, toonGradient, rng } from './kit.js';
 import { worldLayout, BLOCKS, CITY_ORDER, doorPoint, souvenirKey, blockAt, portPoint, insideBlock } from './layout.js';
-import { CITIES, DECOR, ROUTES, MAP_RIVERS, MAP_MOUNTAINS, mapXY, project, scaleAt, pointInPolygon } from './geo.js';
+import { CITIES, DECOR, HOME_ISLANDS, ROUTES, MAP_RIVERS, MAP_MOUNTAINS, mapXY, project, projectPath, scaleAt, pointInPolygon, distToPolygonEdge } from './geo.js';
 import { SPAIN_BORDER, PROVINCES } from './spain-map.js';
 import { C, planeModel, trainModel, busModel, tree } from './models.js';
 import { Party, PARTY, HATS, setPartyGradient } from './party.js';
 import { DioramaCamera } from './controls.js';
 import { sfx, music } from './sfx.js';
-import { buildCity } from './city-builder.js';
+import { buildCity, moundAt } from './city-builder.js';
 import { Traffic, Boats, Birds, Precipitation, Fireworks, Coins, fetchWeather, weatherLabel, precipKind } from './life.js';
 import { QUIZ } from './quiz.js';
 import { dailyMapPlaces, venueKey } from '../map-data.js';
@@ -34,6 +34,7 @@ const ARRIVE_LINES = {
   dining: ['開飯囉！大家點菜！', '聞起來好香～', '先拍食物再開動！'],
   sight: ['到了！大家集合拍照！', '哇～比照片還壯觀！', '旗子舉高，來張團體照！'],
   transport: ['車站到了，票拿好！', '準備出發去下一座城市！'],
+  airport: ['機場到了，護照和登機證拿好！', '準備登機，出發囉！'],
   shop: ['來看看伴手禮！', '買買買！清單拿出來！'],
   home: ['回到住宿了，大家辛苦了！', '先洗個澡休息一下～', '明天的行程確認一下再睡！'],
 };
@@ -150,9 +151,9 @@ export class TravelWorld {
     this.layout = worldLayout();
     this.names = this.placeNames();
     this.mounds = this.makeMounds();
-    this.heightAt = (x, z) => { let h = 0; for (const m of this.mounds) { const d = Math.hypot(x - m.x, z - m.z); if (d < m.rb) h = Math.max(h, d <= m.rt ? m.h : m.h * (1 - smooth((d - m.rt) / (m.rb - m.rt)))); } return h; };
+    this.heightAt = (x, z) => { let h = 0; for (const m of this.mounds) { const d = Math.hypot(x - m.x, z - m.z); if (d < m.rb) h = Math.max(h, moundAt(m, x, z, d)); } return h; };
 
-    this.nav = {}; this.roads = {}; this.rivers = []; this.bridgeAt = [];
+    this.nav = {}; this.roads = {}; this.rivers = []; this.bridgeAt = []; this.occluders = [];
     this.proxies = [];
     this.foams = [];
     this.buildMainland();
@@ -170,8 +171,9 @@ export class TravelWorld {
     this.party.heightAt = this.heightAt;
     scene.add(this.party.group);
     this.vehicles = {};
-    for (const [mode, make] of Object.entries({ train: trainModel(), bus: busModel(), plane: planeModel('#ffcc33') })) {
-      const b = new Batch(); make(b); const g = b.build(this.mats); g.visible = false; scene.add(g); this.vehicles[mode] = g;
+    // Each vehicle is a list of cars that follow the route one behind the other.
+    for (const [mode, makes] of Object.entries({ train: [trainModel(true), trainModel(false), trainModel(false)], bus: [busModel()], plane: [planeModel('#ffcc33')] })) {
+      this.vehicles[mode] = makes.map(make => { const b = new Batch(); make(b); const g = b.build(this.mats); g.visible = false; g.rotation.order = 'YZX'; if (mode === 'plane') g.scale.setScalar(.8); scene.add(g); return g; });
     }
     // ambient life
     this.traffic = new Traffic(scene, this.mats, Object.values(this.roads).flat(), this.heightAt);
@@ -231,7 +233,7 @@ export class TravelWorld {
       if (covered(p.x, p.z, 4)) continue;
       const h = mtn.h * (.7 + R() * .5), r = h * .75;
       b.cone(r, h, '#a99a7f', { x: p.x, z: p.z, y: -2.05 }, 7);
-      if (mtn.snow) b.cone(r * .42, h * .42, '#ffffff', { x: p.x, z: p.z, y: -2.05 + h * .58 }, 7);
+      if (mtn.snow) b.cone(r * .46, h * .44, '#ffffff', { x: p.x, z: p.z, y: -2.05 + h * .58 }, 7);
     }
     // olive groves of Andalucía and La Mancha's windmills
     for (let i = 0; i < 260; i++) {
@@ -297,7 +299,7 @@ export class TravelWorld {
       if (!its.length) return;
       const x = its.reduce((s, i) => s + i.x, 0) / its.length, z = its.reduce((s, i) => s + i.z, 0) / its.length;
       const rt = Math.max(...its.map(i => Math.hypot(i.x - x, i.z - z) + i.r * .9)) + pad;
-      list.push({ city, x, z, h, rt, rb: rt + 4.5, color: city === 'granada' ? '#c7a173' : undefined });
+      list.push({ city, x, z, h, rt, rb: rt + 4.5, cluster: true, color: city === 'granada' ? '#c7a173' : undefined });
     };
     cluster('granada', ['granada|Alhambra / Alcazaba', 'granada|Alhambra / Palacios Nazaríes', 'granada|Alhambra / Partal', 'granada|Alhambra / Generalife'], 2.4, .5);
     cluster('granada', ['granada|Mirador de San Nicolás'], 1.7, .8);
@@ -307,13 +309,25 @@ export class TravelWorld {
       if (list.some(m => Math.hypot(m.x - p.x, m.z - p.z) < Math.max(m.rt, r * .5))) continue;
       list.push({ city: city.id, x: p.x, z: p.z, h: hill.h, rt: r * .35, rb: Math.max(4, r) });
     }
+    // Plots and avenues cut level ground out of a hill, so it never swallows half a building or a road.
+    const cuts = city => (city ? city.roads : []).flatMap(road => {
+      const pts = projectPath(city.id, road.pts); if (road.loop) pts.push(pts[0]);
+      return pts.slice(1).flatMap((q, i) => { const p = pts[i], n = Math.ceil(Math.hypot(q.x - p.x, q.z - p.z)); return Array.from({ length: n }, (_, k) => ({ x: p.x + (q.x - p.x) * k / n, z: p.z + (q.z - p.z) * k / n, r: road.w / 2 + .9, blend: 2.4, level: 0 })); });
+    });
+    for (const m of list) {
+      const near = p => Math.hypot(p.x - m.x, p.z - m.z) < m.rb + p.r + p.blend;
+      const plots = this.layout.items.filter(i => i.city === m.city && !i.satellite).map(i => ({ x: i.x, z: i.z, r: i.r * 1.05, blend: 1.6, level: Math.hypot(i.x - m.x, i.z - m.z) <= m.rt + .5 ? m.h : 0 }));
+      m.pads = [...(m.cluster ? [] : cuts(CITIES[m.city])), ...plots].filter(near);
+    }
+    // hills whose foot would hang over the coast end in a bank at the shore instead
+    for (const m of list) m.poly = distToPolygonEdge(m.x, m.z, BLOCKS[m.city].poly) < m.rb + 1.5 ? BLOCKS[m.city].poly : null;
     return list;
   }
 
   coinSpots() {
     const spots = [];
     for (const block of Object.values(BLOCKS)) {
-      const R = rng('coins-' + block.id), nav = this.nav[block.id], want = block.id === 'tpe' ? 3 : block.id === 'barcelona' || block.id === 'madrid' ? 10 : 8;
+      const R = rng('coins-' + block.id), nav = this.nav[block.id], want = HOME_ISLANDS[block.id] ? 3 : block.id === 'barcelona' || block.id === 'madrid' ? 10 : 8;
       let tries = 0;
       while (spots.filter(s => s.city === block.id).length < want && tries++ < 600) {
         const x = block.minX + R() * (block.maxX - block.minX), z = block.minZ + R() * (block.maxZ - block.minZ);
@@ -326,29 +340,37 @@ export class TravelWorld {
   }
 
   buildLinks() {
-    const b = new Batch();
+    const b = new Batch(), dots = [];
     for (const c of this.layout.connectors.filter(c => c.mode === 'plane')) {
       const a = this.layout.byKey.get(c.stations[0]), z = this.layout.byKey.get(c.stations[1]);
       if (!a || !z) continue;
       const pts = this.flightCurve(a, z).getSpacedPoints(Math.round(Math.hypot(a.x - z.x, a.z - z.z) / 3.4));
-      for (const p of pts.slice(2, -2)) b.sphere(.24, '#ffffff', { x: p.x, y: p.y, z: p.z }, 6, 'light');
+      dots.push(...pts.slice(2, -2));
     }
+    this.flightDots = new THREE.InstancedMesh(new THREE.SphereGeometry(.28, 6, 4), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8 }), Math.max(1, dots.length));
+    dots.forEach((p, i) => this.flightDots.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z)));
+    this.flightDots.frustumCulled = false; this.scene.add(this.flightDots);
     for (const block of Object.values(BLOCKS)) for (const islet of block.islets) if (islet.bridge) {
       const { a, b: e, w } = islet.bridge, len = Math.hypot(e.x - a.x, e.z - a.z), ang = Math.atan2(e.x - a.x, e.z - a.z);
       b.group({ x: (a.x + e.x) / 2, z: (a.z + e.z) / 2, ry: ang }, g => {
-        g.box(w, .4, len, '#c9b79a', { y: -.35 }); g.box(.15, .5, len, C.white, { x: w / 2, y: -.05 }); g.box(.15, .5, len, C.white, { x: -w / 2, y: -.05 });
+        g.box(w, .4, len, '#c9b79a', { y: -.31 }); g.box(.15, .5, len, C.white, { x: w / 2, y: -.05 }); g.box(.15, .5, len, C.white, { x: -w / 2, y: -.05 });
         for (let k = -len / 2; k <= len / 2; k += 5) g.box(1, 2.4, 1, '#d8c6a6', { z: k, y: -2.6 });
       });
     }
     this.scene.add(b.build(this.mats));
   }
 
+  // Along the runway, up over the rooftops, across the sea and down onto the other runway.
   flightCurve(a, z) {
-    const dx = z.x - a.x, dz = z.z - a.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, peak = 10 + d * .12;
-    return new THREE.CatmullRomCurve3([
-      new THREE.Vector3(a.x - ux * 2, 1, a.z + 3.4 - uz * 2), new THREE.Vector3(a.x + ux * 6, 3, a.z + uz * 6 + 3),
-      new THREE.Vector3(a.x + dx / 2, peak, a.z + dz / 2), new THREE.Vector3(z.x - ux * 6, 3, z.z - uz * 6 + 3), new THREE.Vector3(z.x + ux * 1, 1, z.z + 3.4 + uz),
-    ], false, 'centripetal');
+    const V = (x, y, zz) => new THREE.Vector3(x, y, zz);
+    const end = (it, other) => { // runway direction that points towards the other airport
+      const c = Math.cos(it.ry || 0), s = Math.sin(it.ry || 0), cx = it.x + s * 3.6, cz = it.z + c * 3.6;
+      const k = (other.x - cx) * c - (other.z - cz) * s >= 0 ? 1 : -1, dx = c * k, dz = -s * k;
+      return { at: (d, y) => V(cx + dx * d, y, cz + dz * d) };
+    };
+    const A = end(a, z), Z = end(z, a), d = Math.hypot(z.x - a.x, z.z - a.z), peak = 16 + d * .1;
+    const up = A.at(20, 12), down = Z.at(20, 12), mix = k => V(up.x + (down.x - up.x) * k, peak * (.75 + Math.sin(k * Math.PI) * .25), up.z + (down.z - up.z) * k);
+    return new THREE.CatmullRomCurve3([A.at(-4.5, .12), A.at(0, .12), A.at(4.5, .5), A.at(11, 5.5), up, mix(.3), mix(.7), down, Z.at(11, 5.5), Z.at(4.5, .5), Z.at(0, .12), Z.at(-4.5, .12)], false, 'centripetal');
   }
 
   buildClouds() {
@@ -360,7 +382,7 @@ export class TravelWorld {
       for (let k = 0; k < 5; k++) b.sphere(2.6 + R() * 2.4, '#ffffff', { x: x + (k - 2) * 2.8, y: y + (k % 2) * 1.2, z: z + (R() - .5) * 2.6, sy: .62 }, 10);
     }
     this.clouds = b.build({ ...this.mats, toon: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: this.gradient, transparent: true, opacity: .92 }) });
-    this.clouds.traverse(o => { o.castShadow = false; });
+    this.clouds.traverse(o => { o.castShadow = false; if (o.material) this.cloudMat = o.material; });
     this.scene.add(this.clouds);
   }
 
@@ -396,7 +418,7 @@ export class TravelWorld {
       host.append(el);
       this.labels.push({ el, it, kind, pos: new THREE.Vector3(it.x, (it.y || 0) + (it.h || 6) + .8, it.z), num: el.firstChild });
     }
-    for (const id of [...CITY_ORDER, 'tpe']) {
+    for (const id of [...CITY_ORDER, 'tpe', 'sha']) {
       const blk = BLOCKS[id], el = document.createElement('div');
       el.className = 'wl city'; el.style.setProperty('--c', blk.accent);
       el.innerHTML = `<b>${blk.name}</b><small>${blk.en}</small>`;
@@ -410,7 +432,7 @@ export class TravelWorld {
   // ---------------------------------------------------------------- loop
   start() {
     if (this.running) return;
-    this.running = true; this.clock.getDelta();
+    this.running = true; this.clock.getDelta(); this.applyPalette();
     this.perf = { frames: 0, time: 0, checked: false };
     const frame = () => {
       if (!this.running) return;
@@ -428,9 +450,12 @@ export class TravelWorld {
     const p = this.perf; if (p.checked) return;
     p.frames++; p.time += raw;
     if (p.time > 3) {
-      p.checked = true;
       const fps = p.frames / p.time;
-      if (fps < 32 && this.pixelRatio > 1) { this.pixelRatio = 1; this.renderer.setPixelRatio(1); this.resize(); console.info('[world] low fps, pixel ratio 1'); }
+      p.frames = 0; p.time = 0; p.round = (p.round || 0) + 1;
+      if (p.round === 1) return; // the first seconds are still busy building and uploading the town
+      // iPhones in Low Power Mode cap every page at 30 fps: that is not a slow phone, keep it sharp.
+      if (fps < 24 && this.pixelRatio > 1.25) { this.pixelRatio = Math.max(1.25, this.pixelRatio - .25); this.renderer.setPixelRatio(this.pixelRatio); this.resize(); console.info(`[world] ${fps.toFixed(0)} fps, pixel ratio ${this.pixelRatio}`); }
+      else p.checked = true;
     }
   }
   resize() {
@@ -451,7 +476,12 @@ export class TravelWorld {
     const s = Math.min(95, Math.max(40, dist * .75));
     const sc = this.sun.shadow.camera; if (sc.right !== s) { sc.left = -s; sc.right = s; sc.top = s; sc.bottom = -s; sc.updateProjectionMatrix(); }
     this.scene.fog.near = dist * 1.5; this.scene.fog.far = dist * 4.2;
-    this.clouds.position.x = ((t * 1.2) % 300) - 60;
+    this.clouds.position.x = Math.sin(t * .02) * 40;
+    // Clouds and flight paths belong to the high view; up close they would hang in front of the lens.
+    const high = Math.min(1, Math.max(0, (dist - 95) / 60));
+    this.clouds.visible = high > 0; if (this.cloudMat) this.cloudMat.opacity = .92 * high;
+    this.flightDots.visible = dist > 130 || !!this.riding;
+    if (!(t - this.xrayT < .25)) { this.xrayT = t; const p = this.party.position; this.party.setXray(dist < 140 && this.viewBlocked(p.x, p.z, this.controls.yaw) > 0); }
     this.foams.forEach((f, i) => { f.material.opacity = .3 + Math.sin(t * 1.4 + i) * .1; });
     if (this.markerItem) {
       const it = this.markerItem;
@@ -514,6 +544,7 @@ export class TravelWorld {
 
   // Zelda-style region name card when the camera arrives over another city.
   watchRegion() {
+    if (this.riding) return; // no welcome signs for cities we only fly over
     if (this.controls.dist > 140) { this.region = null; return; }
     const tg = this.controls.target, blk = blockAt(tg.x, tg.z, -6);
     if (!blk || blk.id === this.region) return;
@@ -594,17 +625,37 @@ export class TravelWorld {
     const stop = this.stops[Math.max(0, this.questIndex - 1)] || this.stops[0];
     let item = stop && this.layout.byKey.get(stop.key);
     if (!item) {
-      const city = /巴塞/.test(this.day.city) ? 'barcelona' : /格拉/.test(this.day.city) ? 'granada' : /塞維/.test(this.day.city) ? 'sevilla' : /馬德/.test(this.day.city) ? 'madrid' : 'tpe';
+      const city = /巴塞/.test(this.day.city) ? 'barcelona' : /格拉/.test(this.day.city) ? 'granada' : /塞維/.test(this.day.city) ? 'sevilla' : /馬德/.test(this.day.city) ? 'madrid' : /^上海/.test(this.day.city) ? 'sha' : 'tpe';
       item = { x: BLOCKS[city].cx, z: BLOCKS[city].cz + 4, r: 0, city };
     }
     this.token++;
-    this.riding = null; Object.values(this.vehicles).forEach(v => { v.visible = false; }); this.party.group.visible = true;
+    this.riding = null; Object.values(this.vehicles).flat().forEach(v => { v.visible = false; }); this.party.group.visible = true;
     this.$('.world-ride').hidden = true;
     const d = item.r ? doorPoint(item) : item;
     this.party.place(d.x, d.z, Math.PI);
-    this.partyCity = item.city;
-    this.controls.flyTo(d.x, d.z, first ? null : (this.controls.portrait ? 72 : 80), 0);
+    this.partyCity = item.city; this.applyPalette();
+    this.controls.flyTo(d.x, d.z, first ? null : (this.controls.portrait ? 72 : 80), this.clearYaw(d.x, d.z));
     if (!first) { this.party.celebrate(); sfx.play('jump'); }
+  }
+  // How much stands between the camera and somebody at (x, z), 0 = clear view.
+  viewBlocked(x, z, yaw) {
+    const y0 = this.heightAt(x, z) + .8; let hit = 0;
+    for (const o of this.occluders) {
+      const dx = o.x - x, dz = o.z - z, along = dx * Math.sin(yaw) + dz * Math.cos(yaw), side = Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw));
+      if (along <= 0 || along > 24 || side > o.r + .8) continue;
+      const near = Math.max(0, along - o.r), over = o.h - (y0 + near * .62); // .62 = slope of the view line
+      if (over > 0) hit += Math.min(3, over);
+    }
+    return hit;
+  }
+  // The smallest turn of the camera that keeps buildings from standing between it and the team.
+  clearYaw(x, z) {
+    let best = 0, least = Infinity;
+    for (const yaw of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4]) {
+      const cost = this.viewBlocked(x, z, yaw) + Math.abs(yaw) * .6;
+      if (cost < least - .01) { least = cost; best = yaw; }
+    }
+    return best;
   }
   markRoute() {
     const routeKeys = new Map(this.stops.map(s => [s.key, s]));
@@ -644,7 +695,7 @@ export class TravelWorld {
   }
 
   updateHud() {
-    const trip = this.ctx.getTrip(), idx = trip.days.indexOf(this.day), d = new Date(this.day.date + 'T12:00:00Z');
+    const trip = this.ctx.getTrip(), idx = trip.days.findIndex(x => x.date === this.day.date), d = new Date(this.day.date + 'T12:00:00Z');
     this.$('.world-day-label small').textContent = `DAY ${idx + 1} · ${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEK[d.getUTCDay()]}）${this.ctx.today() === this.day.date ? ' · 今天' : ''}`;
     this.$('.world-day-label strong').textContent = this.day.city;
     this.$('[data-w="prev"]').disabled = idx <= 0; this.$('[data-w="next"]').disabled = idx >= trip.days.length - 1;
@@ -671,7 +722,8 @@ export class TravelWorld {
   applyPalette() {
     let mode = this.nightMode;
     if (mode === 'auto') {
-      const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: 'numeric', hour12: false }).format(this.ctx.now()));
+      // daylight follows the place the team is at: Taiwan / Shanghai time before the flight, Spain after it
+      const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: HOME_ISLANDS[this.partyCity] ? 'Asia/Taipei' : 'Europe/Madrid', hour: 'numeric', hour12: false }).format(this.ctx.now()));
       mode = hour >= 19 || hour < 8 ? 'night' : hour >= 17 || hour < 9 ? 'sunset' : 'day';
     }
     const p = PALETTES[mode];
@@ -806,7 +858,7 @@ export class TravelWorld {
     const w = btn.dataset.w;
     sfx.unlock();
     if (w === 'prev' || w === 'next') {
-      const days = this.ctx.getTrip().days, i = days.indexOf(this.day) + (w === 'next' ? 1 : -1);
+      const days = this.ctx.getTrip().days, i = days.findIndex(d => d.date === this.day.date) + (w === 'next' ? 1 : -1);
       if (days[i]) { sfx.play('select'); this.ctx.setDate(days[i].date); }
     } else if (w === 'today') { const t = this.ctx.today(); if (this.ctx.getTrip().days.some(d => d.date === t)) this.ctx.setDate(t); else this.ctx.toast?.('旅程期間會自動跳到今天；可用 ◀ ▶ 換日期。'); }
     else if (w === 'sound') { sfx.setMuted(!sfx.muted); this.updateTools(); sfx.play('select'); }
@@ -876,10 +928,11 @@ export class TravelWorld {
     this.party.leader.facing = Math.PI; this.party.members.forEach(m => { m.facing = Math.PI; });
     this.party.celebrate(); sfx.play('arrive'); navigator.vibrate?.(20);
     this.sparkle(this.party.position.x, this.party.position.y, this.party.position.z);
-    const cat = this.names.get(key)?.category || '', kind = item.hotel ? 'home' : item.transport ? 'transport' : item.souvenir ? 'shop' : /餐|甜點|酒|早|午|晚|採買/.test(cat) ? 'dining' : 'sight';
+    const cat = this.names.get(key)?.category || '', kind = item.hotel ? 'home' : item.transport ? (/\|(tpe|pvg|mad|bcn|grx)$/.test(key) ? 'airport' : 'transport') : item.souvenir ? 'shop' : /餐|甜點|酒|早|午|晚|採買/.test(cat) ? 'dining' : 'sight';
     const lines = ARRIVE_LINES[kind], who = kind === 'dining' ? this.party.members[2] : kind === 'shop' ? this.party.members[3] : kind === 'sight' ? this.party.members[1] : this.party.leader;
     this.say(who, lines[Math.floor(Math.random() * lines.length)], 2600);
-    if (item.r >= 4.5) { this.controls.goalYaw += .3; this.controls.goalDist = Math.min(this.controls.goalDist, 46); }
+    this.controls.goalYaw = this.clearYaw(door.x, door.z);
+    if (item.r >= 4.5) { this.controls.goalDist = Math.min(this.controls.goalDist, 46); }
     if (this.stops.some(s => s.key === key)) {
       this.visited.add(key);
       const i = this.stops.findIndex(s => s.key === key);
@@ -899,7 +952,7 @@ export class TravelWorld {
       for (const hop of hops) {
         const station = this.layout.byKey.get(hop.conn.stations[hop.forward ? 0 : 1]);
         const sd = doorPoint(station);
-        if (!(await this.walk(this.partyCity, sd))) return false;
+        if (!(await this.walk(this.partyCity, sd, my))) return false;
         if (my !== this.token) return false;
         if (!(await this.ride(hop.conn, hop.forward, hops.length > 1))) return false;
         if (my !== this.token) return false;
@@ -942,29 +995,41 @@ export class TravelWorld {
     const [ka, kb] = forward ? conn.stations : [...conn.stations].reverse();
     const a = this.layout.byKey.get(ka), z = this.layout.byKey.get(kb);
     const [ca, cb] = forward ? [conn.a, conn.b] : [conn.b, conn.a];
+    const plane = conn.mode === 'plane';
     let curve;
-    if (conn.mode === 'plane') curve = this.flightCurve(a, z);
+    if (plane) curve = this.flightCurve(a, z);
     else {
       const lr = this.landRoutes[conn.id];
-      const mid = (forward ? lr.path : lr.path.slice().reverse()).map(p => new THREE.Vector3(p.x, -1.75, p.z));
-      const pa = forward ? lr.from : lr.to, pb = forward ? lr.to : lr.from;
-      curve = new THREE.CatmullRomCurve3([new THREE.Vector3(a.x, .25, a.z), new THREE.Vector3(pa.x, .25, pa.z), ...mid, new THREE.Vector3(pb.x, .25, pb.z), new THREE.Vector3(z.x, .25, z.z)], false, 'centripetal');
+      const V = (p, y) => new THREE.Vector3(p.x, y, p.z);
+      const mid = (forward ? lr.path : lr.path.slice().reverse()).map(p => V(p, -1.8));
+      // out of town along the reserved line, over the map, and in again along the other one
+      const out = (this.cityLines[`${conn.id}|${ca}`] || [doorPoint(a)]).map(p => V(p, .18)), into = (this.cityLines[`${conn.id}|${cb}`] || [doorPoint(z)]).map(p => V(p, .18)).reverse();
+      const pts = [...out, ...mid, ...into].filter((p, i, l) => !i || p.distanceTo(l[i - 1]) > .4);
+      curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
     }
-    const vehicle = this.vehicles[conn.mode];
-    const duration = (conn.mode === 'plane' ? 4.4 : 4.2) * (quick ? .7 : 1);
+    curve.arcLengthDivisions = 600;
+    const cars = this.vehicles[conn.mode], gap = 3.3, total = curve.getLength();
+    const duration = (plane ? Math.min(6.4, 4 + total / 130) : 5) * (quick ? .8 : 1);
     const my = this.token;
-    this.party.group.visible = false; vehicle.visible = true;
+    this.party.group.visible = false; cars.forEach(c => { c.visible = true; });
     this.closeCard();
-    sfx.play(conn.mode === 'plane' ? 'whoosh' : 'go');
+    sfx.play(plane ? 'whoosh' : 'go');
     const banner = this.$('.world-ride');
-    banner.innerHTML = `<span>${RIDE[conn.mode]}</span><b>搭乘${esc(conn.label)}</b><small>${esc(BLOCKS[ca].name)} → ${esc(BLOCKS[cb].name)}</small><button class="wbtn" data-w="skip">略過 ⏩</button>`;
+    banner.innerHTML = `<span>${RIDE[conn.mode]}</span><b>搭乘${esc(!forward && conn.labelBack || conn.label)}</b><small>${esc(BLOCKS[ca].name)} → ${esc(BLOCKS[cb].name)}</small><button class="wbtn" data-w="skip">略過 ⏩</button>`;
     banner.hidden = false;
-    const look = new THREE.Vector3();
+    const look = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3();
+    const place = (car, s) => {
+      s = Math.min(total, Math.max(0, s));
+      const s0 = Math.min(s, total - .6);
+      curve.getPointAt(s / total, p); curve.getPointAt(Math.max(0, s0) / total, q); curve.getPointAt((s0 + .6) / total, look); look.sub(q);
+      car.position.copy(p);
+      if (look.lengthSq() > 1e-6) { car.rotation.y = Math.atan2(look.x, look.z) - Math.PI / 2; car.rotation.z = Math.atan2(look.y, Math.hypot(look.x, look.z)); }
+    };
     return new Promise(resolve => {
-      let t = 0;
+      let t = 0, last = null;
       const finish = ok => {
-        this.riding = null; this.skipRide = null; vehicle.visible = false; this.party.group.visible = true; banner.hidden = true;
-        if (ok) { const d = doorPoint(z); this.party.place(d.x, d.z, Math.PI); this.partyCity = cb; this.controls.follow = this.party.position; sfx.play('jump'); this.party.celebrate(); setTimeout(() => this.passportStamp(cb), 300); }
+        this.riding = null; this.skipRide = null; cars.forEach(c => { c.visible = false; }); this.party.group.visible = true; banner.hidden = true;
+        if (ok) { const d = doorPoint(z); this.party.place(d.x, d.z, Math.PI); this.partyCity = cb; this.region = cb; this.updateWeatherChip(); this.applyPalette(); this.controls.follow = this.party.position; this.controls.goalDist = Math.min(this.controls.goalDist, 72); sfx.play('jump'); this.party.celebrate(); setTimeout(() => this.passportStamp(cb), 300); }
         resolve(ok);
       };
       this.skipRide = () => { t = duration; };
@@ -972,17 +1037,19 @@ export class TravelWorld {
         if (my !== this.token) return finish(false);
         t += dt;
         const k = Math.min(1, t / duration), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        const p = curve.getPointAt(e), q = curve.getPointAt(Math.min(1, e + .01));
-        vehicle.position.copy(p);
-        look.copy(q).sub(p);
-        if (look.lengthSq() > 1e-6) { vehicle.rotation.y = Math.atan2(look.x, look.z) - Math.PI / 2; vehicle.rotation.z = conn.mode === 'plane' ? Math.atan2(look.y, Math.hypot(look.x, look.z)) : 0; }
-        this.controls.follow = vehicle.position;
-        this.controls.goalDist = Math.max(this.controls.goalDist, conn.mode === 'plane' ? 90 : 70);
+        const lead = Math.min(total, (cars.length - 1) * gap), s = lead + (total - lead) * e;
+        cars.forEach((car, i) => place(car, s - i * gap));
+        // aim at the vehicle itself: something high up appears further "north" than the ground below it
+        const at = cars[0].position, lift = at.y * 1.45, yaw = this.controls.yaw;
+        // the camera eases towards its goal, so aim a moment ahead to keep the vehicle in the middle
+        const ahead = last && dt > 0 ? .18 / dt : 0, vx = last ? (at.x - last.x) * ahead : 0, vz = last ? (at.z - last.z) * ahead : 0;
+        last = { x: at.x, z: at.z };
+        this.controls.follow = { x: at.x + vx - Math.sin(yaw) * lift, z: at.z + vz - Math.cos(yaw) * lift };
+        this.controls.goalDist = Math.max(this.controls.goalDist, plane ? 90 : 70);
         if (k >= 1) finish(true);
       };
     });
   }
-
   openCard(key, animate = true) {
     const card = this.$('.world-card');
     const n = this.names.get(key) || { zh: key };
@@ -1081,5 +1148,4 @@ export class TravelWorld {
   }
 }
 
-function smooth(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
 function shade(hex, amt) { const c = new THREE.Color(hex); const hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, hsl.s, Math.max(0, Math.min(1, hsl.l + amt))); return '#' + c.getHexString(); }

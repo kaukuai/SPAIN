@@ -22,7 +22,7 @@ function sample(info, d) {
 export class Traffic {
   constructor(scene, mats, roads, heightAt) {
     this.heightAt = heightAt;
-    this.paths = roads.filter(r => r.pts.length > 3).map(r => ({ ...pathInfo(r.pts), w: r.w })).filter(p => p.len > 12);
+    this.paths = roads.filter(r => r.pts.length > 3).map(r => ({ ...pathInfo(r.pts), w: r.w, hide: r.hide })).filter(p => p.len > 12);
     const R = rng('traffic');
     const carB = new Batch();
     carB.box(1.1, .45, .6, '#ffffff', { y: .12 }); carB.box(.6, .35, .55, '#d8f1ff', { y: .55, x: -.05 });
@@ -55,17 +55,22 @@ export class Traffic {
     this.carState.forEach((c, i) => {
       c.d += c.v * dt;
       const s = sample(c.p, c.d), dir = Math.sign(c.v), nx = Math.cos(s.ang) * dir, nz = -Math.sin(s.ang) * dir;
-      tmpP.set(s.x + nx * c.lane * c.p.w * .55, this.heightAt(s.x, s.z) + .06, s.z + nz * c.lane * c.p.w * .55);
+      const k = c.p.hide?.(s.x, s.z, 1.1) ? 0 : 1; c.k = (c.k ?? k) + (k - (c.k ?? k)) * Math.min(1, dt * 9); // no driving through landmarks
+      tmpS.setScalar(Math.max(.001, c.k));
+      tmpP.set(s.x + nx * c.lane * c.p.w * .55, this.heightAt(s.x, s.z) + .1, s.z + nz * c.lane * c.p.w * .55);
       tmpQ.setFromAxisAngle(up, s.ang - Math.PI / 2 + (dir < 0 ? Math.PI : 0));
       this.cars.setMatrixAt(i, tmpM.compose(tmpP, tmpQ, tmpS));
     });
+    tmpS.setScalar(1);
     this.pedState.forEach((p, i) => {
       p.d += p.v * dt;
       const s = sample(p.p, p.d), nx = Math.cos(s.ang), nz = -Math.sin(s.ang), off = p.p.w / 2 + .25;
+      tmpS.setScalar(p.p.hide?.(s.x, s.z, 1) ? .001 : 1);
       tmpP.set(s.x + nx * p.side * off, this.heightAt(s.x, s.z) + .05 + Math.abs(Math.sin(t * 8 + p.ph)) * .06, s.z + nz * p.side * off);
       tmpQ.setFromAxisAngle(up, s.ang + (p.v < 0 ? Math.PI : 0));
       this.peds.setMatrixAt(i, tmpM.compose(tmpP, tmpQ, tmpS));
     });
+    tmpS.setScalar(1);
     this.cars.instanceMatrix.needsUpdate = true; this.peds.instanceMatrix.needsUpdate = true;
   }
 }

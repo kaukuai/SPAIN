@@ -165,8 +165,16 @@ export const TAIWAN = {
   id: 'tpe', name: '台灣', en: 'TAIWAN', at: { x: 300, z: 70 }, R: 24,
   top: '#8fd36a', side: '#b8814f', accent: '#ff5a5f',
   outline: [[25.30, 121.51], [25.12, 121.92], [24.58, 121.86], [24.05, 121.64], [23.40, 121.48], [22.80, 121.30], [22.30, 120.92], [21.93, 120.75], [22.30, 120.64], [22.55, 120.33], [22.98, 120.14], [23.40, 120.06], [23.90, 120.20], [24.35, 120.48], [24.70, 120.72], [25.00, 121.02], [25.17, 121.33]],
-  center: [23.75, 120.97],
+  center: [23.75, 120.97], half: [1.75, 2.0],
 };
+// Shanghai (our transfer airport) floats north of Taiwan; the team flies there, never walks.
+export const SHANGHAI = {
+  id: 'sha', name: '上海', en: 'SHANGHAI', at: { x: 300, z: -34 }, R: 17,
+  top: '#9bd873', side: '#b8814f', accent: '#e0483e',
+  outline: [[31.50, 121.12], [31.60, 121.36], [31.44, 121.52], [31.36, 121.68], [31.22, 121.84], [31.04, 121.97], [30.87, 121.96], [30.80, 121.66], [30.70, 121.38], [30.71, 121.12], [30.86, 120.93], [31.03, 120.88], [31.17, 121.03], [31.32, 121.05]],
+  center: [31.14, 121.43], half: [.46, .55],
+};
+export const HOME_ISLANDS = { tpe: TAIWAN, sha: SHANGHAI };
 
 // ---------- projection helpers ----------
 const meters = (center, lat, lon) => [(lon - center[1]) * Math.cos(center[0] * D2R) * 111320, -(lat - center[0]) * 110540];
@@ -179,8 +187,9 @@ for (const c of Object.values(CITIES)) {
 }
 
 export function project(cityId, lat, lon) {
-  if (cityId === 'tpe') {
-    const t = TAIWAN, kx = t.R / 2.0, kz = t.R / 1.75;
+  const t = HOME_ISLANDS[cityId];
+  if (t) {
+    const kx = t.R / t.half[1], kz = t.R / t.half[0];
     return { x: t.at.x + (lon - t.center[1]) * kx, z: t.at.z - (lat - t.center[0]) * kz };
   }
   const c = CITIES[cityId];

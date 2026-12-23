@@ -1,8 +1,8 @@
 // Builds one city island: coastline, districts, rivers, avenues, parks and the town fabric.
 import { THREE, Batch, rng } from './kit.js';
 import { BLOCKS, insideBlock, doorPoint } from './layout.js';
-import { CITIES, DECOR, project, projectPath, scaleAt, pointInPolygon, closestOnPolygon, distToSegment } from './geo.js';
-import { LANDMARKS, shop, shopStyle, filler, tree, lamp, bench, C, eixampleBlock, tower } from './models.js';
+import { CITIES, DECOR, HOME_ISLANDS, project, projectPath, scaleAt, pointInPolygon, closestOnPolygon, distToPolygonEdge, distToSegment } from './geo.js';
+import { LANDMARKS, shop, shopStyle, filler, tree, lamp, bench, C, eixampleBlock, tower, FIT } from './models.js';
 import { NavGrid } from './nav.js';
 
 const shape = (pts, inset = 0, cx = 0, cz = 0) => {
@@ -61,9 +61,9 @@ export function buildCity(world, block) {
   grass.position.y = -.8; grass.receiveShadow = true;
   scene.add(island, grass);
   for (const islet of block.islets) {
-    const g = new THREE.CylinderGeometry(islet.r, islet.r * .82, 6.4, 24);
+    const g = new THREE.CylinderGeometry(islet.r, islet.r * .82, 6.2, 24);
     const m = new THREE.Mesh(g, new THREE.MeshToonMaterial({ color: block.side, gradientMap: gradient }));
-    m.position.set(islet.x, -3.2, islet.z); m.receiveShadow = true;
+    m.position.set(islet.x, -3.35, islet.z); m.receiveShadow = true;
     const top = new THREE.Mesh(new THREE.CylinderGeometry(islet.r + .3, islet.r + .3, .5, 24), grassMat);
     top.position.set(islet.x, -.25, islet.z); top.receiveShadow = true;
     scene.add(m, top);
@@ -79,6 +79,8 @@ export function buildCity(world, block) {
   const areaFree = (x, z, r) => { for (let a = 0; a < 8; a++) if (!occFree(x + Math.cos(a * .785) * r, z + Math.sin(a * .785) * r)) return false; return occFree(x, z); };
   const b = new Batch();
   const items = layout.items.filter(i => i.city === block.id);
+  // Roads and streams stop at a landmark's own plaza instead of cutting through the building.
+  const onItem = (x, z, k = .92) => items.some(i => Math.hypot(i.x - x, i.z - z) < i.r * k);
   const roadsOut = [];
 
   if (city) {
@@ -99,53 +101,65 @@ export function buildCity(world, block) {
     }
     // ---- rivers: block walking except at bridges ----
     for (const river of city.rivers) {
-      const ps = pieces(projectPath(block.id, river.pts), block, 1.2);
+      const ps = pieces(projectPath(block.id, river.pts), block, 1.2).filter(p => !onItem(p.m.x, p.m.z));
       const w = river.w;
       for (const p of ps) {
         b.box(w + .9, .05, p.len + .25, '#d9c79e', { x: p.m.x, z: p.m.z, y: .015, ry: p.ang });
-        b.box(w, .06, p.len + .25, '#46b7f0', { x: p.m.x, z: p.m.z, y: .03, ry: p.ang }, 'light');
+        b.box(w, .06, p.len + .25, '#46b7f0', { x: p.m.x, z: p.m.z, y: .03, ry: p.ang });
         for (let t = 0; t <= 1; t += .5) { const x = p.a.x + (p.b.x - p.a.x) * t, z = p.a.z + (p.b.z - p.a.z) * t; nav.blockCircle(x, z, w / 2 + .3); occMark(x, z, w / 2 + .6); }
       }
       world.rivers.push({ city: block.id, pts: ps.map(p => p.m), w });
       // footbridges every few pieces
-      ps.forEach((p, i) => { if (i % 8 === 4) world.bridgeAt.push({ city: block.id, x: p.m.x, z: p.m.z, ang: p.ang, w }); });
+      ps.forEach((p, i) => { if (i % 8 === 4) world.bridgeAt.push({ city: block.id, x: p.m.x, z: p.m.z, ang: p.ang + Math.PI / 2, wid: 1.4, len: w + 1.5 }); });
     }
     // ---- avenues ----
     for (const road of city.roads) {
       const path = projectPath(block.id, road.pts);
-      const ps = pieces(path, block, 1.2, road.loop);
+      const all = pieces(path, block, 1.2, road.loop), ps = all.filter(p => !onItem(p.m.x, p.m.z));
       const w = road.w;
       for (const p of ps) {
         const y = heightAt(p.m.x, p.m.z);
-        b.box(w + .7, .05, p.len + .3, '#e6dccb', { x: p.m.x, z: p.m.z, y: y + .02, ry: p.ang });
-        b.box(w, .06, p.len + .3, '#6d6f7c', { x: p.m.x, z: p.m.z, y: y + .035, ry: p.ang });
+        const rx = p.tilt = -Math.atan2(heightAt(p.b.x, p.b.z) - heightAt(p.a.x, p.a.z), p.len); // follow the slope
+        b.box(w + .7, .05, p.len + .3, '#e6dccb', { x: p.m.x, z: p.m.z, y: y + .02, ry: p.ang, rx });
+        b.box(w, .06, p.len + .3, '#6d6f7c', { x: p.m.x, z: p.m.z, y: y + .035, ry: p.ang, rx });
         for (let t = 0; t <= 1; t += .5) occMark(p.a.x + (p.b.x - p.a.x) * t, p.a.z + (p.b.z - p.a.z) * t, w / 2 + .35);
       }
       ps.forEach((p, i) => {
         const y = heightAt(p.m.x, p.m.z), nx = Math.cos(p.ang), nz = -Math.sin(p.ang);
-        if (w >= 1.7 && i % 2 === 0 && i % 9 !== 4) b.box(.12, .02, p.len * .5, '#ffffff', { x: p.m.x, z: p.m.z, y: y + .07, ry: p.ang });
-        if (w >= 1.4 && i % 9 === 4) for (let k = -2; k <= 2; k++) b.box(.22, .02, w * .9, '#ffffff', { x: p.m.x + Math.sin(p.ang) * k * .4, z: p.m.z + Math.cos(p.ang) * k * .4, y: y + .07, ry: p.ang + Math.PI / 2 });
+        if (w >= 1.7 && i % 2 === 0 && i % 9 !== 4) b.box(.12, .02, p.len * .5, '#ffffff', { x: p.m.x, z: p.m.z, y: y + .085, ry: p.ang, rx: p.tilt });
+        if (w >= 1.4 && i % 9 === 4) for (let k = -2; k <= 2; k++) b.box(.22, .02, w * .9, '#ffffff', { x: p.m.x + Math.sin(p.ang) * k * .4, z: p.m.z + Math.cos(p.ang) * k * .4, y: y + .085, ry: p.ang + Math.PI / 2 });
         if (road.trees && i % 3 === 1) for (const s of [-1, 1]) { const x = p.m.x + nx * s * (w / 2 + .55), z = p.m.z + nz * s * (w / 2 + .55); if (occFreeLoose(x, z)) tree(b, x, z, .5, block.id === 'sevilla' ? 'orange' : block.id === 'barcelona' && R() > .5 ? 'palm' : 'round', R); }
         if (i % 5 === 2) lamp(b, p.m.x + nx * (w / 2 + .45), p.m.z + nz * (w / 2 + .45), { y });
         if (road.lights && i % 3 === 0) { const x1 = p.m.x + nx * (w / 2 + .5), z1 = p.m.z + nz * (w / 2 + .5), x2 = p.m.x - nx * (w / 2 + .5), z2 = p.m.z - nz * (w / 2 + .5); xmasLights(b, x1, z1, x2, z2, y + 2.6); }
-        // bridges where an avenue crosses a river
-        if (!nav.isFree(p.m.x, p.m.z) && world.rivers.some(r => r.city === block.id && r.pts.some(q => Math.hypot(q.x - p.m.x, q.z - p.m.z) < r.w))) world.bridgeAt.push({ city: block.id, x: p.m.x, z: p.m.z, ang: p.ang + Math.PI / 2, w: w + 1.4, road: true });
       });
-      roadsOut.push({ name: road.name, w, pts: ps.length ? [ps[0].a, ...ps.map(p => p.b)] : [], segs: ps });
+      // one bridge per place where an avenue crosses a river
+      const overWater = p => world.rivers.some(r => r.city === block.id && r.pts.some(q => Math.hypot(q.x - p.m.x, q.z - p.m.z) < r.w * .75 + .3));
+      for (let i = 0; i < ps.length; i++) {
+        if (!overWater(ps[i])) continue;
+        let j = i; while (j + 1 < ps.length && overWater(ps[j + 1])) j++;
+        const m = ps[(i + j) >> 1], len = (j - i + 1) * 1.2 + .8;
+        for (let k = i; k <= j; k++) nav.unblockCircle(ps[k].m.x, ps[k].m.z, Math.max(1.3, w / 2 + .5));
+        if (len < 9) world.bridgeAt.push({ city: block.id, x: m.m.x, z: m.m.z, ang: m.ang, wid: w + .5, len, road: true });
+        i = j;
+      }
+      roadsOut.push({ name: road.name, w, pts: all.length ? [all[0].a, ...all.map(p => p.b)] : [], segs: ps, hide: onItem });
       function occFreeLoose(x, z) { return insideBlock(block, x, z, .8) && !items.some(it => Math.hypot(it.x - x, it.z - z) < it.r + .5); }
     }
-    for (const br of world.bridgeAt.filter(x => x.city === block.id)) {
-      const L = br.road ? 3.6 : 3.2, wid = br.road ? br.w : 1.4;
+    // Avenue bridges win; a footbridge that would sit on top of another bridge is dropped.
+    const bridges = [];
+    for (const br of world.bridgeAt.filter(x => x.city === block.id).sort((p, q) => !!q.road - !!p.road)) if (bridges.every(o => Math.hypot(o.x - br.x, o.z - br.z) > (o.len + br.len) / 2 + 1)) bridges.push(br);
+    world.bridgeAt = world.bridgeAt.filter(x => x.city !== block.id).concat(bridges);
+    for (const br of bridges) {
+      const L = br.len, wid = br.wid;
       b.group({ x: br.x, z: br.z, ry: br.ang }, g => {
-        g.box(wid, .25, L, br.road ? '#b8a27e' : '#c99a62', { y: .06 });
-        g.box(.12, .35, L, '#f2e6cf', { x: wid / 2, y: .3 }); g.box(.12, .35, L, '#f2e6cf', { x: -wid / 2, y: .3 });
+        if (!br.road) g.box(wid, .1, L, '#c99a62', { y: .02 }); // an avenue brings its own deck
+        for (const s of [-1, 1]) g.box(.14, .45, L, '#f2e6cf', { x: s * wid / 2, y: .04 });
       });
       nav.unblockCircle(br.x, br.z, Math.max(1.3, wid / 2 + .4));
     }
     // ---- hills (terrain mounds) ----
     for (const m of world.mounds.filter(m => m.city === block.id)) {
-      const pts = []; for (let i = 0; i <= 12; i++) { const d = m.rb * (1 - i / 12); pts.push([d, mound(m, d)]); }
-      b.lathe(pts, m.color || shadeHex(block.top, -.07), { x: m.x, z: m.z, y: .002 }, 30);
+      b.add(moundGeometry(m), m.color || shadeHex(block.top, -.07), { y: .002 });
     }
   }
 
@@ -154,16 +168,53 @@ export function buildCity(world, block) {
   for (const it of items) {
     const y = heightAt(it.x, it.z);
     const lm = LANDMARKS[it.key];
-    b.push({ x: it.x, y, z: it.z, ry: it.ry || 0 });
+    const fit = FIT[it.key] || 1;
+    b.push({ x: it.x, y: y + .04, z: it.z, ry: it.ry || 0, s: fit });
     if (lm) lm.build(b, R);
-    else { b.cyl(it.r + .2, it.r + .2, .06, '#f2e2c4', { y: .03 }, 20); shop(b, shopStyle(it.key, names.get(it.key)?.category || ''), R, block.id === 'tpe' ? 'tpe' : block.id); }
+    else { b.cyl(it.r + .2, it.r + .2, .06, '#f2e2c4', { y: .03 }, 20); shop(b, shopStyle(it.key, names.get(it.key)?.category || ''), R, block.id); }
     b.pop();
-    nav.blockCircle(it.x, it.z, it.r * .8);
+    nav.blockCircle(it.x, it.z, it.r * .8, true);
     occMark(it.x, it.z, it.r + .7);
     const d = doorPoint(it); nav.unblockCircle(d.x, d.z, 1); occMark(d.x, d.z, 1.4);
-    it.y = y; it.h = lm?.h || 6.5;
+    if (!it.ry) for (const k of [1.8, 3.6, 5.4, 7.2]) occMark(d.x, d.z + k, k < 4 || HOME_ISLANDS[block.id] ? 2.4 : 1.8); // keep the camera's view of the arriving team open
+    it.y = y; world.occluders.push({ x: it.x, z: it.z, r: it.r * .85, h: y + (lm?.h || 6) * .85, key: it.key }); it.h = lm?.h || 6.5;
   }
   b.outline = 0;
+  for (const it of items) { const d = doorPoint(it); nav.unblockCircle(d.x, d.z, 1); }
+  for (const islet of block.islets) if (islet.bridge) { const { a, b: e } = islet.bridge, n = Math.ceil(Math.hypot(e.x - a.x, e.z - a.z)); for (let k = 0; k <= n; k++) occMark(a.x + (e.x - a.x) * k / n, a.z + (e.z - a.z) * k / n, 2.6); }
+
+  // ---- reserve a street to every door (and the railway / coach road out of town) before houses go up ----
+  const street = (from, to, width) => {
+    const path = nav.find(from.x, from.z, to.x, to.z);
+    if (!path.length) { console.warn('[world] no way to', to); return path; }
+    for (const c of nav.lastCells) {
+      occMark(c.x, c.z, width);
+      if (!nav.isFree(c.x, c.z)) {
+        const river = world.rivers.find(r => r.city === block.id && r.pts.some(q => Math.hypot(q.x - c.x, q.z - c.z) < r.w));
+        nav.unblockCircle(c.x, c.z, 1.3);
+        if (river) b.box(1.7, .1, 1.7, '#c99a62', { x: c.x, z: c.z, y: .03, ry: .4 });
+      }
+    }
+    return path;
+  };
+  const hub = items.find(i => !i.satellite && !i.transport) || items.find(i => !i.satellite);
+  if (hub) for (const it of items) if (it !== hub) street(doorPoint(hub), doorPoint(it), 1.1);
+  world.cityLines ||= {};
+  for (const c of layout.connectors) {
+    if (c.mode === 'plane' || (c.a !== block.id && c.b !== block.id)) continue;
+    const station = layout.byKey.get(c.stations[c.a === block.id ? 0 : 1]), port = c.a === block.id ? c.from : c.to;
+    if (!station) continue;
+    const start = doorPoint(station), line = [start, ...street(start, port, 1.7), port];
+    world.cityLines[`${c.id}|${block.id}`] = line;
+    for (let i = 0; i + 1 < line.length; i++) {
+      const p = line[i], q = line[i + 1], len = Math.hypot(q.x - p.x, q.z - p.z), ang = Math.atan2(q.x - p.x, q.z - p.z); if (len < .2) continue;
+      b.group({ x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, y: .074, ry: ang }, g => {
+        g.box(2, .05, len + .8, c.mode === 'train' ? '#c9b79a' : '#7d7f8c');
+        if (c.mode === 'train') { for (let k = -len / 2; k < len / 2; k += 1) g.box(1.5, .04, .22, C.wood, { z: k, y: .04 }); for (const x of [-.45, .45]) g.box(.09, .08, len + .4, '#5b5f6f', { x, y: .05 }); }
+        else for (let k = -len / 2; k < len / 2; k += 2.2) g.box(.12, .02, 1, C.yellow, { z: k, y: .05 });
+      });
+    }
+  }
 
   // ---- Barcelona's Eixample grid ----
   if (city?.grid) {
@@ -192,7 +243,7 @@ export function buildCity(world, block) {
     if (!areaFree(x, z, r)) return false;
     const y = heightAt(x, z);
     b.group({ x, y, z, ry }, g => style === 'tower' ? tower(g, R, 6 + R() * 6) : filler(g, R, block.id, w, d));
-    occMark(x, z, r); nav.blockRect(x, z, w * .9, d * .9);
+    occMark(x, z, r); nav.blockRect(x, z, w * .9, d * .9); world.occluders.push({ x, z, r: Math.max(w, d) * .55, h: y + (style === 'tower' ? 12 : 5) });
     return true;
   };
   for (const road of roadsOut) for (const p of road.segs) {
@@ -212,7 +263,7 @@ export function buildCity(world, block) {
     const inUrban = urbanPoly ? pointInPolygon(px, pz, urbanPoly) : true;
     const roll = R();
     if (inUrban ? roll < .2 : roll < .62) continue;
-    if (!inUrban && roll < .8) { if (areaFree(px, pz, .9)) { tree(b, px, pz, .7 + R() * .35, block.id === 'granada' ? 'cypress' : block.id === 'sevilla' ? 'orange' : block.id === 'tpe' ? 'palm' : R() > .5 ? 'pine' : 'round', R); occMark(px, pz, .9); nav.blockCircle(px, pz, .4); } continue; }
+    if (!inUrban && roll < .8) { if (areaFree(px, pz, .9)) { tree(b, px, pz, .7 + R() * .35, block.id === 'granada' ? 'cypress' : block.id === 'sevilla' ? 'orange' : HOME_ISLANDS[block.id] ? 'palm' : R() > .5 ? 'pine' : 'round', R); occMark(px, pz, .9); nav.blockCircle(px, pz, .4); } continue; }
     const w = inUrban ? 2.6 + R() * 1 : 2.2 + R() * .6, d = inUrban ? 2.5 + R() * .8 : 2.2 + R() * .6;
     place(px, pz, w, d, (R() > .5 ? 0 : Math.PI / 2) + (R() - .5) * .12, 'house');
   }
@@ -223,11 +274,12 @@ export function buildCity(world, block) {
     for (let i = 0; i < Math.min(5, pts.length); i++) {
       const p = pts[Math.floor(i * pts.length / 5)], dx = block.cx - p.x, dz = block.cz - p.z, L = Math.hypot(dx, dz);
       const x = p.x + dx / L * 6, z = p.z + dz / L * 6, h = 6 + (i % 3) * 2, r = 4.5;
-      if (!items.some(it => Math.hypot(it.x - x, it.z - z) < it.r + r)) { b.cone(r, h, '#8aa0b8', { x, z }, 9); b.cone(r * .44, h * .44, C.snow, { x, z, y: h * .56 }, 9); nav.blockCircle(x, z, r * .9); }
+      if (!items.some(it => Math.hypot(it.x - x, it.z - z) < it.r + r)) { b.cone(r, h, '#8aa0b8', { x, z }, 9); b.cone(r * .47, h * .46, C.snow, { x, z, y: h * .56 }, 9); nav.blockCircle(x, z, r * .9); }
     }
   }
   // ---- island name board at the southern shore ----
-  const south = block.poly.reduce((a, p) => p.z > a.z ? p : a, block.poly[0]);
+  const flat = block.poly.filter(p => heightAt(p.x, p.z - 2.6) < .01 && insideBlock(block, p.x, p.z - 2.6, 1.2) && [-2.4, 0, 2.4].every(k => insideBlock(block, p.x + k, p.z - 2.6, .2) && heightAt(p.x + k, p.z - 2.6) < .01 && !onItem(p.x + k, p.z - 2.6, 1)));
+  const south = (flat.length ? flat : block.poly).reduce((a, p) => p.z > a.z ? p : a);
   b.group({ x: south.x, z: south.z - 2.6 }, g => { g.box(.25, 2.2, .25, C.wood, { x: -1.8 }); g.box(.25, 2.2, .25, C.wood, { x: 1.8 }); g.box(4.6, 1.3, .25, block.accent, { y: 1.3 }); g.box(4.2, .9, .27, C.white, { y: 1.5 }); });
 
   const group = b.build(mats);
@@ -241,6 +293,38 @@ function xmasLights(b, x1, z1, x2, z2, y) {
   for (let i = 0; i <= 6; i++) { const t = i / 6, sag = Math.sin(t * Math.PI) * .35; b.sphere(.1, colors[i % 6], { x: x1 + (x2 - x1) * t, y: y - sag, z: z1 + (z2 - z1) * t }, 5, 'light'); }
 }
 function gridTwist() { return 0; }
+// Height of a hill at a point; near the shore it drops to the beach so it never hangs over the sea.
+export function moundAt(m, x, z, d = Math.hypot(x - m.x, z - m.z)) {
+  let h = mound(m, d);
+  for (const p of m.pads || []) {
+    const q = Math.hypot(x - p.x, z - p.z); if (q >= p.r + p.blend) continue;
+    h += (p.level - h) * (1 - smooth((q - p.r) / p.blend));
+  }
+  if (!m.poly || h <= 0) return h;
+  if (!pointInPolygon(x, z, m.poly)) return 0;
+  return h * smooth((distToPolygonEdge(x, z, m.poly) - .2) / 1.3);
+}
+function moundGeometry(m, seg = 80, rings = 26) {
+  const pos = [m.x, moundAt(m, m.x, m.z), m.z], idx = [];
+  for (let s = 0; s < seg; s++) {
+    const a = s / seg * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a);
+    let end = m.rb;
+    if (m.poly) for (let d = 0; d <= m.rb; d += .1) if (!pointInPolygon(m.x + dx * d, m.z + dz * d, m.poly) || distToPolygonEdge(m.x + dx * d, m.z + dz * d, m.poly) < .2) { end = d; break; }
+    for (let i = 1; i <= rings; i++) {
+      // half of the rings go to the slope at the rim, where the shape actually bends
+      const flat = Math.max(0, Math.min(m.rt, end - 1.5)), d = i <= 10 ? flat * i / 10 : flat + (end - flat) * (i - 10) / (rings - 10);
+      pos.push(m.x + dx * d, moundAt(m, m.x + dx * d, m.z + dz * d, d), m.z + dz * d);
+    }
+  }
+  const at = (s, i) => 1 + (s % seg) * rings + i - 1;
+  for (let s = 0; s < seg; s++) {
+    idx.push(0, at(s + 1, 1), at(s, 1));
+    for (let i = 1; i < rings; i++) idx.push(at(s, i), at(s + 1, i), at(s, i + 1), at(s + 1, i), at(s + 1, i + 1), at(s, i + 1));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
 export function mound(m, d) { return d <= m.rt ? m.h : d >= m.rb ? 0 : m.h * (1 - smooth((d - m.rt) / (m.rb - m.rt))); }
 function smooth(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
 export function shadeHex(hex, amt) { const c = new THREE.Color(hex); const hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, hsl.s, Math.max(0, Math.min(1, hsl.l + amt))); return '#' + c.getHexString(); }

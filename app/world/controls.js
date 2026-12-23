@@ -85,6 +85,9 @@ export class DioramaCamera {
     const h = Math.sin(pitch) * this.dist, r = Math.cos(pitch) * this.dist;
     this.camera.position.set(this.target.x + Math.sin(this.yaw) * r, h, this.target.z + Math.cos(this.yaw) * r);
     this.camera.lookAt(this.target.x, 0, this.target.z);
+    // A near plane that follows the zoom keeps the depth buffer precise: thin layers stop flickering from afar.
+    const near = Math.max(1, this.dist * .08);
+    if (Math.abs(this.camera.near - near) > near * .03) { this.camera.near = near; this.camera.updateProjectionMatrix(); }
     // Widen the lens when zoomed far out on a tall phone so the whole country still fits.
     const fov = this.baseFov + (this.portrait ? Math.max(0, Math.min(1, (this.dist - 70) / 300)) * 16 : 0);
     if (Math.abs(this.camera.fov - fov) > .05) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }

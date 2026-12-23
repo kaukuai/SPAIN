@@ -19,10 +19,10 @@ export function gable(b, w, h, d, color, o = {}, kind) {
     g.extrude(s, d, color, { z: -d / 2 }, 0, kind);
     if (kind) return;
     // clay tile rows on both slopes and a ridge cap
-    const dark = darker(color, .12), ang = Math.atan2(h, w / 2), slope = Math.hypot(w / 2, h);
+    const dark = darker(color, .07), ang = Math.atan2(h, w / 2), slope = Math.hypot(w / 2, h);
     for (const side of [-1, 1]) for (let k = 1; k <= 3; k++) {
       const f = k / 4;
-      g.box(.07, .06, d + .02, dark, { x: side * (w / 2) * (1 - f), y: h * f - .01, z: -(d + .02) / 2 + (d + .02) / 2, rz: side * -ang + side * Math.PI / 2 - side * Math.PI / 2 });
+      g.box(.13, .07, d + .02, dark, { x: side * (w / 2) * (1 - f), y: h * f - .01, z: -(d + .02) / 2 + (d + .02) / 2, rz: side * -ang + side * Math.PI / 2 - side * Math.PI / 2 });
     }
     g.cyl(.09, .09, d + .1, dark, { y: h - .02, z: (d + .1) / 2, rx: -Math.PI / 2 }, 6);
   });
@@ -134,12 +134,12 @@ const SIGN = {
   churro(g) { g.cyl(.35, .28, .55, C.white, {}, 12); g.cyl(.3, .3, .05, C.choco, { y: .53 }, 12); for (let i = 0; i < 3; i++) g.cyl(.07, .07, .9, '#e8a64e', { x: -.15 + i * .15, y: .45, rz: -.25 + i * .25 }, 6); },
   cake(g) { g.cyl(.55, .55, .3, '#ffe9a8', {}, 16); g.cyl(.56, .56, .1, '#ffb347', { y: .3 }, 16); g.cyl(.4, .4, .28, '#fff6dd', { y: .4 }, 16); g.sphere(.12, C.red, { y: .78 }, 8); },
   icecream(g) { g.cone(.28, .8, '#e8b06a', { rx: Math.PI, y: .8 }, 10); g.sphere(.32, C.pink, { y: .92 }, 10); g.sphere(.27, '#fff3c4', { y: 1.28 }, 10); },
-  burger(g) { g.dome(.45, '#e5a24e', { y: .5 }, 12); g.cyl(.47, .47, .14, C.choco, { y: .32 }, 14); g.cyl(.5, .5, .06, C.green, { y: .44 }, 14); g.cyl(.45, .45, .2, '#e5a24e', { y: .1 }, 14); },
+  burger(g) { g.dome(.45, '#e5a24e', { y: .5 }, 12); g.cyl(.47, .47, .14, C.choco, { y: .32 }, 14); g.cyl(.5, .5, .06, C.green, { y: .44 }, 14); g.cyl(.45, .45, .32, '#e5a24e', {}, 14); },
   pizza(g) { g.cyl(.62, .62, .1, '#f2b55c', { rx: 1.1 }, 18); for (let i = 0; i < 5; i++) g.sphere(.08, C.red, { x: Math.cos(i * 1.3) * .35, y: Math.sin(i * 1.3) * .35 * .45 + .05, z: .25 + Math.sin(i * 1.3) * .1 }, 6); },
   pig(g) { g.sphere(.48, '#ffb3c1', { y: .5, sx: 1.25 }, 12); g.sphere(.18, '#ff96ab', { x: .58, y: .55, sx: .5 }, 8); g.cone(.12, .2, '#ff96ab', { x: .3, y: .92, z: .2 }, 6); g.cone(.12, .2, '#ff96ab', { x: .3, y: .92, z: -.2 }, 6); },
   coffee(g) { g.cyl(.38, .3, .55, C.white, {}, 12); g.cyl(.33, .33, .04, C.choco, { y: .53 }, 12); g.torus(.16, .05, C.white, { x: .42, y: .3 }, Math.PI * 2, 10); g.cyl(.55, .55, .05, C.white, { y: -.03 }, 14); },
   croissant(g) { g.torus(.38, .18, '#e9a54b', { y: .45, rx: Math.PI / 2 }, Math.PI * 1.25, 12); },
-  wine(g) { g.cyl(.17, .17, .7, '#3b7a3b', {}, 8); g.cyl(.07, .1, .3, '#3b7a3b', { y: .7 }, 8); g.cyl(.18, .02, .3, C.glass, { x: .45, y: .5 }, 8); g.cyl(.18, .18, .1, '#a3263b', { x: .45, y: .58 }, 8); },
+  wine(g) { g.cyl(.17, .17, .7, '#3b7a3b', {}, 8); g.cyl(.07, .1, .3, '#3b7a3b', { y: .7 }, 8); g.cyl(.18, .02, .3, C.glass, { x: .45, y: .5 }, 8); g.cyl(.18, .18, .1, '#a3263b', { x: .45, y: .58 }, 8); g.cyl(.025, .025, .5, C.white, { x: .45 }, 6); g.cyl(.14, .14, .04, C.white, { x: .45 }, 10); },
   plate(g) { g.cyl(.55, .5, .08, C.white, {}, 16); g.sphere(.22, C.orange, { y: .12, x: -.15, sy: .5 }, 8); g.sphere(.18, C.green, { y: .12, x: .2, z: .1, sy: .5 }, 8); g.box(.06, .7, .06, C.grey, { x: .7, y: -.1 }); },
   paella(g) { g.cyl(.62, .58, .14, C.dark, {}, 16); g.cyl(.55, .55, .05, '#ffcf3d', { y: .12 }, 16); for (let i = 0; i < 5; i++) g.sphere(.08, i % 2 ? C.red : C.dark, { x: Math.cos(i * 1.25) * .3, y: .18, z: Math.sin(i * 1.25) * .3 }, 6); },
   tapas(g) { g.cyl(.2, .2, .12, '#ffcf3d', { x: -.3 }, 10); g.cyl(.2, .2, .12, C.red, { x: .3 }, 10); g.box(.04, .5, .04, C.wood, { x: -.3, y: .1 }); g.sphere(.12, C.green, { x: -.3, y: .55 }, 6); g.box(.04, .5, .04, C.wood, { x: .3, y: .1 }); g.sphere(.12, '#ffcf3d', { x: .3, y: .55 }, 6); },
@@ -174,9 +174,9 @@ const WALLS = {
   sevilla: ['#ffffff', '#fff3c9', '#ffe08a', '#ffd7a8', '#ffffff'],
   granada: ['#ffffff', '#fbf3e4', '#ffffff', '#f6e5cc'],
   barcelona: ['#f6dfbf', '#ffe9c9', '#e8d3b5', '#f5cfa8', '#fde3cf'],
-  tpe: ['#e8f1ff', '#fff4e0'],
+  tpe: ['#e8f1ff', '#fff4e0'], sha: ['#fff4e0', '#e3ebf5', '#f6dfc4'],
 };
-const ROOFS = { madrid: ['#e2553a', '#c94a35', '#5f6b84'], sevilla: ['#e2553a', '#f07c45'], granada: ['#d9583a', '#e46c42'], barcelona: ['#c94a35', '#e2703a', '#7a8597'], tpe: ['#ff6b6b'] };
+const ROOFS = { madrid: ['#e2553a', '#c94a35', '#5f6b84'], sevilla: ['#e2553a', '#f07c45'], granada: ['#d9583a', '#e46c42'], barcelona: ['#c94a35', '#e2703a', '#7a8597'], tpe: ['#ff6b6b'], sha: ['#c9544a', '#5f7d8f'] };
 const pick = (arr, R) => arr[Math.floor(R() * arr.length) % arr.length];
 
 export function shop(b, style, R, city = 'madrid') {
@@ -184,14 +184,18 @@ export function shop(b, style, R, city = 'madrid') {
   const w = 3.4, d = 3, h = 3.4 + Math.floor(R() * 2) * .9;
   b.box(w, h, d, wall, {});
   b.box(w + .2, .25, d + .2, '#ffffff', { y: h });
-  if (R() > .4) gable(b, w + .3, 1.1, d + .3, roof, { y: h + .2 }); else b.box(w + .2, .35, d + .2, roof, { y: h + .2 });
+  const gabled = R() > .4;
+  if (gabled) gable(b, w + .3, 1.1, d + .3, roof, { y: h + .2 }); else b.box(w + .2, .35, d + .2, roof, { y: h + .2 });
   b.box(w + .02, 1.25, .1, style.color, { y: 0, z: d / 2 });
   door(b, .9, 1.05, d / 2 + .06, C.choco);
   b.win(.8, .7, { x: -1.05, y: .3, z: d / 2 + .07 }); b.win(.8, .7, { x: 1.05, y: .3, z: d / 2 + .07 });
   windows(b, { w, y0: 1.8, rows: Math.round((h - 1.8) / 1.1), cols: 3, z: d / 2 + .02, h: .6, ww: .55 });
   for (let i = 0; i < 3; i++) b.box(.75, .08, .35, C.dark, { x: -w / 2 + w / 3 * (i + .5), y: 1.55, z: d / 2 + .18 });
   awning(b, w, 1.45, d / 2 - .2, style.color);
-  b.group({ y: h + (b.__roofY || 1.4), z: .2, s: 1.15 }, g => (SIGN[style.sign] || SIGN.plate)(g));
+  // the rooftop sign stands on a small stand, never in the air
+  const sy = h + (gabled ? 1.28 : .72);
+  b.box(1.9, gabled ? .62 : .2, 1.1, '#fff8ea', { y: sy - (gabled ? .6 : .18), z: .2 });
+  b.group({ y: sy, z: .2, s: 1.15 }, g => (SIGN[style.sign] || SIGN.plate)(g));
 }
 
 export function filler(b, R, city, w = 3, d = 3) {
@@ -237,8 +241,8 @@ export const LANDMARKS = {
       if (gap) { g.box((len - gap) / 2, h, d, brick, { x: -(len + gap) / 4 }); g.box((len - gap) / 2, h, d, brick, { x: (len + gap) / 4 }); }
       else g.box(len, h, d, brick, {});
       g.box(len, .4, d + .2, C.slate, { y: h });
-      g.box(len, 1, d + .02, '#7d3a2c', { y: 0 });
-      windows(g, { w: len - .4, y0: 1.4, rows: 2, cols: Math.round(len / .9), z: d / 2 + .02, h: .7, ww: .32, rowGap: 1.1 });
+      for (const s of gap ? [-1, 1] : [0]) g.box(gap ? (len - gap) / 2 : len, 1, d + .02, '#7d3a2c', { x: s * (len + gap) / 4 }); // the gate stays open
+      for (const s of gap ? [-1, 1] : [0]) { const l = gap ? (len - gap) / 2 : len; windows(g, { w: l - .4, x0: s * (len + gap) / 4, y0: 1.4, rows: 2, cols: Math.round(l / .9), z: d / 2 + .02, h: .7, ww: .32, rowGap: 1.1 }); }
     });
     sideWall({ z: -side / 2 + d / 2 }, side);
     sideWall({ z: side / 2 - d / 2, ry: Math.PI }, side, 3.4);
@@ -289,7 +293,7 @@ export const LANDMARKS = {
     for (const [x, w] of piers) b.box(w, 3.4, 1.6, g0, { x });
     for (const x of [-3.5, 3.5]) b.box(.62, 1.3, 1.6, g0, { x, y: 2.1 });
     for (const [x, r] of [[-1.95, .65], [0, .8], [1.95, .65]]) { b.torus(r - .12, .16, g0, { x, y: 2.5, z: .72 }, Math.PI, 12); b.torus(r - .12, .16, g0, { x, y: 2.5, z: -.72 }, Math.PI, 12); b.box(r * 2, 3.4 - 2.5 - r + .5, 1.6, g0, { x, y: 2.5 + r - .5 }); }
-    b.box(9.3, .3, 1.9, C.stone, { y: 4.3 });
+    b.box(9, .92, 1.6, g0, { y: 3.39 }); b.box(9.3, .3, 1.9, C.stone, { y: 4.3 });
     b.box(3.4, 1.2, 1.3, g0, { y: 4.6 });
     b.box(2.6, .4, 1.4, C.stone, { y: 5.8 });
     b.sphere(.4, C.grey, { y: 6.4, sx: 1.4 }, 8);
@@ -297,7 +301,7 @@ export const LANDMARKS = {
     for (const x of [-2.6, -1.5, 1.5, 2.6]) b.cyl(.13, .13, 2.6, C.white, { x, y: .4, z: .86 }, 8);
   } },
   'madrid|Parque del Retiro': { h: 5, build(b, R) {
-    b.cyl(9, 9, .14, '#7fcf5c', { y: .01 }, 30);
+    b.cyl(9, 9, .08, '#7fcf5c', { y: .01 }, 30);
     b.box(9, .1, 4.6, C.water, { z: -1.4, y: .05 });
     b.box(9.4, .2, .3, C.stone, { z: .95, y: .03 }); b.box(9.4, .2, .3, C.stone, { z: -3.75, y: .03 });
     for (const [x, z, c] of [[-2, -1, C.red], [1.2, -2.2, C.blue], [3, -.6, C.yellow]]) b.group({ x, z, y: .1, ry: x }, g => { g.box(1, .25, .45, c); g.box(.9, .06, .1, C.wood, { y: .25 }); });
@@ -364,7 +368,7 @@ export const LANDMARKS = {
     b.box(3, .55, .1, '#1e9b57', { y: 3.6, z: 2.05 });
     b.box(2.6, .3, .12, C.white, { y: 3.72, z: 2.08 }, 'light');
     windows(b, { w: 5.4, y0: 2, rows: 1, cols: 6, z: 2.02, h: .9, ww: .6 });
-    b.group({ y: 4.9, s: 1.5 }, SIGN.cart);
+    b.group({ y: 4.62, s: 1.5 }, SIGN.cart);
   } },
   'madrid|souvenir': { h: 5.5, build: souvenirShop('#ffd23f', '#e2553a') },
 
@@ -461,7 +465,7 @@ export const LANDMARKS = {
     b.box(8, 2.8, .6, w, { z: 3.4 }); b.box(8, 2.8, .6, w, { z: -3.4 }); b.box(.6, 2.8, 7.4, w, { x: 3.7 }); b.box(.6, 2.8, 7.4, w, { x: -3.7 });
     crenels(b, 8, 7.4, 2.8, w, .42);
     b.box(7, .05, 6.4, '#e6c08f', { y: .02 });
-    for (const [x, z] of [[-3.7, 3.4], [3.7, 3.4], [-3.7, -3.4]]) { b.box(1.6, 3.8, 1.6, w, { x, z }); crenels(b, 1.6, 1.6, 3.8, w, .36); }
+    for (const [x, z] of [[-3.7, 3.4], [3.7, 3.4], [-3.7, -3.4]]) b.group({ x, z }, g => { g.box(1.6, 3.8, 1.6, w); crenels(g, 1.6, 1.6, 3.8, w, .36); });
     b.group({ x: 2.6, z: -2.4 }, g => { // Torre de la Vela
       g.box(2.6, 5.6, 2.6, w); crenels(g, 2.6, 2.6, 5.6, w, .4);
       g.win(.4, .8, { y: 3, z: 1.32 }, '#ffd99a'); g.win(.4, .8, { y: 1.6, z: 1.32 }, '#ffd99a');
@@ -746,9 +750,15 @@ export const LANDMARKS = {
   'transport|mad': airport('#e2553a'),
   'transport|grx': airport('#2fc4b2'),
   'transport|bcn': airport('#3fa7ff'),
-  'transport|tpe': airport('#ff5a5f', true),
-  'transport|pvg': { h: 4, build(b) { b.box(.25, 3, .25, C.dark, {}); b.box(2.6, .9, .15, C.blue, { y: 2.4 }); b.box(2.4, .5, .17, C.white, { y: 2.6 }, 'light'); b.box(2.6, .9, .15, C.orange, { y: 1.3, ry: .3 }); } },
+  'transport|tpe': airport('#ff5a5f', '101'),
+  'transport|pvg': airport('#e0483e', 'pearl'),
   'transport|fgc-guell': metro(), 'transport|fgc-espanya': metro(),
+};
+
+// Models drawn wider than the plot they get in a crowded old town are scaled down to fit it.
+export const FIT = {
+  'madrid|Gran Vía': .9, 'madrid|Estadio Santiago Bernabéu': .86, 'sevilla|Catedral de Sevilla / Giralda': .88, 'sevilla|Real Alcázar de Sevilla': .92,
+  'sevilla|Plaza de toros de la Maestranza': .94, 'granada|Sacromonte': .86, 'madrid|souvenir': .86, 'sevilla|souvenir': .8, 'granada|souvenir': .86, 'barcelona|souvenir': .86,
 };
 
 Object.assign(LANDMARKS, {
@@ -790,10 +800,9 @@ Object.assign(LANDMARKS, {
     b.box(.6, 4.4, .6, '#cfd5dc', { y: 0, z: 2.4 }); b.sphere(.5, C.gold, { y: 4.6, z: 2.4 }, 8, 'light');
   } },
   'madrid|Estadio Santiago Bernabéu': { h: 6, build(b) {
-    b.cyl(5, 5.2, 4.2, '#c8ced6', { sx: 1.25 }, 28);
+    bowl(b, 5.2, 4.2, 3.9, 1.3, '#c8ced6', '#5b7fc4', { sx: 1.25 });
     for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; b.box(.18, 4.3, .5, '#e9edf2', { x: Math.cos(a) * 5.25 * 1.25, z: Math.sin(a) * 5.2, ry: -a }); }
-    b.cyl(4.2, 4.2, .1, '#4cae4c', { y: 2.6, sx: 1.25 }, 24); b.box(5, .02, .08, C.white, { y: 2.72 });
-    b.cyl(4.4, 4.6, .3, '#d9dee5', { y: 4.2, sx: 1.25 }, 28);
+    pitch(b, 1.3);
     b.box(3.2, .6, .12, C.white, { y: 3.2, z: 5.3 }, 'light');
   } },
   'sevilla|Torre del Oro': { h: 7.5, build(b) {
@@ -814,8 +823,8 @@ Object.assign(LANDMARKS, {
     for (let i = 0; i < 8; i++) b.box(7, .06, .06, '#c99653', { y: 4.72, z: -2 + i * .6 });
   } },
   'sevilla|Plaza de toros de la Maestranza': { h: 4.5, build(b) {
-    b.cyl(3.7, 3.8, 2.6, C.white, {}, 24); b.cyl(3.75, 3.75, .5, '#e8b75c', { y: 2.1 }, 24); b.cyl(3.8, 3.8, .2, '#c45a3a', { y: 2.6 }, 24);
-    b.cyl(2.6, 2.6, .08, '#f2d39a', { y: 1.9 }, 22);
+    bowl(b, 3.8, 2.6, 3, .7, C.white, '#e3c9a0', {}); b.torus(3.4, .3, '#c45a3a', { y: 2.7, rx: Math.PI / 2, sz: .5 }, Math.PI * 2, 28);
+    b.cyl(2.3, 2.3, .08, '#f2c25e', { y: .7 }, 26); b.torus(2.3, .07, '#b23b2e', { y: .85, rx: Math.PI / 2 }, Math.PI * 2, 26);
     for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; b.torus(.26, .06, '#e8b75c', { x: Math.cos(a) * 3.78, y: 1.2, z: Math.sin(a) * 3.78, ry: -a + Math.PI / 2 }, Math.PI, 8); }
     b.group({ z: 3.6 }, g => { g.box(2, 3.6, .8, '#e8b75c'); g.box(2.2, .3, 1, C.white, { y: 3.6 }); door(g, .8, 1.4, .42, '#6b3a2a'); });
   } },
@@ -835,14 +844,13 @@ Object.assign(LANDMARKS, {
   } },
   'granada|Sacromonte': { h: 4, build(b, R) {
     for (let i = 0; i < 9; i++) { const x = -3 + (i % 3) * 3 + (R() - .5), z = -2.4 + Math.floor(i / 3) * 2.3, y = (2 - Math.floor(i / 3)) * .5;
-      b.group({ x, y, z }, g => { g.box(1.8, 1.4, 1.4, C.white); g.box(1.9, .18, 1.5, '#e9ddc6', { y: 1.4 }); g.box(.6, .9, .1, '#4a3b55', { z: .72 }); g.torus(.3, .06, '#4a3b55', { y: .9, z: .74 }, Math.PI, 8); g.sphere(.14, [C.red, C.pink, C.yellow][i % 3], { x: .6, y: .9, z: .78 }, 5); }); }
+      b.group({ x, y, z }, g => { if (y > 0) g.box(1.9, y + .1, 1.6, '#d9b98c', { y: -y }); g.box(1.8, 1.4, 1.4, C.white); g.box(1.9, .18, 1.5, '#e9ddc6', { y: 1.4 }); g.box(.6, .9, .1, '#4a3b55', { z: .72 }); g.torus(.3, .06, '#4a3b55', { y: .9, z: .74 }, Math.PI, 8); g.sphere(.14, [C.red, C.pink, C.yellow][i % 3], { x: .6, y: .9, z: .78 }, 5); }); }
     for (const [x, z] of [[-3.6, 2.6], [3.6, 2.4], [0, 3.2]]) b.group({ x, z }, g => { for (let k = 0; k < 4; k++) g.sphere(.3, '#6aa84f', { x: (k % 2) * .3 - .15, y: .3 + k * .35, z: 0, sx: .9, sz: .3, rz: k * .5 }, 7); });
   } },
   'barcelona|Camp Nou': { h: 6, build(b) {
-    b.cyl(5.2, 5.5, 3.8, '#e5e8ee', { sx: 1.25 }, 30);
+    bowl(b, 5.4, 3.9, 4.1, 1.2, '#e5e8ee', '#1d3f8c', { sx: 1.25 });
     for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2; b.box(.5, 1.2, .2, i % 2 ? '#1d3f8c' : '#a3123a', { x: Math.cos(a) * 5.3 * 1.25, y: 2.2, z: Math.sin(a) * 5.3, ry: -a + Math.PI / 2 }); }
-    b.cyl(4.4, 4.4, .1, '#4cae4c', { y: 2.4, sx: 1.25 }, 26); b.cyl(1, 1, .02, C.white, { y: 2.5 }, 16);
-    b.cyl(4.8, 4.9, .25, '#1d3f8c', { y: 3.8, sx: 1.25 }, 30);
+    pitch(b, 1.2);
   } },
   'barcelona|Torre Glòries': { h: 12, build(b) {
     b.lathe([[0, 0], [1.9, 0], [2, 4], [1.85, 8], [1.3, 10.6], [.5, 11.6], [0, 11.8]], '#5c86c8', {}, 18);
@@ -868,6 +876,17 @@ Object.assign(LANDMARKS, {
   } },
 });
 
+// An open stadium: outer wall, a flat rim, and stands sloping down to the field.
+function bowl(b, r, h, rim, floor, wall, seats, o) {
+  b.lathe([[r, 0], [r - .15, h], [rim, h]], wall, o, 32);
+  b.lathe([[rim, h], [rim * .62, floor]], seats, o, 32);
+  for (let i = 1; i < 4; i++) { const k = i / 4, y = h + (floor - h) * k, q = rim + (rim * .62 - rim) * k; b.lathe([[q + .06, y + .09], [q - .05, y + .05]], C.white, o, 32); }
+}
+function pitch(b, y) {
+  b.box(5.9, .08, 4, '#4cae4c', { y }); for (let i = 0; i < 4; i++) b.box(.74, .02, 4, '#5cc05c', { x: -2.2 + i * 1.47, y: y + .08 });
+  for (const s of [-1, 1]) { b.box(5.4, .02, .07, C.white, { y: y + .11, z: s * 1.7 }); b.box(.07, .02, 3.4, C.white, { y: y + .11, x: s * 2.7 }); }
+  b.box(.07, .02, 3.4, C.white, { y: y + .11 }); b.torus(.6, .035, C.white, { y: y + .12, rx: Math.PI / 2 }, Math.PI * 2, 18);
+}
 function crenRing(b, r, y, color, n) { for (let i = 0; i < n * 2; i += 2) { const a = i / (n * 2) * Math.PI * 2; b.box(.4, .4, .3, color, { x: Math.cos(a) * r * .97, y, z: Math.sin(a) * r * .97, ry: -a + Math.PI / 2 }); } }
 
 // Cerdà's chamfered Eixample block with an inner courtyard.
@@ -919,24 +938,33 @@ function souvenirShop(main, accent) {
     door(b, 1, 1.1, 1.62, C.choco);
     b.win(.9, .8, { x: -1.2, y: .4, z: 1.62 }); b.win(.9, .8, { x: 1.2, y: .4, z: 1.62 });
     for (let i = 0; i < 6; i++) b.box(.4, .4, .4, MOSAIC[i], { x: -2.5 + (i % 2) * .5, y: (i >> 1) * .4, z: 2 });
-    b.group({ y: 5.4, s: 1.3 }, SIGN.gift);
+    b.group({ y: 4.7, s: 1.3 }, SIGN.gift);
   };
 }
-function airport(color, tall = false) {
+function airport(color, tall = '') {
   return { h: tall ? 14 : 6, build(b) {
     b.box(12, .06, 2.4, '#5a5f6e', { y: .02, x: 1, z: 3.6 });
     for (let i = 0; i < 6; i++) b.box(1, .07, .2, C.white, { x: -3.5 + i * 1.8, y: .03, z: 3.6 });
     b.box(7, 2.4, 3.2, C.white, { z: -2.4 });
     b.box(7.2, .1, 3.4, color, { y: 2.4, z: -2.4 });
-    b.cyl(1.7, 1.7, 7, C.glass, { y: 2.2, rz: Math.PI / 2, x: 3.5, z: -2.4, sx: 1 }, 14, 'glass');
+    // barrel roof with coloured ribs (solid: a big sheet of glass read as a pale box up close)
+    b.cyl(1.5, 1.5, 6.8, '#f4f8fc', { y: 1.9, rz: Math.PI / 2, x: 3.4, z: -2.4 }, 20);
+    for (let i = 0; i < 6; i++) b.torus(1.52, .07, color, { y: 1.9, x: -3.25 + i * 1.3, z: -2.4, ry: Math.PI / 2 }, Math.PI, 18);
     b.box(6.8, 1.4, .1, C.glass, { y: .3, z: -.78 }, 'glass');
     b.group({ x: 4.6, z: -3.4 }, g => { g.cyl(.4, .5, 4.6, C.white, {}, 10); g.cyl(1, .7, .9, C.glass, { y: 4.6 }, 10, 'glass'); g.cyl(1.05, 1.05, .2, color, { y: 5.5 }, 10); });
-    if (tall) b.group({ x: -4.6, z: -3.2 }, g => { // Taipei 101-like tower
+    if (tall === 'pearl') b.group({ x: -4.7, z: -2.9 }, g => { // Oriental Pearl-like tower
+      for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; g.cyl(.16, .2, 3.4, '#d9dee8', { x: Math.cos(a) * .85, z: Math.sin(a) * .85 }, 8); }
+      g.cyl(.3, .34, 11, '#d9dee8', {}, 10);
+      g.sphere(1.25, '#e0526e', { y: 3.6 }, 16); g.sphere(.85, '#e0526e', { y: 8.6 }, 14); g.sphere(.4, '#e0526e', { y: 10.9 }, 10);
+      for (const y of [5.4, 6.3, 7.2]) g.sphere(.34, '#f0a4b4', { y }, 8);
+      g.cyl(.04, .1, 2.6, '#d9dee8', { y: 11.1 }, 6);
+    });
+    if (tall === '101') b.group({ x: -4.6, z: -3.2 }, g => { // Taipei 101-like tower
       g.box(1.8, 2, 1.8, '#7fb6c8');
       for (let i = 0; i < 8; i++) g.cyl(.8, 1.15, 1.2, '#6fa6bb', { y: 2 + i * 1.2, ry: Math.PI / 4 }, 4);
       g.cyl(.4, .6, 1, '#6fa6bb', { y: 11.6 }, 8); g.cyl(.05, .08, 1.6, C.grey, { y: 12.6 }, 6);
     });
-    b.group({ x: -1.5, z: 1.4, ry: .25, s: .9 }, planeModel(color));
+    b.group({ x: -1.4, z: .85, ry: .12, s: .5 }, planeModel(color)); // parked clear of the terminal and the runway
   } };
 }
 function metro() { return { h: 3.2, build(b) { b.box(2.6, .1, 2, C.grey, {}); b.box(.12, 2.2, .12, C.dark, { x: -1, z: .8 }); b.box(.12, 2.2, .12, C.dark, { x: 1, z: .8 }); b.box(2.2, .6, .2, '#e2553a', { y: 2.1, z: .8 }); b.box(1.8, .3, .22, C.white, { y: 2.25, z: .8 }, 'light'); b.box(1.8, .9, 1.3, C.dark, { y: -.75, z: -.1, rx: .45 }); } }; }
@@ -957,15 +985,12 @@ export function planeModel(color = '#ffcc33') {
     b.box(.08, .5, .08, C.dark, { x: 1.8, y: 0 }); b.box(.08, .5, .08, C.dark, { x: -.4, y: 0, z: .5 }); b.box(.08, .5, .08, C.dark, { x: -.4, y: 0, z: -.5 });
   };
 }
-export function trainModel() {
-  return b => {
-    for (let i = 0; i < 3; i++) b.group({ x: -i * 3.3 }, g => {
-      g.box(3.1, 1.4, 1.4, C.white, { y: .35 }); g.box(3.12, .2, 1.42, '#7a3fb6', { y: .65 }); g.box(3.12, .12, 1.42, C.red, { y: .5 });
-      for (let k = 0; k < 4; k++) { g.win(.45, .35, { x: -1.1 + k * .72, y: 1.1, z: .71 }, '#9fd9ff'); g.win(.45, .35, { x: -1.1 + k * .72, y: 1.1, z: -.71 }, '#9fd9ff'); }
-      g.box(2.8, .35, 1.2, C.dark, { y: 0 });
-    });
-    b.sphere(.7, C.white, { x: 1.55, y: 1, sx: 2.2, sy: .95, sz: 1 }, 12);
-    b.win(.5, .3, { x: 2.6, y: 1.25, z: 0, ry: Math.PI / 2 }, '#9fd9ff');
+export function trainModel(head = true) { // one car; the train is a chain of these so it can bend
+  return g => {
+    g.box(3.1, 1.4, 1.4, C.white, { y: .35 }); g.box(3.12, .2, 1.42, '#7a3fb6', { y: .65 }); g.box(3.12, .12, 1.42, C.red, { y: .5 });
+    for (let k = 0; k < 4; k++) { g.win(.45, .35, { x: -1.1 + k * .72, y: 1.1, z: .71 }, '#9fd9ff'); g.win(.45, .35, { x: -1.1 + k * .72, y: 1.1, z: -.71 }, '#9fd9ff'); }
+    g.box(2.8, .35, 1.2, C.dark, { y: 0 });
+    if (head) { g.sphere(.7, C.white, { x: 1.55, y: 1, sx: 2.2, sy: .95, sz: 1 }, 12); g.win(.5, .3, { x: 2.75, y: 1.2, z: 0, ry: Math.PI / 2 }, '#9fd9ff'); }
   };
 }
 export function busModel() {

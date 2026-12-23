@@ -31,15 +31,24 @@ export function localMatrix(o = {}) {
   return new THREE.Matrix4().compose(_v, _q, _s);
 }
 
+const _bs = new THREE.Vector3(), _bc = new THREE.Vector3(), _m = new THREE.Matrix4();
+function inflate(m, geo, grow) {
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  geo.boundingBox.getSize(_bs); geo.boundingBox.getCenter(_bc);
+  const e = m.elements, f = [0, 1, 2].map(i => { const size = Math.hypot(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]) * _bs.getComponent(i); return size > 1e-4 ? 1 + 2 * grow / size : 1; });
+  m.multiply(_m.makeTranslation(_bc.x, _bc.y, _bc.z)).multiply(_m.makeScale(f[0], f[1], f[2])).multiply(_m.makeTranslation(-_bc.x, -_bc.y, -_bc.z));
+}
+
 // Batch collects painted, transformed geometry and merges it per material kind.
 export class Batch {
   constructor() {
     this.lists = { toon: [], light: [], glass: [], outline: [] };
     this.stack = [new THREE.Matrix4()];
+    this.seq = 0; this.lift = 0;
     this.outline = 0; // world-unit ink line thickness for "hero" buildings; 0 = none
   }
   get matrix() { return this.stack[this.stack.length - 1]; }
-  push(o = {}) { this.stack.push(this.matrix.clone().multiply(localMatrix(o))); return this; }
+  push(o = {}) { if (this.stack.length === 1) this.seq = 0; this.stack.push(this.matrix.clone().multiply(localMatrix(o))); return this; }
   pop() { if (this.stack.length > 1) this.stack.pop(); return this; }
   group(o, fn) { this.push(o); try { fn(this); } finally { this.pop(); } return this; }
 
@@ -48,7 +57,12 @@ export class Batch {
     if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
     if (g.attributes.uv) g.deleteAttribute('uv');
     if (g.attributes.uv1) g.deleteAttribute('uv1');
-    g.applyMatrix4(this.matrix.clone().multiply(localMatrix(o)));
+    const m = this.matrix.clone().multiply(localMatrix(o));
+    // Faces of two parts on exactly the same plane flicker ("z-fighting"), so each part of a
+    // model is a hair bigger than the one before it: whatever is painted last wins.
+    const grow = this.lift + (this.stack.length > 1 ? Math.min(.09, ++this.seq * .0003) : 0);
+    if (grow > 0 && kind !== 'glass') inflate(m, geo, grow);
+    g.applyMatrix4(m);
     const n = g.attributes.position.count;
     const arr = new Float32Array(n * 3);
     _c.set(color);

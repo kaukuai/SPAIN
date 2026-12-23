@@ -249,11 +249,12 @@ export class Party {
     for (let i = 0; i < 24; i++) { const p = new THREE.Mesh(puffGeo, puffMat.clone()); p.visible = false; p.userData.life = 0; this.group.add(p); this.puffs.push(p); }
     this.puffClock = 0;
   }
+  groundAt(x, z) { return this.heightAt(x, z) + .07; } // stand on the paving, not in it
   get position() { return this.leader.root.position; }
   place(x, z, facing = 0) {
     this.members.forEach((m, i) => {
       const slot = this.slot(i, x, z, facing);
-      m.root.position.set(slot.x, this.heightAt(slot.x, slot.z), slot.z); m.facing = m.root.rotation.y = facing; m.speed = 0;
+      m.root.position.set(slot.x, this.groundAt(slot.x, slot.z), slot.z); m.facing = m.root.rotation.y = facing; m.speed = 0;
     });
     this.path = []; this.trail = [{ x, z }];
   }
@@ -268,7 +269,27 @@ export class Party {
   }
   get moving() { return this.path.length > 0; }
   celebrate() { this.members.forEach((m, i) => setTimeout(() => m.jump(), i * 90)); }
-  setHat(kind) { this.members.forEach(m => m.setHat(kind)); }
+  setHat(kind) { this.members.forEach(m => m.setHat(kind)); this.xrayOn = null; }
+  // When a building stands in front, the team shows through it as flat coloured silhouettes.
+  setXray(on) {
+    if (this.xrayOn === on) return;
+    const rebuild = this.xrayOn === null || !this.xrays;
+    this.xrayOn = on;
+    if (rebuild) {
+      this.xrays?.forEach(m => m.removeFromParent()); this.xrays = [];
+      for (const m of this.members) {
+        const mat = new THREE.MeshBasicMaterial({ color: m.def.shirt, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false });
+        // drawn a little nearer to the camera, so shoes in the grass do not count as hidden
+        mat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position = projectionMatrix * vec4( mvPosition.xyz * ( 1. - 1.1 / length( mvPosition.xyz ) ), 1. );'); };
+        const parts = []; m.root.traverse(o => { if (o.isMesh && o.material.visible !== false && !o.material.transparent) parts.push(o); });
+        for (const o of parts) { // world first, then silhouettes, then the team itself
+          o.renderOrder = 2;
+          const x = new THREE.Mesh(o.geometry, mat); x.renderOrder = 1; x.raycast = () => {}; o.add(x); this.xrays.push(x);
+        }
+      }
+    }
+    this.xrays.forEach(x => { x.visible = on; });
+  }
   update(dt, t) {
     const L = this.leader.root.position;
     if (this.path.length) {
@@ -286,7 +307,7 @@ export class Party {
         cb?.();
       }
     } else this.leader.speed = 0;
-    L.y = this.heightAt(L.x, L.z);
+    L.y = this.groundAt(L.x, L.z);
     // followers
     for (let i = 1; i < this.members.length; i++) {
       const m = this.members[i], P = m.root.position;
@@ -299,7 +320,7 @@ export class Party {
       if (d > .05) { P.x += dx / d * v * dt; P.z += dz / d * v * dt; m.facing = Math.atan2(dx, dz); }
       else if (!this.path.length) m.facing = this.leader.facing;
       m.speed = d > .08 ? v : 0;
-      P.y = this.heightAt(P.x, P.z);
+      P.y = this.groundAt(P.x, P.z);
     }
     // dust puffs while running
     this.puffClock -= dt;
