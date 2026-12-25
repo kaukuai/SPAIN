@@ -37,7 +37,7 @@ const SOUNDS = {
 };
 
 // Optional soft guitar-like loop on the Andalusian cadence (Am–G–F–E). Off by default.
-let musicTimer = null, musicOn = false;
+let musicTimer = null, musicOn = false, hushed = false;
 try { musicOn = localStorage.getItem('spain-music') === 'on'; } catch {}
 const CHORDS = [[220, 261.6, 329.6], [196, 246.9, 293.7], [174.6, 220, 261.6], [164.8, 207.7, 246.9]];
 function pluck(f, t, vol = .045) {
@@ -49,13 +49,14 @@ function pluck(f, t, vol = .045) {
 }
 export const music = {
   get on() { return musicOn; },
+  hush(v) { hushed = v; }, // while a video from the trip is playing its own sound
   set(v) {
     musicOn = v; try { localStorage.setItem('spain-music', v ? 'on' : 'off'); } catch {}
     if (!v) { clearInterval(musicTimer); musicTimer = null; return; }
     try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume?.(); } catch { return; }
     let bar = 0;
     const play = () => {
-      if (document.hidden) return;
+      if (document.hidden || hushed) return;
       const t0 = ctx.currentTime + .05, ch = CHORDS[bar % 4], beat = .32;
       const pattern = [0, 1, 2, 1, 2, 1, 0, 2];
       pattern.forEach((n, i) => pluck(ch[n] * (i === 0 ? .5 : 1), t0 + i * beat, i === 0 ? .06 : .035));

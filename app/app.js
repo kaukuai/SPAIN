@@ -6,13 +6,14 @@ import { DailyMap } from './daily-map.js';
 import { venueKey } from './map-data.js';
 import { places, transportStops } from './map-places.js';
 import { emptyWishState, validWishData, allWishes, wishPage, wishesForPlace, wishCard, wishRow, openWishCount, pickGacha, dailyPicks, makeCustom, score, levelFor } from './wishlist.js';
-import { sfx } from './world/sfx.js';
+import { sfx, music } from './world/sfx.js';
 import { TeamSync } from './sync.js';
 import { LODGING, lodgingKey } from './lodging-data.js';
 import { guideFor, guideQuests } from './place-guide.js';
 import { cpWishes } from './cp-data.js';
 import { locate, eventCity, bookingStatus, bookingOverview, cancelInfo, deadlineLabel, hotelLink, directionsFor, CITY_NAMES } from './navigation.js';
 import { PARTY } from './world/team.js';
+import { MemoryUI } from './memory-ui.js';
 import { emptyToolsState, toolsPage, makeExpense, settleText, fetchToolWeather, fetchRate } from './tools.js';
 
 const APP_BUILD = '__BUILD_ID__';
@@ -142,10 +143,13 @@ function reservationBlock(e) {
   return `<div class="activity-block resv-block"><h4>訂位資訊</h4>${head}${fee}<dl class="resv-dl">${c.time?`<dt>時間</dt><dd>${esc(c.time)}・四位</dd>`:''}${c.platform?`<dt>訂位管道</dt><dd>${esc(c.platform)}（編號見確認信）</dd>`:''}${c.prepaid?`<dt>預付</dt><dd>${esc(c.prepaid)}</dd>`:''}<dt>取消規定</dt><dd>${esc(c.rule)}</dd>${c.hold?`<dt>注意</dt><dd>${esc(c.hold)}</dd>`:''}${c.extra?`<dt>座位</dt><dd>${esc(c.extra)}</dd>`:''}${c.address?`<dt>地址</dt><dd>${esc(c.address)}</dd>`:''}${tel||mail?`<dt>聯絡</dt><dd>${[tel,mail].filter(Boolean).join('<br>')}</dd>`:''}</dl></div>`;
 }
 function eventActions(e) {
-  return `<div class="actions">${navButtons(e)}${e.ticketPlan?extLink(e.ticketPlan.url,'購票／官方資訊 ↗'):''}${ticketAction(e)}</div>`;
+  return `<div class="actions">${navButtons(e)}${e.ticketPlan?extLink(e.ticketPlan.url,'購票／官方資訊 ↗'):''}${ticketAction(e)}${memoryButton(memoryKey(e))}</div>`;
 }
 // Must-eat dishes / sight introduction and the achievements that can be stamped here.
 const PLACEHOLDER_TRY=/目前未確認|尚未核實固定|未指定必點|未指定固定必點|依當日菜單現場選擇|未核實店家|依當日出爐|尚未核實固定必點/;
+// Photos, videos and journal notes are filed under the same place keys as the 3D world.
+function memoryKey(e){ return placeKeyOf(e)||(e?.lodgingAction&&e.cityId?lodgingKey(e.cityId):null)||transportStops[e?.id]?.[0]?.key||null; }
+function memoryButton(key){ return key?`<button class="button secondary" data-mem="place" data-key="${esc(key)}">📸 回憶</button>`:''; }
 function placeKeyOf(e){ return e?.venue&&!e.mealOptions?.length?venueKey(e.venue):null; }
 function questRow(i){
   const d=!!state.wish.state.done[i.id];
@@ -184,7 +188,7 @@ function activityDetails(e) {
   const key=placeKeyOf(e), g=guideFor(key);
   const mustTry=g?.kind==='food'?(info.mustTry||[]).filter(x=>!PLACEHOLDER_TRY.test(x)):info.mustTry;
   const list=(items,label)=>items?.length?`<div class="activity-block"><h4>${label}</h4><ul>${items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></div>`:'';
-  const choices=e.mealOptions?.length?`<div class="meal-options"><h4>已訂午餐・兩間擇一</h4>${e.mealOptions.map(option=>`<article class="meal-option"><h4>${esc(option.title)}</h4><p>${esc(option.displayTime)}</p>${badge(option)}${bookingBadge({...option,category:e.category})}${activityDetails(option)}<div class="actions">${navLink(directionsFor(option.mapUrl),'🧭 導航到這間')}${navLink(option.mapUrl,'地圖位置 ↗','inline-link')}</div></article>`).join('')}</div>`:'';
+  const choices=e.mealOptions?.length?`<div class="meal-options"><h4>已訂午餐・兩間擇一</h4>${e.mealOptions.map(option=>`<article class="meal-option"><h4>${esc(option.title)}</h4><p>${esc(option.displayTime)}</p>${badge(option)}${bookingBadge({...option,category:e.category})}${activityDetails(option)}<div class="actions">${navLink(directionsFor(option.mapUrl),'🧭 導航到這間')}${navLink(option.mapUrl,'地圖位置 ↗','inline-link')}${memoryButton(venueKey(option.venue))}</div></article>`).join('')}</div>`:'';
   return `<div class="activity-details">${info.description?`<div class="activity-block"><h4>活動資訊</h4><p>${esc(info.description)}</p></div>`:''}${reservationBlock(e)}${choices}${guideHtml(key)}${list(info.highlights,'參觀重點')}${list(mustTry,g?.kind==='food'?'我們這餐的計畫':'必點／推薦')}${info.openingHours?`<div class="activity-block"><h4>營業資訊</h4><p>${esc(info.openingHours)}</p></div>`:''}${list(info.tips,'注意事項')}${info.photoTip?`<div class="activity-block"><h4>拍照提示</h4><p>${esc(info.photoTip)}</p></div>`:''}</div>`;
 }
 function optionalStops(day, stops=(day.optionalStops||[]).filter(stop=>!stop.beforeEventId&&!stop.afterEventId), anchored=false) {
@@ -251,7 +255,7 @@ function home() {
   const onFlight = current?.isFlight;
   const departed = privateMode() && data().flights.length && Number(t) >= Date.parse(data().flights[0].start);
   if (phase === 'before' && !onFlight && !departed) return beforeTripHome();
-  if (phase === 'after' && !onFlight && !next) return `<section class="hero compact"><div class="eyebrow">HASTA LA PRÓXIMA</div><h1>旅程收進口袋，<br>回憶留在身邊。</h1><p>隨時回看走過的行程與每一站。</p></section><button class="button primary" data-action="tab" data-tab="plan">回顧旅程 ${icon('arrow')}</button>`;
+  if (phase === 'after' && !onFlight && !next) return `<section class="hero compact"><div class="eyebrow">HASTA LA PRÓXIMA</div><h1>旅程收進口袋，<br>回憶留在身邊。</h1><p>隨時回看走過的行程與每一站。</p></section>${memories.entryCard()}<div class="actions"><button class="button primary" data-mem="tour">🎞️ 在 3D 地圖重走一遍</button><button class="button secondary" data-action="tab" data-tab="plan">回顧行程</button></div>`;
   const day = data().days.find(d => d.date === (current?.date || dateInZone(t)));
   return `<div class="page-heading"><div><p class="eyebrow">${day ? `D${data().days.indexOf(day)+1} · ${esc(day.city)}` : '移動日 · 航空行程'}</p><h1>把此刻，交給旅程。</h1></div><span class="date-label">${shortDate(dateInZone(t))}</span></div>
   <div class="clock-strip"><span>西班牙 <b>${clock(t)}</b></span><span>台灣 <b>${clock(t,'Asia/Taipei')}</b></span><span class="online-dot ${navigator.onLine?'':'offline'}">${navigator.onLine?'已連線':'離線中'}</span></div>
@@ -259,7 +263,13 @@ function home() {
   ${current ? eventCard(current,current.conditional ? '此刻的彈性安排' : '現在的行程',true) : `<section class="breather"><span>${icon('now')}</span><h2>${next ? '慢一點也沒關係' : '今天可以好好休息了'}</h2><p>${next ? `下一段在 ${shortDate(dateInZone(new Date(next.start)))} ${clock(new Date(next.start))} 開始。` : '當天排定的活動已結束。'}</p></section>`}
   ${next ? eventCard(next,`接下來${minutesUntil(next.start,t)<120 ? ' · '+minutesUntil(next.start,t)+' 分鐘後':''}`) : ''}
   ${dateInZone(t)==='2026-12-26' && privateMode() ? '<aside class="notice">21:39 到站後先入住，再赴 22:30 晚餐。只有 51 分鐘，需預辦入住與接車；22:40 僅為保留截止。</aside>' : ''}
+  ${memories.entryCard()}
   <button class="button wide secondary" data-action="today">查看當天全部行程 ${icon('arrow')}</button>${day?wishPicksHtml(day,'🌟 不知道做什麼？在{city}可以順便'):''}${citySection()}`;
+}
+function memoryRow(e,t) {
+  const been=Date.parse(e.start)<=Number(t);
+  if(e.mealOptions?.length) return e.mealOptions.map(o=>memories.row(venueKey(o.venue),false)).join('');
+  const key=memoryKey(e); return key?memories.row(key,been&&!e.isFlight&&!!placeKeyOf(e)):'';
 }
 function itinerary() {
   const day=selectedDay();const t=now();
@@ -272,7 +282,7 @@ function itinerary() {
   <div class="timeline">${day.events.map(e => {
     const active=Date.parse(e.start)<=Number(t)&&Number(t)<Date.parse(e.end); const done=state.done.has(e.id);
     const zoneLabel=z=>z==='Asia/Taipei'?'台灣':z==='Asia/Shanghai'?'上海':'西班牙';
-    return `${anchoredStops(day,e,true)}<article class="timeline-event kind-${eventKind(e)} ${active?'current':''} ${done?'completed':''}" id="event-${esc(e.id)}"><div class="time-rail"><strong>${eventClock(e)}</strong>${e.timezone?`<span class="rail-zone">${zoneLabel(e.timezone)}</span>`:''}<small>${e.end.slice(0,10)!==e.start.slice(0,10)?shortDate(e.end.slice(0,10))+' ':''}${eventClock(e,true)}</small>${e.isFlight?`<span class="rail-zone">${zoneLabel(e.endTimezone||e.timezone)}</span>`:''}<span class="timeline-dot"></span></div><div class="event-content"><div class="event-meta"><span>${e.lodgingAction?'住宿':esc(e.category)}</span>${active?'<span class="live-label">此刻</span>':''}${done?'<span>已標記完成</span>':''}${bookingBadge(e)}${questChip(e)}${navChip(e)}</div><h3>${esc(activityTitle(e))}</h3>${badge(e)}<details><summary>${guideSummary(e)}</summary>${activityDetails(e)}${e.note?`<div class="activity-block private-note"><h4>同行提醒</h4><p>${esc(e.note)}</p></div>`:''}${e.transport?`<p class="caption">${esc(e.transport)}</p>`:''}${eventActions(e)}${extLink(e.infoUrl,'官方資訊 ↗','inline-link')}<button class="text-button" data-action="done" data-id="${esc(e.id)}">${done?'取消完成標記':'標記完成'}</button></details></div></article>${anchoredStops(day,e,false)}`;
+    return `${anchoredStops(day,e,true)}<article class="timeline-event kind-${eventKind(e)} ${active?'current':''} ${done?'completed':''}" id="event-${esc(e.id)}"><div class="time-rail"><strong>${eventClock(e)}</strong>${e.timezone?`<span class="rail-zone">${zoneLabel(e.timezone)}</span>`:''}<small>${e.end.slice(0,10)!==e.start.slice(0,10)?shortDate(e.end.slice(0,10))+' ':''}${eventClock(e,true)}</small>${e.isFlight?`<span class="rail-zone">${zoneLabel(e.endTimezone||e.timezone)}</span>`:''}<span class="timeline-dot"></span></div><div class="event-content"><div class="event-meta"><span>${e.lodgingAction?'住宿':esc(e.category)}</span>${active?'<span class="live-label">此刻</span>':''}${done?'<span>已標記完成</span>':''}${bookingBadge(e)}${questChip(e)}${navChip(e)}</div><h3>${esc(activityTitle(e))}</h3>${badge(e)}${memoryRow(e,t)}<details><summary>${guideSummary(e)}</summary>${activityDetails(e)}${e.note?`<div class="activity-block private-note"><h4>同行提醒</h4><p>${esc(e.note)}</p></div>`:''}${e.transport?`<p class="caption">${esc(e.transport)}</p>`:''}${eventActions(e)}${extLink(e.infoUrl,'官方資訊 ↗','inline-link')}<button class="text-button" data-action="done" data-id="${esc(e.id)}">${done?'取消完成標記':'標記完成'}</button></details></div></article>${anchoredStops(day,e,false)}`;
   }).join('')}${optionalStops(day)}</div>${wishPicksHtml(day,'🌟 這天在{city}還可以')}`;
 }
 function tickets() {
@@ -325,7 +335,7 @@ function updatesPanel() {
 function journey() {
   const d=data(); const updated=d.version.replace(/^(\d{4})-(\d{2})-(\d{2})/,'$1/$2/$3');
   return `<div class="page-heading"><div><p class="eyebrow">ALL THE LITTLE DETAILS</p><h1>旅程的安心小事。</h1></div></div>
-  ${lodgingCard()}${bookingCard()}${updatesPanel()}${planningReminders()}
+  ${memories.entryCard()}${lodgingCard()}${bookingCard()}${updatesPanel()}${planningReminders()}
   <section class="settings-card"><div class="section-heading"><h2>${privateMode()?'同行完整版':'分享行程版'}</h2><span class="badge confirmed">${esc(updated)}</span></div><p>${privateMode()?'你的行程、票券與路線圖已儲存在這台裝置。':'這個版本可分享給親友，瀏覽每日行程與景點導航。'}</p><div class="actions"><button class="button primary" data-action="import">${icon('download')}${state.privateTrip?'匯入新版資料':'匯入同行資料包'}</button>${state.privateTrip?`<button class="button secondary" data-action="mode">切換${privateMode()?'分享行程':'同行完整'}版</button>`:''}</div><p class="caption">同行資料包只在這台裝置讀取，不會上傳。更新時請四位同行者各自匯入最新版。</p></section>
   <section class="settings-card"><h2>帶著旅程離線出發</h2><div class="storage-state"><span class="status-dot ${state.offlineReady?'ready':''}"></span>${state.offlineReady?'行程頁面已可離線開啟':'正在準備離線頁面'}</div><p>${state.privateTrip?'已匯入的附件與路線圖可離線查看。':'先匯入同行資料包，才能離線查看票券附件。'}地圖即時導航與外部網站仍需網路。</p><button class="button secondary" data-action="persist">保留這台手機的離線資料</button><p class="caption">清除瀏覽器資料會移除離線內容；出發前請開飛航模式測試一次。</p></section>
   <section class="settings-card"><h2>加到手機主畫面</h2><p>iPhone：用 Safari 開啟，按分享 → 加入主畫面。Android：用 Chrome 選單 → 安裝應用程式／加到主畫面。</p>${state.installing?'<button class="button primary" data-action="install">安裝到主畫面</button>':''}<p class="caption">正式安裝與離線功能需透過 HTTPS 網址開啟。</p></section>
@@ -441,6 +451,29 @@ function placeCard(key, opts={}) {
   const lead=souvenir?'<p class="caption">把在這裡想買的東西一樣一樣蓋章完成吧！清單可以在「願望」頁新增。</p>':'';
   return `${lead}${intro}${wishHtml}${visitHtml}${none}`;
 }
+// ---- memories: what each place is called, when we were there, and how to get back to it in the 3D world
+function placeVisits(key) {
+  const hit=v=>v&&venueKey(v)===key;
+  return data().days.filter(d=>d.events.some(e=>hit(e.venue)||(e.mealOptions||[]).some(o=>hit(o.venue))||(transportStops[e.id]||[]).some(s=>s.key===key)||(e.lodgingAction&&e.cityId&&lodgingKey(e.cityId)===key))||(d.optionalStops||[]).some(s=>hit(s.venue))).map(d=>d.date);
+}
+function placeInfo(key, saved) {
+  const [city,rest]=key.split('|');
+  let zh=world?.names?.get(key)?.zh;
+  if(!zh&&key.endsWith('|hotel')) zh=`🏨 ${LODGING[city]?.name||'住宿'}`;
+  if(!zh) for(const d of data().days){const v=[...d.events.flatMap(e=>[e.venue,...(e.mealOptions||[]).map(o=>o.venue)]),...(d.optionalStops||[]).map(s=>s.venue)].find(v=>v&&venueKey(v)===key);if(v){zh=v.nameZh.split(/[・／]/)[0].trim();break;}}
+  zh||=places[key]?.title?.replace(/（.*?）/,'')||saved?.place||memories.store.at(key)[0]?.place||rest;
+  return { zh, city, cityName:CITY_NAMES[city]||'', color:CITY_NAMES[city]?cityColor(CITY_NAMES[city]):'#ffd23f' };
+}
+const memories=new MemoryUI({
+  days:()=>data().days, visits:placeVisits, info:placeInfo, team:PARTY, sfx, music, toast,
+  today:()=>dateInZone(now()), dayOf:(ms,city)=>dateInZone(new Date(ms),['tpe','sha'].includes(city)?'Asia/Taipei':undefined),
+  who:()=>{try{return localStorage.getItem('spain-mem-who')||teamSync.who||'';}catch{return '';}}, setWho:id=>{try{localStorage.setItem('spain-mem-who',id);}catch{}},
+  onOpen:open=>{if(world)world.paused=open;},
+  walkTo:key=>{tab('world');mountWorld().then(()=>world?.focusPlace(key));},
+  tour:()=>{tab('world');mountWorld().then(()=>world?.startTour());},
+});
+let memoryTimer;
+memories.store.addEventListener('change',()=>{clearTimeout(memoryTimer);memoryTimer=setTimeout(()=>{world?.updateMemories();if(state.tab==='world')world?.refreshCard();else if(['now','plan','trip'].includes(state.tab))render();},200);});
 function setWorldDate(date) { state.date=date; saveSetting('selectedDate',date).catch(()=>{}); world?.refresh(); }
 async function mountWorld() {
   const slot=$('#world-slot');
@@ -453,7 +486,7 @@ async function mountWorld() {
       bookingFor:key=>{const rank={booked:0,todo:1,unconfirmed:2,walkin:3};const hits=bookingOverview(data()).filter(x=>x.key===key&&x.kind in rank).sort((x,y)=>rank[x.kind]-rank[y.kind]);return hits[0]||null;},
       dailyWishes:(date,city)=>dailyPicks(wishItems(),state.wish.state,city,date,3), wishDone:id=>!!state.wish.state.done[id], toggleWish:id=>toggleWish(id), cityOf:day=>currentCityId(day),
       getTrip:()=>data(), getDate:()=>selectedDay().date, setDate:setWorldDate, today:()=>dateInZone(now()), now,
-      placeCard, wishCount:key=>openWishCount(wishItems(),state.wish.state,key), toast,
+      placeCard, memories, wishCount:key=>openWishCount(wishItems(),state.wish.state,key), toast,
     });
     if(state.tab==='world') world.mount($('#world-slot'));
   } catch(error) { console.error(error); if($('#world-slot')) $('#world-slot').innerHTML=`<div class="world-fallback"><h2>3D 地圖暫時無法載入</h2><p>${esc(error.message)}</p><button class="button primary" data-action="tab" data-tab="now">改看行程首頁</button></div>`; }
@@ -655,12 +688,13 @@ if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message
   if(event.data.build===APP_BUILD)return;
   state.shellUpdate=true;
   const typing=document.activeElement?.matches?.('input,textarea,select');
-  if(!state.busy&&!$('#viewer').open&&!typing&&state.tab!=='world')location.reload();else{if(data()&&state.tab!=='world')render();toast('新版畫面已下載，到「旅程」頁按「開啟新版畫面」即可更新');}
+  if(!state.busy&&!$('#viewer').open&&!typing&&!memories.open&&state.tab!=='world')location.reload();else{if(data()&&state.tab!=='world')render();toast('新版畫面已下載，到「旅程」頁按「開啟新版畫面」即可更新');}
 });
 async function boot() {
   try {
     try {const [p,mode,done,publicTrip,date,wishState,toolsState,lodging]=await Promise.all([read('settings','privateTrip'),read('settings','mode'),read('settings','done'),read('settings','publicTrip'),read('settings','selectedDate'),read('settings','wishState'),read('settings','toolsState'),read('settings','lodging')]);if(wishState&&typeof wishState==='object')state.wish.state={...emptyWishState(),...wishState};if(toolsState&&typeof toolsState==='object')state.tools={...emptyToolsState(),...toolsState};if(lodging&&typeof lodging==='object')state.lodging=lodging;state.privateTrip=p||null;state.mode=p?(mode||'private'):'share';state.done=new Set(done||[]);state.share=validPublicTrip(publicTrip)?publicTrip:null;state.date=date||null;}catch{toast('瀏覽器儲存無法使用，目前可瀏覽分享行程版。');}
     if(data())render();
+    memories.load();
     loadWishBase();
     setTimeout(()=>teamSync.sync(),1500);
     setInterval(()=>{if(document.visibilityState==='visible')teamSync.sync();},45000);

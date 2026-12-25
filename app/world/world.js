@@ -11,6 +11,7 @@ import { sfx, music } from './sfx.js';
 import { buildCity, moundAt } from './city-builder.js';
 import { Traffic, Boats, Birds, Precipitation, Fireworks, Coins, fetchWeather, weatherLabel, precipKind } from './life.js';
 import { QUIZ } from './quiz.js';
+import { MemoryStands } from './memories3d.js';
 import { dailyMapPlaces, venueKey } from '../map-data.js';
 import { places } from '../map-places.js';
 import { LODGING, lodgingKey } from '../lodging-data.js';
@@ -57,19 +58,24 @@ export class TravelWorld {
           <button class="wbtn round" data-w="next" aria-label="後一天">▶</button>
         </div>
         <div class="world-tools">
-          <button class="wbtn round" data-w="sound" aria-label="音效"></button>
-          <button class="wbtn round" data-w="music" aria-label="背景音樂"></button>
-          <button class="wbtn round" data-w="night" aria-label="白天／夜晚"></button>
-          <button class="wbtn round" data-w="photo" aria-label="拍紀念照">📷</button>
-          <button class="wbtn round" data-w="wardrobe" aria-label="團隊衣櫃">👒</button>
-          <button class="wbtn round" data-w="party" aria-label="回到隊伍">⌖</button>
+          <button class="wbtn round" data-mem="album" aria-label="回憶相簿">📖</button>
           <button class="wbtn round" data-w="overview" aria-label="看全地圖">🗺️</button>
-          <button class="wbtn round" data-w="reset" aria-label="重新出發／重置進度">🔄</button>
+          <button class="wbtn round" data-w="menu" aria-label="更多功能" aria-expanded="false">⋯</button>
+          <button class="wbtn round find" data-w="party" aria-label="回到隊伍" hidden>⌖</button>
+          <div class="world-menu" hidden>
+            <button data-w="photo"><i>📷</i>拍紀念照</button>
+            <button data-w="wardrobe"><i>👒</i>團隊衣櫃</button>
+            <button data-w="sound"><i></i><span></span></button>
+            <button data-w="music"><i></i><span></span></button>
+            <button data-w="night"><i></i><span></span></button>
+            <button data-w="reset"><i>🔄</i>重新出發</button>
+          </div>
         </div>
       </header>
       <div class="world-status"><span class="ws-coins" data-w="wardrobe" role="button" title="收集的金幣">🪙 0</span><span class="ws-weather" hidden></span></div>
       <section class="world-quest" aria-live="polite"></section>
       <div class="world-ride" hidden></div>
+      <section class="world-tour" hidden></section>
       <div class="world-banner" hidden></div>
       <div class="world-stamp" hidden></div>
       <aside class="world-card" hidden aria-live="polite"></aside>
@@ -84,6 +90,7 @@ export class TravelWorld {
     this.questIndex = 0;
     this.token = 0;
     this.nightMode = 'auto';
+    try { this.questCollapsed = localStorage.getItem('spain-quest-fold') === '1'; } catch {}
     this.cardKey = null;
     try { this.passport = new Set(JSON.parse(localStorage.getItem(COIN_KEY) || '[]')); } catch { this.passport = new Set(); }
   }
@@ -115,7 +122,8 @@ export class TravelWorld {
     this.loadWeather();
     if (music.on) music.set(true);
     this.party.setHat(this.wardrobe().hat);
-    if (this.pendingFocus) { const k = this.pendingFocus; this.pendingFocus = null; this.$('.world-title').hidden = true; setTimeout(() => this.goToPlace(k), 400); }
+    if (this.pendingTour) { this.pendingTour = false; this.skipTitle(); setTimeout(() => this.startTour(), 600); }
+    if (this.pendingFocus) { const k = this.pendingFocus; this.pendingFocus = null; this.skipTitle(); setTimeout(() => this.goToPlace(k), 400); }
   }
 
   // ---------------------------------------------------------------- scene
@@ -155,7 +163,7 @@ export class TravelWorld {
     this.mounds = this.makeMounds();
     this.heightAt = (x, z) => { let h = 0; for (const m of this.mounds) { const d = Math.hypot(x - m.x, z - m.z); if (d < m.rb) h = Math.max(h, moundAt(m, x, z, d)); } return h; };
 
-    this.nav = {}; this.roads = {}; this.rivers = []; this.bridgeAt = []; this.occluders = [];
+    this.nav = {}; this.roads = {}; this.rivers = []; this.bridgeAt = []; this.occluders = []; this.lamps = [];
     this.proxies = [];
     this.foams = [];
     this.buildMainland();
@@ -192,6 +200,7 @@ export class TravelWorld {
     if (fw) this.fireworks.at = { x: fw.x, z: fw.z };
     this.coins = new Coins(scene, this.coinSpots());
     this.buildEffects();
+    this.stands = new MemoryStands(scene, gradient);
 
     const xs = [-200, 340], zs = [-160, 200];
     this.controls = new DioramaCamera(this.camera, canvas, {
@@ -207,6 +216,7 @@ export class TravelWorld {
     this.applyPalette();
     this.updateTools();
     this.updateCoins();
+    this.updateMemories();
   }
 
   // The Iberian Peninsula as a flat painted map under the city islands.
@@ -414,7 +424,7 @@ export class TravelWorld {
       el.className = `wl ${kind}`;
       const book = this.ctx.bookingFor?.(it.key);
       const tag = book ? { booked: '✓已訂', todo: '未訂', unconfirmed: '待確認', walkin: '排隊' }[book.kind] : '';
-      el.innerHTML = `<span class="wl-num"></span><b>${esc(n?.zh || it.key)}</b>${tag ? `<i class="wl-book ${book.kind}">${tag}</i>` : ''}<i class="wl-star">★</i>`;
+      el.innerHTML = `<span class="wl-num"></span><b>${esc(it.hotel ? '🏨 我們的住宿' : n?.zh || it.key)}</b>${tag ? `<i class="wl-book ${book.kind}">${tag}</i>` : ''}<i class="wl-star">★</i>`;
       el.dataset.key = it.key;
       el.addEventListener('click', e => { e.stopPropagation(); sfx.play('select'); this.goToPlace(it.key); });
       host.append(el);
@@ -423,7 +433,7 @@ export class TravelWorld {
     for (const id of [...CITY_ORDER, 'tpe', 'sha']) {
       const blk = BLOCKS[id], el = document.createElement('div');
       el.className = 'wl city'; el.style.setProperty('--c', blk.accent);
-      el.innerHTML = `<b>${blk.name}</b><small>${blk.en}</small>`;
+      el.innerHTML = `<b>${blk.name}</b><small>${blk.en}</small><em></em>`;
       el.addEventListener('click', e => { e.stopPropagation(); this.flyCity(id); });
       host.append(el);
       this.labels.push({ el, city: id, pos: new THREE.Vector3(blk.cx, 18, blk.cz) });
@@ -439,7 +449,7 @@ export class TravelWorld {
     const frame = () => {
       if (!this.running) return;
       requestAnimationFrame(frame);
-      if (document.hidden) return;
+      if (document.hidden || this.paused) { this.clock.getDelta(); return; }
       const raw = this.clock.getDelta(), dt = Math.min(.05, raw);
       this.time += dt;
       this.tick(dt, this.time);
@@ -463,16 +473,35 @@ export class TravelWorld {
   resize() {
     if (!this.renderer) return;
     const w = this.root.clientWidth || innerWidth, h = this.root.clientHeight || innerHeight;
+    const same = this.size && this.size[0] === w && this.size[1] === h && this.size[2] === this.pixelRatio; if (same) return;
+    this.size = [w, h, this.pixelRatio];
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.controls.portrait = w < h; this.controls.baseFov = w < h ? 38 : 30;
     this.camera.fov = this.controls.baseFov;
     this.camera.updateProjectionMatrix();
+    this.hud = null;
+    // Resizing wipes the canvas: draw again at once, or the whole world blinks for a frame.
+    if (this.ready) { this.aim(1); this.renderer.render(this.scene, this.camera); }
+  }
+  // Keeps the team in the middle of what you can see: between the top bar and whichever panel is open.
+  aim(k) {
+    const w = this.root.clientWidth, h = this.root.clientHeight; if (!w || !h) return;
+    let x = 0, y = 0;
+    if (!this.root.classList.contains('photo-mode')) {
+      const card = this.cardKey && this.$('.world-card');
+      if (w >= 900) x = card ? 215 : 0;
+      else { const low = card ? h - Math.min(card.offsetHeight, h * .6) - 84 : (this.hudBoxes(w), this.hud.panel) || h; y = Math.max(0, h / 2 - (76 + low) / 2); }
+    }
+    const s = this.shift ||= { x: 0, y: 0 }; s.x += (x - s.x) * k; s.y += (y - s.y) * k;
+    if (Math.abs(s.x) < .5 && Math.abs(s.y) < .5) { if (this.camera.view?.enabled) this.camera.clearViewOffset(); return; }
+    this.camera.setViewOffset(w, h, s.x, s.y, w, h);
   }
   tick(dt, t) {
     this.party.update(dt, t);
     if (this.riding) this.riding(dt);
     this.controls.update(dt);
+    this.aim(1 - Math.exp(-dt * 6));
     const tg = this.controls.target, dist = this.controls.dist;
     this.sun.position.set(tg.x + 30, 60, tg.z + 22); this.sun.target.position.set(tg.x, 0, tg.z);
     const s = Math.min(95, Math.max(40, dist * .75));
@@ -511,24 +540,70 @@ export class TravelWorld {
     this.fireworks.update(dt);
     this.coins.update(dt, t, this.party.group.visible ? this.party.position : null, c => this.collectCoin(c));
     this.updateEffects(dt, t);
+    this.stands.update(dt, t, this.controls.yaw, this.party.group.visible ? this.party.position : null);
     this.watchRegion();
     this.renderer.render(this.scene, this.camera);
     this.updateLabels();
   }
+  // Where the panels are: a label that would only peek out from behind one stays hidden.
+  hudBoxes(w) {
+    const now = performance.now(); if (this.hud && this.hud.w === w && now < this.hud.until) return this.hud.list;
+    const base = this.root.getBoundingClientRect();
+    const list = ['.world-day', '.ws-coins', '.world-tools', '.world-quest', '.world-tour'].map(s => this.$(s).getBoundingClientRect()).filter(r => r.width).map(r => ({ l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top }));
+    const low = ['.world-quest', '.world-tour'].map(s => this.$(s).getBoundingClientRect()).find(r => r.width);
+    this.hud = { w, list, panel: low ? low.top - base.top : 0, until: now + 600 }; return list;
+  }
   updateLabels() {
     const w = this.root.clientWidth, h = this.root.clientHeight, dist = this.controls.dist, v = new THREE.Vector3();
     const showLandmarks = dist < 110, showShops = dist < 48, showDecor = dist < 80, showCities = dist > 170;
-    for (const L of this.labels) {
-      let show;
+    if (this.far !== showCities) { this.far = showCities; this.root.classList.toggle('far', showCities); this.hud = null; } // the country view needs the room: fold today's panel
+    const placed = [], fresh = [], hud = this.hudBoxes(w);
+    const cities = showCities ? this.labels.filter(L => L.city) : [];
+    for (const L of cities) { v.copy(L.pos).project(this.camera); L.px = (v.x + 1) / 2 * w; L.py = (1 - v.y) / 2 * h; }
+    const away = L => HOME_ISLANDS[L.city] && !L.today; // Taiwan and Shanghai give way unless we are there that day
+    cities.sort((a, b) => away(a) - away(b) || a.py - b.py);
+    for (const L of showCities ? [...cities, ...this.labels.filter(L => !L.city)] : this.labelOrder || this.labels) {
+      let show, px = 0, py = 0;
       if (L.city) show = showCities;
-      else show = L.route || (L.kind === 'hotel' ? dist < 140 : L.kind === 'souvenir' ? dist < 75 : L.kind === 'decor' ? showDecor : L.kind === 'landmark' ? showLandmarks : showShops) || (L.star && dist < 75);
+      else if (showCities) show = false;
+      else show = L.route || (L.kind === 'hotel' ? dist < 140 : L.kind === 'souvenir' ? dist < 75 : L.kind === 'decor' ? showDecor : L.kind === 'landmark' ? showLandmarks : showShops) || (L.star && dist < 75) || (L.mem && dist < 120);
       if (show) {
         v.copy(L.pos).project(this.camera);
         if (v.z > 1 || Math.abs(v.x) > 1.15 || Math.abs(v.y) > 1.15) show = false;
-        else L.el.style.transform = `translate3d(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px,0) translate(-50%,-100%)`;
+        else { px = (v.x + 1) / 2 * w; py = (1 - v.y) / 2 * h; }
+      }
+      // Labels never pile up: today's stops may move up a line or two, the others wait until there is room.
+      if (show && L.city) {
+        // A city sign stands right above its own island, or right below it when the space above is taken.
+        const half = (L.width || 110) / 2 + 2, tall = (L.tall || 56) + 6, island = BLOCKS[L.city].R * h / dist * 1.1;
+        const box = dy => ({ dy, l: px - half, r: px + half, t: py + dy - tall, b: py + dy }), hits = (a, o) => a.l < o.r && a.r > o.l && a.t < o.b && a.b > o.t;
+        const clash = (s, m = 0) => placed.some(o => hits({ l: s.l - m, r: s.r + m, t: s.t - m, b: s.b + m }, o)) || cities.some(o => o !== L && !away(o) && s.l - m < o.px + 8 && s.r + m > o.px - 8 && s.t - m < o.py + 14 && s.b + m > o.py - 2);
+        const above = box(0), below = box(tall + island);
+        if (away(L)) show = !clash(above) && !hud.some(o => hits(above, o));
+        else L.below = clash(above, L.below ? 8 : 0) && !clash(below); // a little slack, so a sign does not flip back and forth
+        const spot = L.below ? below : above;
+        if (show) { py += spot.dy; placed.push(spot); }
+      }
+      if (show && !L.city) {
+        const half = (L.width || 60 + (L.el.textContent.length * 10)) / 2, slack = L.shown ? 5 : -3;
+        const under = L.rank !== 0 && hud.some(o => px + half > o.l && px - half < o.r && py > o.t && py - 27 < o.b);
+        const free = lift => !under && !placed.some(o => Math.abs(o.x - px) < o.half + half - slack && Math.abs(o.y - (py - lift)) < 27 - slack);
+        const lifts = L.route ? [L.lift || 0, 0, 27, 54, 81] : [0], lift = lifts.find(free);
+        if (lift === undefined) show = L.route && !L.el.classList.contains('optional') ? (py -= 81, true) : false;
+        else { L.lift = lift; py -= lift; }
+        if (show) placed.push({ x: px, y: py, half });
+      }
+      if (show) {
+        L.y = L.shown ? L.y + (py - L.y) * .35 : py; if (Math.abs(L.y - py) > 90) L.y = py;
+        L.el.style.transform = `translate3d(${px.toFixed(1)}px,${L.y.toFixed(1)}px,0) translate(-50%,-100%)`;
       }
       if (L.shown !== show) { L.el.classList.toggle('on', !!show); L.shown = show; }
+      if (show && !L.width) fresh.push(L);
     }
+    for (const L of fresh) { L.width = L.el.offsetWidth; L.tall = L.el.offsetHeight; }
+    const finder = this.$('.find'); v.copy(this.party.position).project(this.camera);
+    const lost = !this.riding && !this.tour && (dist > 170 || v.z > 1 || Math.abs(v.x) > .95 || Math.abs(v.y) > .95);
+    if (finder.hidden === lost) finder.hidden = !lost;
     const tagsOn = dist < 46 && this.party.group.visible;
     for (const T of this.tags) {
       let show = tagsOn;
@@ -659,7 +734,7 @@ export class TravelWorld {
     el.innerHTML = `<div class="ww-inner"><header><div><small>RESTART</small><h2>🔄 重新出發</h2></div><button class="wbtn round" data-w="reset-close" aria-label="關閉">✕</button></header>
       <button class="wbtn go wr-opt" data-w="reset-day"><b>🎬 今天重來</b><small>回到今天第 1 站，任務打勾清空；金幣和帽子保留</small></button>
       <button class="wbtn wr-opt danger" data-w="reset-all"><b>🧹 全部重置</b><small>回到 DAY 1 開始畫面；金幣、帽子、問答、入境章全部清空，無法復原</small></button>
-      <p class="caption">只影響這支手機的冒險遊戲；行程、票券、願望清單和分帳都不會動。</p></div>`;
+      <p class="caption">只影響這支手機的冒險遊戲；行程、票券、願望清單、分帳和回憶相簿都不會動。</p></div>`;
     el.hidden = false;
   }
   restart(all) {
@@ -708,7 +783,9 @@ export class TravelWorld {
       L.el.classList.toggle('visited', !!s && this.visited.has(L.it.key));
       const stars = this.ctx.wishCount?.(L.it.key) || 0;
       L.star = stars > 0; L.el.classList.toggle('star', stars > 0);
+      L.width = 0; L.rank = target ? 0 : s && !s.optional ? 1 : L.mem ? 2 : L.kind === 'hotel' ? 3 : s ? 4 : L.star ? 5 : L.kind === 'landmark' ? 6 : L.kind === 'decor' ? 7 : 8;
     }
+    this.labelOrder = [...this.labels].sort((a, b) => (a.city ? -1 : a.rank) - (b.city ? -1 : b.rank));
     if (this.starMesh) {
       this.starPos = this.labels.filter(L => !L.city && L.star && !L.it.souvenir).slice(0, 160).map(L => ({ x: L.it.x, y: (L.it.y || 0) + (L.it.h || 6) + 2.6, z: L.it.z }));
       this.starMesh.count = this.starPos.length;
@@ -732,7 +809,14 @@ export class TravelWorld {
     this.routeDots.count = this.dotPos.length;
   }
 
+  // Country view: which island is today's, and how many memories wait on each.
+  updateCityLabels() {
+    const today = new Set(this.stops.filter(s => !s.optional).map(s => this.layout.byKey.get(s.key)?.city)), count = {};
+    for (const i of this.ctx.memories?.store.items.values() || []) { const c = this.layout.byKey.get(i.key)?.city; if (c) count[c] = (count[c] || 0) + 1; }
+    for (const L of this.labels) if (L.city) { L.width = 0; L.today = today.has(L.city); L.el.classList.toggle('today', L.today); L.el.lastChild.textContent = [today.has(L.city) ? '📍 這天' : '', count[L.city] ? `📷 ${count[L.city]}` : ''].filter(Boolean).join('　'); }
+  }
   updateHud() {
+    this.updateCityLabels(); this.hud = null;
     const trip = this.ctx.getTrip(), idx = trip.days.findIndex(x => x.date === this.day.date), d = new Date(this.day.date + 'T12:00:00Z');
     this.$('.world-day-label small').textContent = `DAY ${idx + 1} · ${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEK[d.getUTCDay()]}）${this.ctx.today() === this.day.date ? ' · 今天' : ''}`;
     this.$('.world-day-label strong').textContent = this.day.city;
@@ -746,16 +830,84 @@ export class TravelWorld {
       <div class="wq-head"><span class="wq-badge">${s.optional ? '有空再去' : '今日任務'} ${this.questIndex + 1}/${fixedTotal}</span><span class="wq-time">${esc(s.time)}</span><span class="wq-progress">★ ${done}/${fixedTotal}</span></div>
       <strong class="wq-title"><span class="wq-num ${s.optional ? 'opt' : ''}">${esc(s.label)}</span>${esc(this.names.get(s.key)?.zh || s.title)}</strong>
       <p class="wq-sub">${esc(this.day.title)}</p>
-      <div class="wq-pips">${this.stops.map((x, i) => `<button class="wq-pip ${i === this.questIndex ? 'now' : ''} ${this.visited.has(x.key) ? 'done' : ''} ${x.optional ? 'opt' : ''}" data-w="pip" data-i="${i}" aria-label="${esc(x.title)}">${esc(x.label)}</button>`).join('')}</div>
+      <div class="wq-pips">${this.stops.map((x, i) => `<button class="wq-pip ${i === this.questIndex ? 'now' : ''} ${this.visited.has(x.key) ? 'done' : ''} ${x.optional ? 'opt' : ''} ${this.ctx.memories?.store.keys().has(x.key) ? 'mem' : ''}" data-w="pip" data-i="${i}" aria-label="${esc(x.title)}">${esc(x.label)}</button>`).join('')}</div>
       ${this.challengeHtml()}
       <div class="wq-actions"><button class="wbtn go" data-w="go">${this.visited.has(s.key) ? '再去一次' : '出發！'}</button><button class="wbtn" data-w="info">看介紹</button><button class="wbtn" data-w="qnext">下一站 ▶</button></div>`;
   }
   updateTools() {
-    this.$('[data-w="sound"]').textContent = sfx.muted ? '🔇' : '🔊';
-    this.$('[data-w="music"]').textContent = music.on ? '🎵' : '🎶';
-    this.$('[data-w="music"]').classList.toggle('off', !music.on);
-    this.$('[data-w="night"]').textContent = this.nightMode === 'night' ? '🌙' : this.nightMode === 'day' ? '☀️' : '🕒';
-    this.$('[data-w="night"]').title = this.nightMode === 'auto' ? '依西班牙時間自動切換' : this.nightMode === 'day' ? '白天' : '夜晚';
+    const set = (w, icon, text) => { const b = this.$(`[data-w="${w}"]`); b.querySelector('i').textContent = icon; b.querySelector('span').textContent = text; };
+    set('sound', sfx.muted ? '🔇' : '🔊', sfx.muted ? '音效：關' : '音效：開');
+    set('music', music.on ? '🎵' : '🎶', music.on ? '音樂：開' : '音樂：關');
+    set('night', this.nightMode === 'night' ? '🌙' : this.nightMode === 'day' ? '☀️' : '🕒', this.nightMode === 'night' ? '固定夜晚' : this.nightMode === 'day' ? '固定白天' : '依當地時間');
+  }
+  toggleMenu(open = this.$('.world-menu').hidden) {
+    this.$('.world-menu').hidden = !open; this.$('[data-w="menu"]').setAttribute('aria-expanded', String(open));
+  }
+
+  // ---------------------------------------------------------------- memories: our own photos, videos and journal
+  updateMemories() {
+    if (!this.stands) return;
+    const store = this.ctx.memories?.store, groups = new Map();
+    for (const i of store?.all() || []) (groups.get(i.key) || groups.set(i.key, []).get(i.key)).push(i);
+    const spots = [];
+    for (const [key, items] of groups) {
+      const it = this.layout.byKey.get(key); if (!it) continue;
+      const slides = items.map(i => i.kind === 'note' ? { text: i.text, mood: i.mood } : { src: store.thumb(i.id), video: i.kind === 'video' }).filter(s => s.src || s.text);
+      if (slides.length) spots.push({ key, ...this.standSpot(it, spots), slides: slides.slice(-24) });
+    }
+    this.stands.set(spots);
+    for (const L of this.labels) {
+      if (L.city) continue;
+      const n = groups.get(L.it.key)?.length || 0; L.mem = n;
+      L.el.classList.toggle('mem', n > 0); L.el.dataset.mem3d = n || '';
+    }
+    if (this.day) { this.markRoute(); this.updateHud(); }
+  }
+  // Free ground beside the door, clear of walls, other buildings and other stands.
+  standSpot(it, taken) {
+    const d = doorPoint(it), nav = this.nav[it.city], y = this.heightAt(d.x, d.z);
+    let best = null, least = Infinity;
+    for (const [dx, dz] of [[2.9, -.2], [-2.9, -.2], [3.3, .9], [-3.3, .9], [2.6, 1.8], [-2.6, 1.8], [3.9, -.8], [-3.9, -.8]]) {
+      const x = d.x + dx, z = d.z + dz; let cost = Math.abs(dz) * .1;
+      for (const ox of [-1.1, 0, 1.1]) if (!nav.isFree(x + ox, z)) cost += 1;
+      for (const o of this.layout.items) if (Math.hypot(o.x - x, o.z - z) < o.r + 1) cost += 2;
+      if (taken.some(s => Math.hypot(s.x - x, s.z - z) < 3)) cost += 3;
+      cost += Math.abs(this.heightAt(x, z) - y) * 2;
+      if (cost < least - .01) { least = cost; best = { x, z, y: this.heightAt(x, z) }; }
+    }
+    return best;
+  }
+  // Walks through the whole trip in the order it happened and plays what we kept at every stop.
+  async startTour(from = 0) {
+    if (!this.ready) { this.pendingTour = true; try { sessionStorage.setItem('spain-title', '1'); } catch {} return; }
+    const stops = this.ctx.memories.tour(); if (!stops.length) return this.ctx.toast?.('還沒有回憶可以播放，先去加幾張照片吧！');
+    this.skipTitle(); this.closeCard(); this.toggleMenu(false);
+    const T = this.tour = { stops, i: from }; this.root.classList.add('touring'); sfx.play('go');
+    for (; T.i < stops.length; T.i++) {
+      const s = stops[T.i], item = this.layout.byKey.get(s.key); T.jump = false; this.tourBar();
+      if (item) {
+        const ok = await this.goToPlace(s.key, false);
+        if (this.tour !== T) return;
+        if (!ok && !T.jump) return this.endTour('已離開回憶之旅');
+        await new Promise(r => setTimeout(r, T.jump ? 300 : Math.max(900, (this.stampUntil || 0) + 60 - performance.now())));
+        if (this.tour !== T) return;
+      }
+      const how = await this.ctx.memories.play(s.items, { title: this.names.get(s.key)?.zh || s.place });
+      if (this.tour !== T) return;
+      if (how === 'closed') { T.waiting = true; this.tourBar(); await new Promise(r => { T.go = r; }); T.waiting = false; if (this.tour !== T) return; }
+    }
+    this.endTour('🎉 回憶之旅走完了，謝謝我們四個人！'); this.party.celebrate(); sfx.play('levelup');
+    this.sparkle(this.party.position.x, this.party.position.y, this.party.position.z);
+  }
+  tourBar() {
+    const T = this.tour, s = T.stops[T.i], d = new Date(s.date + 'T12:00:00Z'), el = this.$('.world-tour');
+    el.innerHTML = `<div class="wq-head"><span class="wq-badge">🎞️ 回憶之旅 ${T.i + 1}/${T.stops.length}</span><span class="wq-time">${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEK[d.getUTCDay()]}）</span></div><strong class="wq-title">${esc(this.names.get(s.key)?.zh || s.place)}</strong><div class="wt-line"><i style="width:${(T.i + 1) / T.stops.length * 100}%"></i></div>
+      <div class="wq-actions">${T.waiting ? '<button class="wbtn go" data-w="tour-go">繼續下一站 ▶</button>' : '<button class="wbtn go" data-w="tour-jump">直接到這站 ⏩</button>'}<button class="wbtn" data-w="tour-end">結束</button></div>`;
+    el.hidden = false;
+  }
+  endTour(text) {
+    this.tour = null; this.root.classList.remove('touring'); this.$('.world-tour').hidden = true;
+    if (text) this.ctx.toast?.(text);
   }
   applyPalette() {
     let mode = this.nightMode;
@@ -781,6 +933,7 @@ export class TravelWorld {
     this.sun.color.lerp(p.sun, k); this.sun.intensity += (p.sunI - this.sun.intensity) * k;
     const l = this.mats.light.color.r + (p.light - this.mats.light.color.r) * k; this.mats.light.color.setScalar(l);
     this.scene.fog.color.lerp(p.fog, k);
+    if (this.lampGlow) { const g = this.lampGlow.material; g.opacity += ((this.mode === 'night' ? .8 : this.mode === 'sunset' ? .22 : 0) - g.opacity) * k; this.lampGlow.visible = g.opacity > .02; }
   }
 
   // ---------------------------------------------------------------- effects & small game systems
@@ -792,6 +945,15 @@ export class TravelWorld {
     this.starMesh = new THREE.InstancedMesh(sg, new THREE.MeshToonMaterial({ color: '#ffd23f', emissive: '#7a5600', gradientMap: this.gradient }), 160);
     this.starMesh.count = 0; this.starMesh.frustumCulled = false; this.starPos = [];
     this.scene.add(this.starMesh);
+    // warm pools of light under the street lamps, faded in after sunset
+    const glow = document.createElement('canvas'); glow.width = glow.height = 64;
+    const gg = glow.getContext('2d'), rg = gg.createRadialGradient(32, 32, 2, 32, 32, 32); rg.addColorStop(0, 'rgba(255,190,96,1)'); rg.addColorStop(.35, 'rgba(255,158,58,.5)'); rg.addColorStop(1, 'rgba(255,140,40,0)');
+    gg.fillStyle = rg; gg.fillRect(0, 0, 64, 64);
+    const glowMap = new THREE.CanvasTexture(glow); glowMap.colorSpace = THREE.SRGBColorSpace;
+    const disc = new THREE.PlaneGeometry(7, 7); disc.rotateX(-Math.PI / 2);
+    this.lampGlow = new THREE.InstancedMesh(disc, new THREE.MeshBasicMaterial({ map: glowMap, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), Math.max(1, this.lamps.length));
+    this.lamps.forEach((l, i) => this.lampGlow.setMatrixAt(i, new THREE.Matrix4().setPosition(l.x, l.y + .16, l.z)));
+    this.lampGlow.frustumCulled = false; this.lampGlow.visible = false; this.scene.add(this.lampGlow);
     // ripples where you tap, sparkles when the team arrives
     this.ripples = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, .09, 6, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })); m.rotation.x = Math.PI / 2; m.visible = false; m.userData.t = 9; this.scene.add(m); return m; });
     const n = 28, dir = new Float32Array(n * 3);
@@ -807,7 +969,7 @@ export class TravelWorld {
   updateEffects(dt, t) {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), e = new THREE.Euler();
     for (let i = 0; i < this.starMesh.count; i++) {
-      const p = this.starPos[i], k = .72 + Math.sin(t * 3 + i) * .06;
+      const p = this.starPos[i], k = .44 + Math.sin(t * 3 + i) * .04;
       e.set(0, t * 1.6 + i, 0); q.setFromEuler(e); pos.set(p.x, p.y + Math.sin(t * 2.2 + i) * .35, p.z); sc.set(k, k, k);
       this.starMesh.setMatrixAt(i, m.compose(pos, q, sc));
     }
@@ -888,6 +1050,7 @@ export class TravelWorld {
   }
   focusPlace(key) {
     if (!this.ready) { this.pendingFocus = key; try { sessionStorage.setItem('spain-title', '1'); } catch {} return; }
+    this.skipTitle();
     this.goToPlace(key);
   }
 
@@ -895,6 +1058,7 @@ export class TravelWorld {
   command(btn) {
     const w = btn.dataset.w;
     sfx.unlock();
+    if (['photo', 'wardrobe', 'reset', 'overview'].includes(w)) this.toggleMenu(false);
     if (w === 'prev' || w === 'next') {
       const days = this.ctx.getTrip().days, i = days.findIndex(d => d.date === this.day.date) + (w === 'next' ? 1 : -1);
       if (days[i]) { sfx.play('select'); this.ctx.setDate(days[i].date); }
@@ -902,11 +1066,21 @@ export class TravelWorld {
     else if (w === 'sound') { sfx.setMuted(!sfx.muted); this.updateTools(); sfx.play('select'); }
     else if (w === 'night') { this.nightMode = { auto: 'day', day: 'night', night: 'auto' }[this.nightMode]; this.applyPalette(); this.updateTools(); sfx.play('select'); }
     else if (w === 'party') { this.controls.flyTo(this.party.position.x, this.party.position.z, 56, 0); sfx.play('tap'); }
-    else if (w === 'overview') { const portrait = this.root.clientWidth < this.root.clientHeight; this.controls.flyTo(portrait ? 30 : 60, portrait ? 25 : 30, portrait ? 610 : 420, portrait ? -Math.PI / 2 : 0); sfx.play('whoosh'); }
+    else if (w === 'overview') { const w = this.root.clientWidth, h = this.root.clientHeight, yaw = w < h ? -Math.PI / 2 : 0;
+      // the four Spanish cities always; Taiwan and Shanghai too on the days we are there
+      const ids = Object.keys(BLOCKS).filter(id => !HOME_ISLANDS[id] || this.stops.some(s => this.layout.byKey.get(s.key)?.city === id));
+      const f = this.controls.fit(ids.map(id => ({ x: BLOCKS[id].cx, z: BLOCKS[id].cz })), yaw, { w, h }, { w: w - (w < 900 ? 24 : 480), h: h - (w < 900 ? 275 : 220) }, h < 620 ? { x: 52, top: 44, bottom: 22 } : { x: 62, top: 70, bottom: 46 });
+      this.controls.flyTo(f.x, f.z, f.dist, yaw); sfx.play('whoosh'); }
+    else if (w === 'menu') { this.toggleMenu(); sfx.play('tap'); }
+    else if (w === 'tour') { this.startGame(true); this.startTour(); }
+    else if (w === 'tour-go') this.tour?.go?.();
+    else if (w === 'tour-jump') { const T = this.tour, it = T && this.layout.byKey.get(T.stops[T.i].key); if (it) { T.jump = true; this.startAt(it); } }
+    else if (w === 'tour-end') { this.token++; this.party.path = []; this.party.onArrive = null; this.endTour(); }
     else if (w === 'music') { music.set(!music.on); this.updateTools(); }
     else if (w === 'photo') this.takePhoto();
     else if (w === 'photo-close') { this.$('.world-photo').hidden = true; this.root.classList.remove('photo-mode'); }
     else if (w === 'photo-share') this.sharePhoto();
+    else if (w === 'photo-keep') this.keepPhoto();
     else if (w === 'quiz') this.answerQuiz(btn.dataset.key, +btn.dataset.i);
     else if (w === 'wardrobe') { sfx.play('select'); this.openWardrobe(); }
     else if (w === 'wardrobe-close') this.$('.world-wardrobe').hidden = true;
@@ -921,7 +1095,7 @@ export class TravelWorld {
     else if (w === 'go') { const s = this.stops[this.questIndex]; if (s) { sfx.play('go'); if (this.visited.has(s.key)) this.replay(this.questIndex); else this.goToPlace(s.key); } }
     else if (w === 'info') { const s = this.stops[this.questIndex]; if (s) { sfx.play('select'); this.openCard(s.key); } }
     else if (w === 'qnext') { if (this.stops.length) { this.questIndex = (this.questIndex + 1) % this.stops.length; sfx.play('tap'); this.markRoute(); this.updateHud(); const it = this.markerItem; if (it) this.controls.flyTo(it.x, it.z, Math.min(this.controls.goalDist, 60)); } }
-    else if (w === 'fold') { this.questCollapsed = !this.questCollapsed; this.updateHud(); }
+    else if (w === 'fold') { this.questCollapsed = !this.questCollapsed; try { localStorage.setItem('spain-quest-fold', this.questCollapsed ? '1' : ''); } catch {} this.updateHud(); }
     else if (w === 'close') this.closeCard();
     else if (w === 'skip') this.skipRide?.();
     else if (w === 'start') this.startGame();
@@ -936,8 +1110,10 @@ export class TravelWorld {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2((cx - rect.left) / rect.width * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
-    const hits = this.raycaster.intersectObjects([...this.party.members.map(m => m.hit), ...this.proxies], false);
-    const hit = hits[0];
+    this.toggleMenu(false);
+    const hits = this.raycaster.intersectObjects([...this.party.members.map(m => m.hit), ...this.proxies, ...this.stands.hits], false);
+    const hit = hits[0], memory = hit?.object.userData.memory;
+    if (memory) { sfx.play('select'); return this.ctx.memories.view(memory); }
     if (hit?.object.userData.member && this.party.group.visible) return this.talk(hit.object.userData.member);
     if (hit?.object.userData.key) { sfx.play('select'); return this.goToPlace(hit.object.userData.key); }
     const ray = this.raycaster.ray, tt = -ray.origin.y / ray.direction.y;
@@ -961,12 +1137,14 @@ export class TravelWorld {
     this.bubble = { member, until: performance.now() + ms };
   }
 
-  async goToPlace(key) {
-    const item = this.layout.byKey.get(key); if (!item) return;
+  // Resolves true once the team stands at the door.
+  async goToPlace(key, card = true) {
+    const item = this.layout.byKey.get(key); if (!item) return false;
     this.closeCard();
     const door = doorPoint(item);
     const ok = await this.travel(item.city, door);
-    if (!ok) return;
+    if (!ok) return false;
+    this.placeKey = key;
     this.party.leader.facing = Math.PI; this.party.members.forEach(m => { m.facing = Math.PI; });
     this.party.celebrate(); sfx.play('arrive'); navigator.vibrate?.(20);
     this.sparkle(this.party.position.x, this.party.position.y, this.party.position.z);
@@ -984,8 +1162,9 @@ export class TravelWorld {
     const my = this.token;
     setTimeout(() => {
       const wait = Math.max(0, (this.stampUntil || 0) + 60 - performance.now()); // the entry stamp plays first, then the card opens
-      setTimeout(() => { if (my === this.token) this.openCard(key); }, wait);
+      setTimeout(() => { if (my === this.token && card) this.openCard(key); }, wait);
     }, 380);
+    return true;
   }
 
   // Walk inside an island, hopping on the train / bus / plane when the target is elsewhere.
@@ -1105,7 +1284,7 @@ export class TravelWorld {
     card.innerHTML = `<div class="wc-head" style="--c:${BLOCKS[item?.city]?.accent || '#ffd23f'}">
         <div><small>${esc(BLOCKS[item?.city]?.name || '')}${stop ? ` · 今日第 ${esc(stop.label)} 站` : ''}</small><h2>${esc(n.zh)}</h2>${n.en && n.en !== n.zh ? `<p>${esc(n.en)}</p>` : ''}</div>
         <button class="wbtn round" data-w="close" aria-label="關閉">✕</button></div>
-      <div class="wc-body">${DECOR[key] ? `<p class="wc-desc">${esc(DECOR[key].desc)}</p>` : ''}${this.quizHtml(key)}${this.ctx.placeCard(key, { decor: !!DECOR[key], en: n.en })}</div>`;
+      <div class="wc-body">${this.ctx.memories?.strip(key) || ''}${DECOR[key] ? `<p class="wc-desc">${esc(DECOR[key].desc)}</p>` : ''}${this.quizHtml(key)}${this.ctx.placeCard(key, { decor: !!DECOR[key], en: n.en })}</div>`;
     card.hidden = false;
     if (animate) { card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); }
   }
@@ -1133,6 +1312,7 @@ export class TravelWorld {
     this.root.classList.add('photo-mode');
     sfx.play('stamp');
     requestAnimationFrame(() => {
+      this.aim(1);
       this.renderer.render(this.scene, this.camera);
       const src = this.renderer.domElement, out = document.createElement('canvas');
       out.width = src.width; out.height = src.height;
@@ -1157,10 +1337,17 @@ export class TravelWorld {
         this.photoBlob = blob;
         const url = URL.createObjectURL(blob);
         const el = this.$('.world-photo');
-        el.innerHTML = `<div class="wp-inner"><img src="${url}" alt="冒險紀念照"><div class="wp-actions"><a class="wbtn go" href="${url}" download="spain-adventure-${this.day.date}.png">儲存照片</a>${navigator.canShare ? '<button class="wbtn" data-w="photo-share">分享</button>' : ''}<button class="wbtn" data-w="photo-close">關閉</button></div></div>`;
+        el.innerHTML = `<div class="wp-inner"><img src="${url}" alt="冒險紀念照"><div class="wp-actions"><a class="wbtn go" href="${url}" download="spain-adventure-${this.day.date}.png">儲存照片</a>${navigator.canShare ? '<button class="wbtn" data-w="photo-share">分享</button>' : ''}<button class="wbtn" data-w="photo-keep">📖 存進回憶</button><button class="wbtn" data-w="photo-close">關閉</button></div></div>`;
         el.hidden = false;
       }, 'image/png');
     });
+  }
+  // Files the souvenir shot under the place where the team stands.
+  keepPhoto() {
+    const P = this.party.position, near = this.layout.items.filter(i => i.city === this.partyCity).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - a.r - Math.hypot(b.x - P.x, b.z - P.z) + b.r)[0];
+    if (!near) return;
+    this.$('.world-photo').hidden = true; this.root.classList.remove('photo-mode');
+    this.ctx.memories.addFiles([new File([this.photoBlob], `3d-${Date.now()}.png`, { type: 'image/png', lastModified: Date.now() })], near.key);
   }
   async sharePhoto() {
     const file = new File([this.photoBlob], 'spain-adventure.png', { type: 'image/png' });
@@ -1180,15 +1367,19 @@ export class TravelWorld {
       <p>2026.12.23 – 2027.01.04 · holyman 西班牙團</p>
       <div class="wt-party">${PARTY.map(m => `<span class="wt-face ${m.id}" style="--shirt:${m.shirt};--skin:${m.skin};;--hair:${m.hood || m.hair}" title="${esc(m.name)}"><i></i><b>${esc(m.name)}</b></span>`).join('')}</div>
       <button class="wbtn go big" data-w="start">點一下開始旅程</button>
+      ${this.ctx.memories?.store.items.size ? '<button class="wbtn" data-w="tour">🎞️ 播放回憶之旅</button>' : ''}
       <small>拖曳移動・雙指縮放旋轉・點建築看資料</small></div>`;
     el.hidden = false;
   }
-  startGame() {
+  // Someone who asked for a place or the memory tour should not find the title screen in front of it.
+  skipTitle() { this.$('.world-title').hidden = true; try { sessionStorage.setItem('spain-title', '1'); } catch {} }
+  startGame(quiet) {
     const el = this.$('.world-title');
     el.classList.add('leaving');
     try { sessionStorage.setItem('spain-title', '1'); } catch {}
     sfx.unlock(); sfx.play('levelup');
     setTimeout(() => { el.hidden = true; el.classList.remove('leaving'); }, 500);
+    if (quiet) return;
     this.controls.flyTo(this.party.position.x, this.party.position.z, 58);
     setTimeout(() => { this.party.celebrate(); this.talk(this.party.leader); }, 1400);
   }

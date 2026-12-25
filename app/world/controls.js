@@ -72,7 +72,32 @@ export class DioramaCamera {
     this.goal.z = Math.min(b.maxZ, Math.max(b.minZ, this.goal.z));
   }
   flyTo(x, z, dist = null, yaw = null) {
+    this.follow = null; // looking somewhere else on purpose: stop trailing the team
     this.goal.set(x, 0, z); if (dist) this.goalDist = dist; if (yaw !== null) this.goalYaw = yaw; this.clamp();
+  }
+  // Widen the lens when zoomed far out on a tall phone so the whole country still fits.
+  fovAt(dist) { return this.baseFov + (this.portrait ? Math.max(0, Math.min(1, (dist - 70) / 300)) * 16 : 0); }
+  place(camera, x, z, dist, yaw) {
+    const pitch = THREE.MathUtils.lerp(.52, 1.05, (dist - this.minDist) / (this.maxDist - this.minDist)), r = Math.cos(pitch) * dist;
+    camera.position.set(x + Math.sin(yaw) * r, Math.sin(pitch) * dist, z + Math.cos(yaw) * r);
+    camera.lookAt(x, 0, z);
+  }
+  // Where to look from so that all the points (with room for their signs) fit an area of the screen.
+  fit(points, yaw, view, area, sign) {
+    const cam = this.camera.clone(), ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), v = new THREE.Vector3();
+    cam.clearViewOffset(); cam.aspect = view.w / view.h;
+    const at = (px, py) => { ray.setFromCamera({ x: px / view.w * 2 - 1, y: 1 - py / view.h * 2 }, cam); return ray.ray.intersectPlane(ground, new THREE.Vector3()); };
+    let x = points.reduce((n, p) => n + p.x, 0) / points.length, z = points.reduce((n, p) => n + p.z, 0) / points.length, dist = 400;
+    for (let i = 0; i < 14; i++) {
+      cam.fov = this.fovAt(dist); cam.updateProjectionMatrix(); this.place(cam, x, z, dist, yaw); cam.updateMatrixWorld();
+      const px = points.map(p => { v.set(p.x, 0, p.z).project(cam); return [(v.x + 1) / 2 * view.w, (1 - v.y) / 2 * view.h]; });
+      const l = Math.min(...px.map(p => p[0])) - sign.x, r = Math.max(...px.map(p => p[0])) + sign.x, t = Math.min(...px.map(p => p[1])) - sign.top, b = Math.max(...px.map(p => p[1])) + sign.bottom;
+      const mid = at((l + r) / 2, (t + b) / 2); if (!mid) break;
+      x += mid.x - x; z += mid.z - z;
+      const k = Math.max((r - l - 2 * sign.x) / (area.w - 2 * sign.x), (b - t - sign.top - sign.bottom) / (area.h - sign.top - sign.bottom));
+      dist = Math.min(900, Math.max(200, dist * (1 + (k - 1) * .8)));
+    }
+    return { x, z, dist };
   }
   update(dt) {
     if (!this.pointers.size && this.vel.lengthSq() > .01) { this.panScreen(this.vel.x * .9, this.vel.y * .9); this.vel.multiplyScalar(Math.pow(.02, dt)); }
@@ -81,15 +106,11 @@ export class DioramaCamera {
     this.target.lerp(this.goal, k);
     this.dist += (this.goalDist - this.dist) * k;
     this.yaw += (this.goalYaw - this.yaw) * k;
-    const pitch = THREE.MathUtils.lerp(.52, 1.05, (this.dist - this.minDist) / (this.maxDist - this.minDist));
-    const h = Math.sin(pitch) * this.dist, r = Math.cos(pitch) * this.dist;
-    this.camera.position.set(this.target.x + Math.sin(this.yaw) * r, h, this.target.z + Math.cos(this.yaw) * r);
-    this.camera.lookAt(this.target.x, 0, this.target.z);
+    this.place(this.camera, this.target.x, this.target.z, this.dist, this.yaw);
     // A near plane that follows the zoom keeps the depth buffer precise: thin layers stop flickering from afar.
     const near = Math.max(1, this.dist * .08);
     if (Math.abs(this.camera.near - near) > near * .03) { this.camera.near = near; this.camera.updateProjectionMatrix(); }
-    // Widen the lens when zoomed far out on a tall phone so the whole country still fits.
-    const fov = this.baseFov + (this.portrait ? Math.max(0, Math.min(1, (this.dist - 70) / 300)) * 16 : 0);
+    const fov = this.fovAt(this.dist);
     if (Math.abs(this.camera.fov - fov) > .05) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
   }
 }
