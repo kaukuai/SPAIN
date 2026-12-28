@@ -1,7 +1,7 @@
 import { dateInZone, clock, currentAndNext, shortDate, minutesUntil, tripPhase } from './time.js';
 import { read, saveSetting, importPack, clearPrivate, isOlderVersion } from './storage.js';
 import { currentTrip, validPublicTrip } from './updates.js';
-import { cities, eventKind, activityTitle as titleFor, eventClock, cityHighlights, calendarText } from './presentation.js';
+import { cities, eventKind, activityTitle as titleFor, eventClock, cityHighlights, calendarText, keepPhrases } from './presentation.js';
 import { DailyMap } from './daily-map.js';
 import { venueKey } from './map-data.js';
 import { places, transportStops } from './map-places.js';
@@ -224,7 +224,7 @@ function navigation() {
   return `<nav class="bottom-nav" aria-label="主要導覽">${[['world','冒險','world'],['now','現在','now'],['plan','行程','plan'],['wish','願望','wish'],['tools','工具','tools'],['tickets','票夾','ticket'],['trip','旅程','trip']].map(([key,label,i]) => `<button data-action="tab" data-tab="${key}" class="nav-item ${state.tab === key ? 'active' : ''}" ${state.tab === key ? 'aria-current="page"' : ''}>${icon(i)}<span>${label}</span></button>`).join('')}</nav>`;
 }
 function dayPicker() {
-  return `<div class="day-picker" aria-label="選擇日期">${data().days.map((d,i) => `<button data-action="day" data-date="${d.date}" class="day-chip ${state.date === d.date ? 'selected' : ''}" style="--c:${cityColor(d.city.split('→').pop())}" aria-pressed="${state.date === d.date}"><small>D${i+1}</small><strong>${shortDate(d.date)}</strong><span>${esc(d.city.split('→')[0])}</span></button>`).join('')}</div>`;
+  return `<div class="day-picker" aria-label="選擇日期">${data().days.map((d,i) => `<button data-action="day" data-date="${d.date}" class="day-chip ${state.date === d.date ? 'selected' : ''}" style="--c:${cityColor(d.city.split('→').pop())}" aria-pressed="${state.date === d.date}"><small>D${i+1}</small><strong>${shortDate(d.date)}</strong><span>${esc(d.city.split(/→|／/)[0])}</span></button>`).join('')}</div>`;
 }
 function eventCard(e, label, prominent = false) {
   if (!e) return '';
@@ -324,7 +324,7 @@ function bookingCard() {
   const groups=[['card','💳 待補信用卡（訂位未完成）'],['todo','⚠️ 尚未訂位，記得處理'],['unconfirmed','❔ 未確認訂位'],['walkin','🚶 不能訂位，現場排隊'],['booked','✅ 已訂位'],['open','🙂 免訂位・直接去']];
   const risky=list.filter(x=>x.cancel?.fee).sort((a,b)=>String(a.cancel.deadline).localeCompare(String(b.cancel.deadline)));
   const counts=Object.fromEntries(groups.map(([k])=>[k,list.filter(x=>x.kind===k).length]));
-  return `<section class="settings-card booking-card"><h2>🍽️ 餐廳訂位總覽</h2>${risky.length?`<div class="resv-risk"><h3>⚠️ 行程有變動時，先處理這幾間</h3><p class="caption">有綁卡或違約金，超過期限取消或沒出現會被扣款。</p><ul>${risky.map(x=>`<li><button class="text-button" data-action="day" data-date="${x.date}"><b>${esc(x.en||x.name)}</b>　${esc(shortDate(x.date))} ${esc(x.time)}</button><span>💳 €${x.cancel.fee}${x.cancel.cardPending?'・待補卡':''}${x.cancel.prepaid?(x.cancel.prepaid.includes('預授權')?'・已預授權':'・已綁卡'):''}</span><small>${x.cancel.deadline?`${esc(deadlineLabel(x.cancel.deadline))} 前免費取消・${deadlineState(x.cancel.deadline)}`:esc(x.cancel.rule)}</small></li>`).join('')}</ul></div>`:''}<div class="book-summary">${groups.slice(0,5).map(([k,l])=>`<span class="book book-${k}">${l.split(' ')[0]} ${counts[k]}</span>`).join('')}</div>
+  return `<section class="settings-card booking-card"><h2>🍽️ 餐廳訂位總覽</h2>${risky.length?`<div class="resv-risk"><h3>⚠️ 行程有變動時，先處理這幾間</h3><p class="caption">有綁卡或違約金，超過期限取消或沒出現會被扣款。</p><ul>${risky.map(x=>`<li><button class="text-button" data-action="day" data-date="${x.date}"><b>${esc(x.en||x.name)}</b><i>${esc(shortDate(x.date))} ${esc(x.time)}</i></button><span>💳 €${x.cancel.fee}${x.cancel.cardPending?'・待補卡':''}${x.cancel.prepaid?(x.cancel.prepaid.includes('預授權')?'・已預授權':'・已綁卡'):''}</span><small>${x.cancel.deadline?`${esc(deadlineLabel(x.cancel.deadline))} 前免費取消・${deadlineState(x.cancel.deadline)}`:esc(x.cancel.rule)}</small></li>`).join('')}</ul></div>`:''}<div class="book-summary">${groups.slice(0,5).map(([k,l])=>`<span class="book book-${k}">${l.split(' ')[0]} ${counts[k]}</span>`).join('')}</div>
     ${groups.filter(([k])=>counts[k]).map(([k,l])=>`<details ${k==='todo'||k==='unconfirmed'||k==='card'?'open':''}><summary>${l}（${counts[k]}）</summary><ul class="book-list">${list.filter(x=>x.kind===k).map(x=>`<li><button class="text-button" data-action="day" data-date="${x.date}">${x.date.slice(5).replace('-','/')} ${esc(x.time)}</button><span><b>${esc(x.en)}</b><small>${esc(x.name)}・${esc(x.category)}</small></span>${navLink(directionsFor(x.mapUrl||''),'🧭','nav-chip')}</li>`).join('')}</ul></details>`).join('')}
     <p class="caption">依行程備註判斷；實際訂位以餐廳確認信為準。</p></section>`;
 }
@@ -376,12 +376,14 @@ function render() {
   document.body.classList.toggle('is-world',state.tab==='world');
   if (state.tab==='world') $('#app').innerHTML = `<main id="main" class="world-main" tabindex="-1"><h1 class="sr-only">西班牙冒險地圖</h1><div id="world-slot" class="world-slot"></div></main>${navigation()}`;
   else $('#app').innerHTML = `${header()}${updateBanner}<main id="main" class="main" tabindex="-1">${({now:home,plan:itinerary,tickets,trip:journey,wish:wishes,tools})[state.tab]()}</main>${navigation()}`;
-  if (state.tab==='world') mountWorld(); else world?.detach();
+  if (state.tab==='world') mountWorld(); else { world?.detach(); keepPhrases($('#main')); }
   if (state.tab==='plan') {
     dayMap ||= new DailyMap();
     dayMap.mount($('#daily-map-slot'),selectedDay());
   } else dayMap?.detach();
   if (state.tab==='plan') $('.day-chip.selected')?.scrollIntoView({block:'nearest',inline:'center'});
+  // Rows of chips scroll sideways: bring the chosen one into view instead of leaving it cut off at the edge.
+  for (const on of document.querySelectorAll('.wish-tabs .on,.wish-cities .on,.filters .selected')) { const row=on.parentElement; row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2; }
   restoreUi(ui);
   window.scrollTo(0,scroll);
 }

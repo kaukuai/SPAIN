@@ -7,6 +7,35 @@ export const cities = [
   { id:'barcelona', name:'巴塞隆納', english:'BARCELONA', nights:5 },
 ];
 
+// Chinese may break between any two characters, so a title could end one line on 「塞」 and start the next on 「維亞」.
+// phrases() cuts a title into pieces that belong together; keepPhrases() lets the browser break only between them.
+const NAMES = /塞維[利]?亞|格拉納達|巴塞隆納|巴塞羅納|馬德里|西班牙|聖家堂|奎爾(?:宮|公園|紡織村)?|畢卡索|阿爾罕布拉宮?|納斯里德宮?|佛朗明哥|提森|普拉多|蒙特惠克|蘭布拉|安達魯西亞|瓜達幾維|聖米格爾|阿穆德納|波蓋利亞|主教座堂|主廣場|平安夜|高第|高鐵|米飯|料理|現做的|預案|抬頭|寬簷帽|入夜|輕食|伊比利/g;
+const words = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : null;
+const phraseCache = new Map();
+export function phrases(text) {
+  if (phraseCache.has(text)) return phraseCache.get(text);
+  const parts = [], cut = t => { if (t) parts.push(...(words ? [...words.segment(t)].map(x => x.segment) : [t])); };
+  let at = 0; for (const m of text.matchAll(NAMES)) { cut(text.slice(at, m.index)); parts.push(m[0]); at = m.index + m[0].length; } cut(text.slice(at));
+  const out = [];
+  for (const p of parts) {
+    const last = out[out.length - 1] || '', lead = /^(和|與|及|或|若|在|到|把|從|逛|進|看|吃|喝|買|去|走|坐|搭|拍|住|轉|沿)$/.test(last) && p.length < 7;
+    // Closing marks and particles stay with what comes before them, opening brackets with what comes after.
+    if (out.length && (lead || /^[\s，。、！？；：,.!?;:）)」』》〉】…・·％%–—\-~／/｜|→]/.test(p) || /[（(「『《〈【¡¿–—\-~／/]$/.test(last) || /^(的|了|們|個|章|色|晚|站|號)$/.test(p) || /\d[:：.]$/.test(last) && /^\d/.test(p)) && (last + p).length < (/^[，。、！？；：）」』》〉】)]/.test(p) ? 20 : 13)) out[out.length - 1] = last + p;
+    else out.push(p);
+  }
+  if (phraseCache.size > 900) phraseCache.clear();
+  phraseCache.set(text, out); return out;
+}
+export function keepPhrases(root, selector = 'h1,h2,h3,.wrow-main b,.qr-main b,.mem-entry small,.hero>p,.gacha strong,.arrival-card p,.ww-item b') {
+  if (!words || !root) return;
+  for (const el of root.querySelectorAll(selector)) for (const node of [...el.childNodes]) {
+    if (node.nodeType !== 3 || node.data.trim().length < 6 || !/[\u3400-\u9fff]/.test(node.data)) continue;
+    const span = document.createElement('x-ph'); // its own tag, so no rule written for a <span> can touch it
+    phrases(node.data).forEach((p, i) => { if (i) span.append(document.createElement('wbr')); span.append(p); });
+    node.replaceWith(span);
+  }
+}
+
 export function eventKind(event) {
   if (event.lodgingAction) return 'lodging';
   if (['早餐','午餐','晚餐','甜點','條件甜點','餐飲散步','酒吧'].includes(event.category)) return 'dining';

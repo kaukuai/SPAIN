@@ -143,7 +143,7 @@ try:
         page.locator('#ticket-search').fill('REGLOP')
         expect(page.locator('.ticket-card')).to_contain_text('El Glop')
         expect(page.locator('.ticket-card')).to_contain_text('已綁信用卡')
-        for tid,time in [('RMARGHERITA','13:45'),('RFURACU','14:00'),('R7PORTES','19:00'),('P02','13:00彈性目標'),('P03','15:30彈性目標'),('RSAGARDI','19:00')]:
+        for tid,time in [('RMARGHERITA','13:45'),('RFURACU','14:00'),('R7PORTES','19:00'),('P02','13:00'),('P03','15:30彈性目標'),('RSAGARDI','19:00')]:
             page.locator('#ticket-search').fill(tid)
             expect(page.locator('.ticket-card .ticket-time')).to_have_text(time)
         checks.append('原10/16同行包自動套用新版；混合城市日顯示正確飯店、新訂位進票夾，原資料保留')

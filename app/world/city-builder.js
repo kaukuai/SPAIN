@@ -4,6 +4,7 @@ import { BLOCKS, insideBlock, doorPoint } from './layout.js';
 import { CITIES, DECOR, HOME_ISLANDS, project, projectPath, scaleAt, pointInPolygon, closestOnPolygon, distToPolygonEdge, distToSegment } from './geo.js';
 import { LANDMARKS, shop, shopStyle, filler, tree, lamp, bench, C, eixampleBlock, tower, FIT } from './models.js';
 import { NavGrid } from './nav.js';
+import { detail } from './detail.js';
 
 const shape = (pts, inset = 0, cx = 0, cz = 0) => {
   const s = new THREE.Shape();
@@ -52,17 +53,17 @@ export function buildCity(world, block) {
   const sh = shape(block.poly);
   const body = new THREE.ExtrudeGeometry(shape(block.poly, .8, block.cx, block.cz), { depth: 6, bevelEnabled: true, bevelSize: .6, bevelThickness: .6, bevelSegments: 2, curveSegments: 4 });
   body.rotateX(-Math.PI / 2);
-  const island = new THREE.Mesh(body, new THREE.MeshToonMaterial({ color: block.side, gradientMap: gradient }));
+  const island = new THREE.Mesh(body, detail(new THREE.MeshToonMaterial({ color: block.side, gradientMap: gradient }), 'cliff'));
   island.position.y = -6.9; island.receiveShadow = true;
   const slab = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelSize: .7, bevelThickness: .5, bevelSegments: 3, curveSegments: 4 });
   slab.rotateX(-Math.PI / 2);
-  const grassMat = new THREE.MeshToonMaterial({ color: block.top, gradientMap: gradient });
+  const grassMat = detail(new THREE.MeshToonMaterial({ color: block.top, gradientMap: gradient }), 'grass');
   const grass = new THREE.Mesh(slab, grassMat);
   grass.position.y = -.8; grass.receiveShadow = true;
   scene.add(island, grass);
   for (const islet of block.islets) {
     const g = new THREE.CylinderGeometry(islet.r, islet.r * .82, 6.2, 24);
-    const m = new THREE.Mesh(g, new THREE.MeshToonMaterial({ color: block.side, gradientMap: gradient }));
+    const m = new THREE.Mesh(g, detail(new THREE.MeshToonMaterial({ color: block.side, gradientMap: gradient }), 'cliff'));
     m.position.set(islet.x, -3.35, islet.z); m.receiveShadow = true;
     const top = new THREE.Mesh(new THREE.CylinderGeometry(islet.r + .3, islet.r + .3, .5, 24), grassMat);
     top.position.set(islet.x, -.25, islet.z); top.receiveShadow = true;
@@ -266,6 +267,19 @@ export function buildCity(world, block) {
     if (!inUrban && roll < .8) { if (areaFree(px, pz, .9)) { tree(b, px, pz, .7 + R() * .35, block.id === 'granada' ? 'cypress' : block.id === 'sevilla' ? 'orange' : HOME_ISLANDS[block.id] ? 'palm' : R() > .5 ? 'pine' : 'round', R); occMark(px, pz, .9); nav.blockCircle(px, pz, .4); } continue; }
     const w = inUrban ? 2.6 + R() * 1 : 2.2 + R() * .6, d = inUrban ? 2.5 + R() * .8 : 2.2 + R() * .6;
     place(px, pz, w, d, (R() > .5 ? 0 : Math.PI / 2) + (R() - .5) * .12, 'house');
+  }
+
+  // ---- wild flowers and tufts of grass on the open lawns ----
+  const petals = ['#ff8fb1', '#ffffff', '#ffd84d', '#c79bff', '#ff7a6b'];
+  for (let i = 0, n = 0; i < 900 && n < 130; i++) {
+    const x = block.cx + (R() - .5) * 2 * block.R, z = block.cz + (R() - .5) * 2 * block.R;
+    if (!insideBlock(block, x, z, 1.4) || urbanPoly && pointInPolygon(x, z, urbanPoly) || !areaFree(x, z, .6)) continue;
+    const y = heightAt(x, z), color = petals[Math.floor(R() * petals.length)]; n++;
+    for (let k = 0; k < 3; k++) {
+      const a = R() * 6.28, d = .12 + R() * .34, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+      b.cone(.07, .3 + R() * .16, k ? '#5cab48' : '#79c257', { x: px, y, z: pz, rz: (R() - .5) * .5, rx: (R() - .5) * .5 }, 4);
+      if (n % 3) b.sphere(.085, color, { x: px + .05, y: y + .3 + R() * .1, z: pz, sy: .7 }, 5);
+    }
   }
 
   // ---- Granada: Sierra Nevada on the south-east coast ----

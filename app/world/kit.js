@@ -39,10 +39,12 @@ function inflate(m, geo, grow) {
   m.multiply(_m.makeTranslation(_bc.x, _bc.y, _bc.z)).multiply(_m.makeScale(f[0], f[1], f[2])).multiply(_m.makeTranslation(-_bc.x, -_bc.y, -_bc.z));
 }
 
+const WATER = new Set(['#4fc3f7', '#46b7f0', '#5ec2f2']); // these colours get moving water instead of flat paint
+
 // Batch collects painted, transformed geometry and merges it per material kind.
 export class Batch {
   constructor() {
-    this.lists = { toon: [], light: [], glass: [], outline: [] };
+    this.lists = { toon: [], light: [], glass: [], outline: [], water: [] };
     this.stack = [new THREE.Matrix4()];
     this.seq = 0; this.lift = 0;
     this.outline = 0; // world-unit ink line thickness for "hero" buildings; 0 = none
@@ -66,9 +68,10 @@ export class Batch {
     const n = g.attributes.position.count;
     const arr = new Float32Array(n * 3);
     _c.set(color);
+    if (o.pane) { const p = m.elements; _c.multiplyScalar([1, .94, .62, 1, .8, .5, .97][Math.abs(Math.round(p[12] * 7 + p[13] * 13 + p[14] * 11)) % 7]); } // not every room has its light on
     for (let i = 0; i < n; i++) { arr[i * 3] = _c.r; arr[i * 3 + 1] = _c.g; arr[i * 3 + 2] = _c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-    (this.lists[kind] || this.lists.toon).push(g);
+    (kind === 'toon' && WATER.has(color) ? this.lists.water : this.lists[kind] || this.lists.toon).push(g);
     if (this.outline > 0 && kind === 'toon') this.addOutline(g);
     return this;
   }
@@ -122,14 +125,14 @@ export class Batch {
       this.box(w + .14, h + .14, .08, '#fff8ea', { ...o, y: (o.y || 0) - .07, z: (o.z || 0) - .03 });
       this.box(w + .22, .08, .2, '#efe2c6', { ...o, y: (o.y || 0) - .1 });
     }
-    return this.box(w, h, .12, color, o, 'light');
+    return this.box(w, h, .12, color, { ...o, pane: true }, 'light');
   }
 
   build(materials) {
     const group = new THREE.Group();
     for (const [kind, list] of Object.entries(this.lists)) {
       if (!list.length) continue;
-      const mat = kind === 'outline' ? (materials.outline || OUTLINE_MAT) : materials[kind];
+      const mat = kind === 'outline' ? (materials.outline || OUTLINE_MAT) : materials[kind] || materials.toon;
       const mesh = new THREE.Mesh(mergeGeometries(list), mat);
       mesh.castShadow = kind === 'toon';
       mesh.receiveShadow = kind !== 'light';
@@ -137,7 +140,7 @@ export class Batch {
       group.add(mesh);
       list.forEach(g => g.dispose());
     }
-    this.lists = { toon: [], light: [], glass: [], outline: [] };
+    this.lists = { toon: [], light: [], glass: [], outline: [], water: [] };
     return group;
   }
 }

@@ -1,0 +1,131 @@
+{
+ "version": "2026-12-28-v1",
+ "note": "奎爾宮 1/2 13:00 四張全票已購（雲端票券已核對）；待購只剩畢卡索博物館。",
+ "days": [
+  {
+   "date": "2027-01-02",
+   "title": "教堂、奎爾宮、畢卡索與Sagardi晚餐"
+  }
+ ],
+ "eventDetails": {
+  "d02-palau-checkin": {
+   "title": "前往奎爾宮（Palau Güell）｜12:50 前到門口",
+   "displayTitle": "前往奎爾宮（Palau Güell）｜12:50 前到門口",
+   "activity": {
+    "description": "L3 Liceu 站出來，沿蘭布拉大道走到 Carrer Nou de la Rambla 3-5。票面要求提前 10 分鐘到，先把票準備好。",
+    "tips": [
+     "館內不能飲食，想墊肚子請在進場前吃完；午餐可略過或就近快速吃。",
+     "語音導覽是手機網頁版，先拿好耳機、確認手機有電。"
+    ]
+   }
+  },
+  "d02-palau-visit": {
+   "title": "奎爾宮（Palau Güell）｜已購票 13:00",
+   "displayTitle": "奎爾宮（Palau Güell）｜已購票 13:00",
+   "status": "已購票・13:00入場",
+   "statusKind": "confirmed",
+   "venue": {
+    "cityId": "barcelona",
+    "nameZh": "奎爾宮",
+    "nameEn": "Palau Güell"
+   },
+   "activity": {
+    "description": "參觀高第早期為奎爾家設計的宅邸，從地下馬廄、中央大廳一路走到屋頂煙囪。四張全票已購，13:00 入場。",
+    "highlights": [
+     "地下馬廄、中央大廳的拋物線穹頂與採光、屋頂彩色煙囪。"
+    ],
+    "tips": [
+     "四張全票、13:00 入場，請 12:50 前到；票不能改期或退費。",
+     "語音導覽用手機網頁聽，記得帶耳機。",
+     "包包寄放在一樓置物櫃；館內不能飲食，也不能用閃光燈、腳架和自拍棒。",
+     "下雨、大風時屋頂會關閉；天氣好就先問屋頂能不能上去。"
+    ]
+   },
+   "ticketPlan": {
+    "id": "P02",
+    "date": "2027-01-02",
+    "title": "奎爾宮 Palau Güell",
+    "time": "13:00",
+    "report": "12:50 前到門口（提前 10 分鐘）",
+    "status": "已購票 · 原票已核對",
+    "statusKind": "confirmed",
+    "note": "1/2 13:00 四張全票已購。請提前 10 分鐘（12:50）到；語音導覽用手機網頁聽，記得帶耳機；包包寄放一樓置物櫃。票不能改期或退費。",
+    "files": [],
+    "url": ""
+   }
+  },
+  "d02-walk-to-picasso": {
+   "activity": {
+    "description": "奎爾宮結束後往畢卡索博物館；Re-Cuir為途中有空再逛的店家，沒有固定到店時間。若需要進食，可依食量找就近快速餐點。",
+    "tips": [
+     "奎爾宮 13:00 已確定；參觀約 14:30 結束，這段步行加停留最晚 15:15 到畢卡索博物館。"
+    ]
+   }
+  },
+  "d02-picasso-checkin": {
+   "activity": {
+    "description": "15:30為未購票目標；買票後以票面時段為準，提早到場確認入口。",
+    "tips": []
+   }
+  },
+  "d02-picasso-visit": {
+   "activity": {
+    "description": "巴塞隆納畢卡索博物館以早期作品及與城市的連結為參觀主軸，可留意《宮娥》系列。門票還沒買，15:30–17:15為規劃目標。",
+    "tips": [
+     "奎爾宮 13:00 已購，15:30 的畢卡索票接得上，可以直接上官網買。",
+     "官網目前冬季週二至週日10:00–19:00；2027/1/2是否有特殊公告及可售時段仍以訂票頁為準。",
+     "19:00 Sagardi訂位保留。"
+    ],
+    "highlights": [
+     "畢卡索早期作品與巴塞隆納時期。",
+     "《宮娥》系列，展出依當日展廳開放。"
+    ]
+   },
+   "ticketPlan": {
+    "id": "P03",
+    "date": "2027-01-02",
+    "title": "巴塞隆納畢卡索博物館 Museu Picasso",
+    "time": "15:30彈性目標",
+    "report": "15:15目標報到",
+    "status": "尚未購票・彈性目標",
+    "statusKind": "warning",
+    "note": "還沒買票。奎爾宮 13:00 已購，15:30 接得上；19:00 晚餐保留。",
+    "files": [],
+    "url": "https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours"
+   }
+  }
+ },
+ "optionalDetails": {
+  "博蓋利亞市場海鮮／附近簡餐（Mercat de la Boqueria）｜彈性午餐": {
+   "note": "奎爾宮 13:00 入場、12:50 要到門口：回城後有空才逛海鮮攤或找附近簡餐，來不及就先略過。先問價格、份量和候位。"
+  }
+ },
+ "planningReminders": [
+  {
+   "id": "choose-newyear-lunch",
+   "title": "1/1午餐訂位擇一，處理未使用訂位",
+   "note": "Margherita 13:45（已綁卡，1/1 09:45 後取消扣 €80）與 El Furacu 14:00（TheFork，免費取消）兩間擇一；選 El Furacu 就要在 1/1 09:45 前取消 Margherita。",
+   "mapUrl": ""
+  },
+  {
+   "id": "picasso-booking",
+   "title": "買 1/2（六）15:30 畢卡索博物館門票",
+   "note": "奎爾宮 1/2 13:00 四張全票已購，時段確定了；畢卡索博物館還沒買，15:30 剛好接得上（奎爾宮約 14:30 結束，步行約 20 分鐘）。官網可買的時段若不同，15:30–16:00 都來得及，19:00 Sagardi 訂位不變。",
+   "mapUrl": "https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours"
+  },
+  {
+   "id": "lodging-checkin-times",
+   "title": "跟房東確認寄放行李與入住、退房時間",
+   "note": "依 Booking 確認單：馬德里 15:30–19:00 入住（12/24 早上寄行李、12/26 退房後寄放到 17:30 都要先問）；塞維亞入住到 00:00 為止；格拉納達 15:00 才能入住、12/29 07:25 退房但櫃台 10:00 才開，先問鑰匙怎麼還；巴塞隆納 15:00 起入住（行程 14:15 到）。",
+   "mapUrl": ""
+  }
+ ],
+ "todoUpdates": [
+  {
+   "matchTitle": "Prado與奎爾宮仍待購票",
+   "title": "畢卡索博物館 1/2 仍待購票",
+   "note": "奎爾宮 1/2 13:00 四張全票已購。只剩畢卡索 1/2 15:30 還沒買，接得上奎爾宮，可以直接上官網買。",
+   "url": "https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours"
+  }
+ ]
+}

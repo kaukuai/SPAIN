@@ -58,8 +58,9 @@ test('Restaurant updates preserve a device PDF while adding both alternatives an
   assert.equal(privateTrip.tickets.length,1);
 });
 
-test('The Palau Güell booking reminder is an importable all-day December 26 event',()=>{
-  const reminder=trip.planningReminders.find(r=>r.id==='palau-picasso-booking');
+test('A dated reminder is an importable all-day event, and the bought Palau Güell ticket no longer has one',()=>{
+  assert.ok(!trip.planningReminders.some(r=>r.id==='palau-picasso-booking'));
+  const reminder={id:'x',title:'試訂奎爾宮 1/2 門票（西班牙版官網）',note:'奎爾宮門票約在一週前開放、需用西班牙版官網購買，訂不到再隔天重試。',date:'2026-12-26',mapUrl:'https://inici.palauguell.cat/en/'};
   const ics=calendarText({...reminder,note:reminder.note+'\n備註,分號;反斜線\\'},new Date('2026-10-21T01:00:00Z'));
   const unfolded=ics.replace(/\r\n /g,'');
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'));

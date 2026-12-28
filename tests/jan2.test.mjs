@@ -7,10 +7,11 @@ import { cityHighlights } from '../app/presentation.js';
 const trip=JSON.parse(readFileSync(new URL('../app/data/share.json',import.meta.url)));
 const day=trip.days.find(d=>d.date==='2027-01-02');
 
-test('Palau and Picasso remain unpurchased targets before the confirmed Sagardi dinner',()=>{
+test('Palau Güell is bought for 13:00 and Picasso is still open before the confirmed Sagardi dinner',()=>{
   const planned=day.events.filter(e=>e.ticketPlan);
   assert.deepEqual(planned.map(e=>[e.ticketPlan.id,e.start.slice(11,16)]),[['P02','13:00'],['P03','15:30']]);
-  assert.ok(planned.every(e=>e.statusKind==='warning'&&e.ticketPlan.statusKind==='warning'));
+  assert.deepEqual(planned.map(e=>[e.statusKind,e.ticketPlan.statusKind]),[['confirmed','confirmed'],['warning','warning']]);
+  assert.ok(!/奎爾宮[^。]{0,20}未購|彈性目標・未購票）/.test(JSON.stringify(trip)),'no outdated target');
   const dinner=day.events.find(e=>e.reservation?.id==='RSAGARDI');
   assert.equal(dinner.start,'2027-01-02T19:00:00+01:00');
   assert.ok(!day.events.some(e=>e.category==='午餐'));
@@ -36,11 +37,12 @@ test('An older device gains the new pending ticket and replaces the obsolete Pal
   old.tickets=[{id:'P02',time:'14:30目標',files:[]},{id:'F01',files:[{assetId:'original-flight-pdf'}]}];
   old.todos=[{title:'Prado與奎爾宮仍待購票',note:'奎爾宮14:30',url:''}];
   const updated=currentTrip(trip,old);
-  assert.equal(updated.tickets.find(t=>t.id==='P02').time,'13:00彈性目標');
+  assert.equal(updated.tickets.find(t=>t.id==='P02').time,'13:00');
+  assert.equal(updated.tickets.find(t=>t.id==='P02').statusKind,'confirmed');
   assert.equal(updated.tickets.find(t=>t.id==='P03').statusKind,'warning');
   assert.equal(updated.tickets.find(t=>t.id==='RSAGARDI').time,'19:00');
   assert.deepEqual(updated.tickets.find(t=>t.id==='F01').files,[{assetId:'original-flight-pdf'}]);
-  assert.ok(updated.todos[0].note.includes('畢卡索15:30'));
+  assert.ok(updated.todos[0].note.includes('畢卡索 1/2 15:30'));
   assert.ok(!updated.todos[0].note.includes('14:30'));
   assert.equal(old.todos[0].note,'奎爾宮14:30');
 });

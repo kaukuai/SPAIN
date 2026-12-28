@@ -101,6 +101,8 @@
 - 「旅程」提供 Sartoria Panatieri 12/1 查詢元旦訂位的全天行事曆下載；匯入手機行事曆後自行設定通知，不會在背景代訂或推播。午餐候選是同一時段的替代選擇，兩筆訂位都保留，未使用的一筆需依店家條款自行處理。
 - 10/22 更新：1/2 奎爾宮改13:00彈性未購目標，午餐可略過或臨時簡餐；途中可逛Re-Cuir、15:30畢卡索博物館未購目標、19:00 Sagardi Argenteria已訂位。新增待購票入口，舊同行包的奎爾宮時段與待辦會同步更新。
 - 11/24 更新（`scripts/data/itinerary-2026-11-24.json`）：依雲端票券資料夾核對，12/26 Prado 改為已購（15:45）；1/2 地下教堂已重新購票（10:00），舊日期原票作廢；奎爾宮仍未購，加註 12/31（四）西班牙時間 10:00 開放預約並新增行事曆提醒。
+- 12/28 更新（`scripts/data/itinerary-2026-12-28.json`）：1/2 奎爾宮 13:00 四人門票已購，12:50 前到門口、自備耳機聽語音導覽；當天畢卡索 15:30 仍待購。
+- 12/28 版面與畫面：全 App 逐頁檢查 320px 小手機、瀏海手機、手機橫放、平板與電腦；標題依詞斷行（`phrases()`），不再把地名拆成兩行；手機橫放有專用排版。3D 場景的草地、鋪石、磚牆、屋瓦、海浪與雲影由 `app/world/detail.js` 的著色器繪製；走完一天會出現三顆星結算與明天預告。
 - 12/08 更新（`scripts/data/itinerary-2026-12-08.json`）：依團員「餐廳訂位與取消政策總表」核對 10 筆訂位——El Paseíllo 12/27 19:30 已訂、7 Portes 更正為 1/1 19:00（之後行程順延 30 分）、El Glop 與 Margherita 待補信用卡；每筆訂位加上管道、地址、聯絡、座位保留、取消規定，Botín €100（已預授權）、El Rinconcillo €40、El Glop €40、Margherita €80 標示違約金與免費取消期限，「旅程」頁訂位總覽列出改行程前要先處理的店家。訂位編號只留在確認信，不放公開網站。
 - 12/08 第二次更新（`scripts/data/itinerary-2026-12-08b.json`）：Sartoria Panatieri 已訂 12/31 14:15 四位（Bodega Quimet 改為餐前 vermut、vermut 小館移到午餐後、1/1 披薩備選移除）；El Glop、Margherita 已補信用卡（違約金仍適用）；Murillo Café 12/25 不營業，改為聖誕午餐待訂（首選 El Perro y la Galleta）；Hasta Los Andares 無法訂位改現場候位（備案 Sagradas Tapas）；1/2 畢卡索後新增 Jon Cake，必試藍起司蛋糕。`itinerary_revision.py` 套用 eventDetails 後會重新依時間排序。
 - 12/08 第三次更新（`scripts/data/itinerary-2026-12-08c.json`）：Sartoria 改訂 Gràcia 分店（Carrer de l'Encarnació 51，座標取自團員地圖連結）12/31 13:30 四位，Bodega Quimet 改為飯後 vermut；12/25 午餐改為彈性、不一定要吃，取消訂位提醒。

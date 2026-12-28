@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cities, activityTitle, eventKind, eventClock, cityHighlights } from '../app/presentation.js';
+import { phrases, cities, activityTitle, eventKind, eventClock, cityHighlights } from '../app/presentation.js';
 import { currentTrip, validPublicTrip } from '../app/updates.js';
 import { currentAndNext } from '../app/time.js';
 
@@ -85,4 +85,13 @@ test('Older packs gain new dates and the confirmed dinner while keeping their PD
   assert.deepEqual(result.days[0].events[0].ticketIds,['F01']);
   assert.equal(result.ticketReview.status,'current');
   assert.equal(privateTrip.tickets.length,1);
+});
+
+test('headings break between words, never inside a place name', () => {
+  for (const [text, name] of [['ALSA 巴士｜塞維亞 → 格拉納達（08:00–11:00）', '塞維亞'], ['安達魯西亞寬簷帽', '安達魯西亞'], ['逛波蓋利亞市場，吃一餐市場料理', '波蓋利亞'], ['伊比利火腿松露破蛋', '伊比利']]) {
+    const list = phrases(text);
+    assert.equal(list.join(''), text, 'nothing is lost');
+    assert.ok(list.some(p => p.includes(name)), `${name} stays in one piece: ${list.join('|')}`);
+    assert.ok(list.every(p => !/^[，。、！？）」]/.test(p)), 'no line starts with closing punctuation');
+  }
 });

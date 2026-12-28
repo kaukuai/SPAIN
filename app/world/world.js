@@ -12,8 +12,10 @@ import { buildCity, moundAt } from './city-builder.js';
 import { Traffic, Boats, Birds, Precipitation, Fireworks, Coins, fetchWeather, weatherLabel, precipKind } from './life.js';
 import { QUIZ } from './quiz.js';
 import { MemoryStands } from './memories3d.js';
+import { detail, DETAIL } from './detail.js';
 import { dailyMapPlaces, venueKey } from '../map-data.js';
 import { places } from '../map-places.js';
+import { keepPhrases } from '../presentation.js';
 import { LODGING, lodgingKey } from '../lodging-data.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -82,6 +84,7 @@ export class TravelWorld {
       <div class="world-photo" hidden></div>
       <div class="world-wardrobe" hidden></div>
       <div class="world-reset" hidden></div>
+      <div class="world-clear" hidden></div>
       <div class="world-title" hidden></div>
       <div class="world-loading"><div class="world-spinner"></div><p>正在搭建西班牙小鎮…</p></div>`;
     this.$ = s => this.root.querySelector(s);
@@ -141,7 +144,8 @@ export class TravelWorld {
     const gradient = this.gradient = toonGradient([120, 200, 255]);
     setPartyGradient(gradient);
     this.mats = {
-      toon: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gradient }),
+      toon: detail(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gradient }), 'toon'),
+      water: detail(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gradient }), 'water'),
       light: new THREE.MeshBasicMaterial({ vertexColors: true }),
       glass: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gradient, transparent: true, opacity: .6, depthWrite: false }),
     };
@@ -154,7 +158,7 @@ export class TravelWorld {
     sun.shadow.bias = -.0008; sun.shadow.normalBias = .04;
     scene.add(sun, sun.target);
 
-    const sea = this.sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshToonMaterial({ color: '#45bdf0', gradientMap: gradient }));
+    const sea = this.sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), detail(new THREE.MeshToonMaterial({ color: '#45bdf0', gradientMap: gradient }), 'sea'));
     sea.rotation.x = -Math.PI / 2; sea.position.y = -2.6; sea.receiveShadow = true;
     scene.add(sea);
 
@@ -228,6 +232,11 @@ export class TravelWorld {
       const s = new THREE.Shape();
       ring.forEach(([lo, la], i) => { const p = mapXY(la, lo); i ? s.lineTo(p.x, -p.z) : s.moveTo(p.x, -p.z); });
       b.extrude(s, .5, '#eadfb4', { rx: -Math.PI / 2, y: -2.55 });
+      // shallow turquoise water, then a line of surf, all along the coast
+      for (const [w, color, opacity, y] of [[4.2, '#9fe9f2', .38, -2.585], [1, '#ffffff', .55, -2.57]]) {
+        const shore = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .001, bevelEnabled: true, bevelSize: w, bevelThickness: .001, bevelSegments: 1 }).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color, gradientMap: this.gradient, transparent: true, opacity, depthWrite: false }));
+        shore.position.y = y; shore.renderOrder = w > 2 ? 1 : 2; this.scene.add(shore);
+      }
     }
     for (const ring of PROVINCES) for (let i = 0; i + 1 < ring.length; i++) {
       const a = mapXY(ring[i][1], ring[i][0]), c = mapXY(ring[i + 1][1], ring[i + 1][0]);
@@ -278,7 +287,7 @@ export class TravelWorld {
         b.group({ x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, y: -1.05, ry: ang, rx: Math.atan2(2, len) }, g => g.box(2.4, .3, len + 1, c.mode === 'train' ? '#c9b79a' : '#7d7f8c'));
       }
     }
-    const g = b.build(this.mats);
+    const g = b.build({ ...this.mats, toon: detail(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: this.gradient }), 'land') });
     g.traverse(o => { o.castShadow = false; });
     this.scene.add(g);
   }
@@ -489,9 +498,9 @@ export class TravelWorld {
     const w = this.root.clientWidth, h = this.root.clientHeight; if (!w || !h) return;
     let x = 0, y = 0;
     if (!this.root.classList.contains('photo-mode')) {
-      const card = this.cardKey && this.$('.world-card');
-      if (w >= 900) x = card ? 215 : 0;
-      else { const low = card ? h - Math.min(card.offsetHeight, h * .6) - 84 : (this.hudBoxes(w), this.hud.panel) || h; y = Math.max(0, h / 2 - (76 + low) / 2); }
+      const card = this.cardKey && this.$('.world-card'), flat = w > h && h <= 520; // a phone on its side: panels stand left and right
+      if (w >= 900 || flat) { x = card ? card.offsetWidth / 2 + 5 : flat ? -(this.hudBoxes(w), this.hud.side) / 2 : 0; if (flat) y = 28; }
+      else { const low = card ? card.offsetTop : (this.hudBoxes(w), this.hud.panel) || h; y = Math.max(0, h / 2 - (76 + low) / 2); }
     }
     const s = this.shift ||= { x: 0, y: 0 }; s.x += (x - s.x) * k; s.y += (y - s.y) * k;
     if (Math.abs(s.x) < .5 && Math.abs(s.y) < .5) { if (this.camera.view?.enabled) this.camera.clearViewOffset(); return; }
@@ -549,9 +558,10 @@ export class TravelWorld {
   hudBoxes(w) {
     const now = performance.now(); if (this.hud && this.hud.w === w && now < this.hud.until) return this.hud.list;
     const base = this.root.getBoundingClientRect();
-    const list = ['.world-day', '.ws-coins', '.world-tools', '.world-quest', '.world-tour'].map(s => this.$(s).getBoundingClientRect()).filter(r => r.width).map(r => ({ l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top }));
+    const list = ['.world-day', '.ws-coins', '.world-tools', '.world-quest', '.world-tour', '.world-card'].map(s => this.$(s).getBoundingClientRect()).filter(r => r.width).map(r => ({ l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top }));
     const low = ['.world-quest', '.world-tour'].map(s => this.$(s).getBoundingClientRect()).find(r => r.width);
-    this.hud = { w, list, panel: low ? low.top - base.top : 0, until: now + 600 }; return list;
+    const bar = this.$('.world-day').getBoundingClientRect(), tools = this.$('.world-tools').getBoundingClientRect();
+    this.hud = { w, list, panel: low ? low.top - base.top : 0, side: low && this.$('.world-title').hidden ? low.right - base.left : 0, top: (bar.width ? bar.top : tools.top) - base.top, bars: ['.world-day', '.ws-coins'].map(s => this.$(s).getBoundingClientRect()).map(r => ({ r: r.right - base.left, b: r.bottom - base.top })), tools: { l: tools.left - base.left, t: tools.top - base.top, b: tools.bottom - base.top }, until: now + 600 }; return list;
   }
   updateLabels() {
     const w = this.root.clientWidth, h = this.root.clientHeight, dist = this.controls.dist, v = new THREE.Vector3();
@@ -576,8 +586,10 @@ export class TravelWorld {
       if (show && L.city) {
         // A city sign stands right above its own island, or right below it when the space above is taken.
         const half = (L.width || 110) / 2 + 2, tall = (L.tall || 56) + 6, island = BLOCKS[L.city].R * h / dist * 1.1;
+        px = Math.min(w - half - 4, Math.max(half + 4, px)); // a sign near the edge moves in rather than being cut
+        const tools = this.hud.tools; if (px + half > tools.l - 4 && py - tall < tools.b && py > tools.t) px = tools.l - half - 4;
         const box = dy => ({ dy, l: px - half, r: px + half, t: py + dy - tall, b: py + dy }), hits = (a, o) => a.l < o.r && a.r > o.l && a.t < o.b && a.b > o.t;
-        const clash = (s, m = 0) => placed.some(o => hits({ l: s.l - m, r: s.r + m, t: s.t - m, b: s.b + m }, o)) || cities.some(o => o !== L && !away(o) && s.l - m < o.px + 8 && s.r + m > o.px - 8 && s.t - m < o.py + 14 && s.b + m > o.py - 2);
+        const clash = (s, m = 0) => placed.some(o => hits({ l: s.l - m, r: s.r + m, t: s.t - m, b: s.b + m }, o)) || hud.some(o => hits(s, o)) || cities.some(o => o !== L && !away(o) && s.l - m < o.px + 8 && s.r + m > o.px - 8 && s.t - m < o.py + 14 && s.b + m > o.py - 2);
         const above = box(0), below = box(tall + island);
         if (away(L)) show = !clash(above) && !hud.some(o => hits(above, o));
         else L.below = clash(above, L.below ? 8 : 0) && !clash(below); // a little slack, so a sign does not flip back and forth
@@ -585,11 +597,15 @@ export class TravelWorld {
         if (show) { py += spot.dy; placed.push(spot); }
       }
       if (show && !L.city) {
-        const half = (L.width || 60 + (L.el.textContent.length * 10)) / 2, slack = L.shown ? 5 : -3;
-        const under = L.rank !== 0 && hud.some(o => px + half > o.l && px - half < o.r && py > o.t && py - 27 < o.b);
+        const half = (L.width || 60 + (L.el.textContent.length * 10)) / 2, slack = L.shown ? 5 : -3, x0 = px;
+        // Near the edge the sign slides in to stay readable while its pointer keeps showing the place.
+        px = Math.min(w - half - 6, Math.max(half + 6, px));
+        const T = this.hud.tools; if (L.route && px + half > T.l - 4 && py - 30 < T.b && py > T.t) px = T.l - half - 4;
+        const tip = Math.round(Math.max(18 - half, Math.min(half - 18, x0 - px))); if (L.tip !== tip) { L.tip = tip; L.el.style.setProperty('--tip', tip + 'px'); }
+        const under = py - 27 < this.hud.top || L.rank !== 0 && (x0 < -6 || x0 > w + 6 || hud.some(o => px + half > o.l && px - half < o.r && py > o.t && py - 27 < o.b));
         const free = lift => !under && !placed.some(o => Math.abs(o.x - px) < o.half + half - slack && Math.abs(o.y - (py - lift)) < 27 - slack);
         const lifts = L.route ? [L.lift || 0, 0, 27, 54, 81] : [0], lift = lifts.find(free);
-        if (lift === undefined) show = L.route && !L.el.classList.contains('optional') ? (py -= 81, true) : false;
+        if (lift === undefined) show = !under && L.rank === 0; // no room: the numbered buttons below still lead there
         else { L.lift = lift; py -= lift; }
         if (show) placed.push({ x: px, y: py, half });
       }
@@ -614,7 +630,12 @@ export class TravelWorld {
       const p = this.bubble.member.root.position;
       v.set(p.x, p.y + 3.2, p.z).project(this.camera);
       const el = this.$('.world-bubble');
-      el.style.transform = `translate3d(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px,0) translate(-50%,-100%)`;
+      // what somebody says always stays in the open part of the screen, clear of the bars and the card
+      const half = el.offsetWidth / 2, tall = el.offsetHeight + 12, card = this.$('.world-card'), H = this.hud, flat = w > h && h <= 520, x0 = (v.x + 1) / 2 * w;
+      const left = flat ? H.side : 0, right = flat && !card.hidden ? card.offsetLeft : H.tools.l;
+      const px = Math.max(left + half + 6, Math.min(right - half - 6, x0)), py = Math.max(Math.max(H.top, ...H.bars.filter(r => px - half < r.r).map(r => r.b)) + tall + 4, (1 - v.y) / 2 * h);
+      el.style.setProperty('--tip', `${Math.round(Math.max(20 - half, Math.min(half - 20, x0 - px)))}px`);
+      el.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) translate(-50%,-100%)`;
       if (performance.now() > this.bubble.until) { el.hidden = true; this.bubble = null; }
     }
   }
@@ -710,7 +731,7 @@ export class TravelWorld {
       const city = /巴塞/.test(this.day.city) ? 'barcelona' : /格拉/.test(this.day.city) ? 'granada' : /塞維/.test(this.day.city) ? 'sevilla' : /馬德/.test(this.day.city) ? 'madrid' : /^上海/.test(this.day.city) ? 'sha' : 'tpe';
       item = { x: BLOCKS[city].cx, z: BLOCKS[city].cz + 4, r: 0, city };
     }
-    this.token++; this.party.onArrive = null; this.stampUntil = 0; this.$('.world-stamp').hidden = true; this.closeCard();
+    this.token++; this.party.onArrive = null; this.stampUntil = 0; this.clearPending = false; this.$('.world-stamp').hidden = this.$('.world-clear').hidden = true; this.closeCard();
     this.riding = null; this.skipRide = null; Object.values(this.vehicles).flat().forEach(v => { v.visible = false; }); this.party.group.visible = true;
     this.$('.world-ride').hidden = true;
     const d = item.r ? doorPoint(item) : item;
@@ -728,6 +749,28 @@ export class TravelWorld {
     this.startAt(this.layout.byKey.get(from.key));
     const my = this.token;
     setTimeout(() => { if (my === this.token) this.goToPlace(s.key); }, 900);
+  }
+  // ---- the last stop of the day: three stars, today's numbers and a look at tomorrow ----
+  dayClear() {
+    this.clearPending = false;
+    const days = this.ctx.getTrip().days, i = days.findIndex(d => d.date === this.day.date), next = days[i + 1], el = this.$('.world-clear');
+    const main = this.stops.filter(s => !s.optional), walked = main.filter(s => this.visited.has(s.key)).length;
+    const kept = this.ctx.memories?.store.all().filter(m => m.date === this.day.date || main.some(s => s.key === m.key)).length || 0;
+    const c = this.challenge(), wishes = c ? c.list.filter(x => this.ctx.wishDone(x.id)).length : 0;
+    const goals = [[walked === main.length, '🏁', '走過每一站', `${walked}/${main.length}`], [kept > 0, '📸', '留下今天的回憶', kept ? `${kept} 則` : '還沒有'], ...(c ? [[wishes === c.list.length, '🌟', '完成今日挑戰', `${wishes}/${c.list.length}`]] : [])];
+    const stars = goals.filter(g => g[0]).length, prize = [0, 1, 2].map(k => `day-${this.day.date}-${k}`), first = stars > 0 && !this.coins.got.has(prize[0]);
+    if (first) { prize.forEach(k => this.coins.got.add(k)); try { localStorage.setItem('spain-coins', JSON.stringify([...this.coins.got])); } catch {} this.updateCoins(); }
+    const day = d => `${+d.slice(5, 7)}/${+d.slice(8)}（${WEEK[new Date(`${d}T00:00:00Z`).getUTCDay()]}）`, up = next && dailyMapPlaces(next).find(s => !s.optional && !this.layout.byKey.get(s.key)?.hotel);
+    el.innerHTML = `<div class="ww-inner"><header><div><small>DAY ${i + 1} · ${day(this.day.date)}</small><h2>${walked === main.length ? '今天全部走完！' : '抵達今天最後一站！'}</h2></div><button class="wbtn round" data-w="clear-close" aria-label="關閉">✕</button></header>
+      <div class="wd-stars" aria-label="${stars} 顆星，共 ${goals.length} 顆">${goals.map((g, k) => `<i class="${k < stars ? 'on' : ''}" style="--d:${.25 + k * .22}s">★</i>`).join('')}</div>
+      <ul class="wd-goals">${goals.map(([ok, icon, text, n]) => `<li class="${ok ? 'on' : ''}"><span>${icon}</span><b>${text}</b><em>${ok ? '✓ ' : ''}${n}</em></li>`).join('')}</ul>
+      ${first ? '<p class="wd-prize">🪙 +3 枚金幣</p>' : ''}
+      ${next ? `<p class="wd-next"><small>明天 DAY ${i + 2} · ${day(next.date)}</small><b>${esc(next.city)}</b>${up ? `<span>第一站 ${esc(up.time)}　${esc(this.names.get(up.key)?.zh || up.title)}</span>` : ''}</p>` : '<p class="wd-next"><small>THE END</small><b>13 天的冒險，全部完成</b><span>謝謝 holyman、勳、ㄓㄒ、33！</span></p>'}
+      <div class="wd-actions">${next ? '<button class="wbtn go" data-w="clear-next">看明天 ▶</button>' : '<button class="wbtn go" data-w="clear-tour">🎞️ 播放回憶之旅</button>'}<button class="wbtn" data-w="clear-memory">${kept ? '📖 打開回憶相簿' : '📸 放一張照片'}</button></div>
+      ${Array.from({ length: 22 }, (_, k) => `<u style="--x:${(k * 37) % 100}%;--c:${['#ff6b6b', '#ffd23f', '#3fc5ff', '#6be675', '#ff9de2', '#9d70e0'][k % 6]};--d:${(k * 53 % 90) / 100}s;--r:${k * 71 % 360}deg"></u>`).join('')}</div>`;
+    keepPhrases(el, 'h2,.wd-next b,.wd-next span');
+    el.hidden = false; this.party.celebrate(); sfx.play('levelup'); navigator.vibrate?.([20, 60, 20]);
+    const p = this.party.position; this.sparkle(p.x, p.y, p.z);
   }
   openReset() {
     const el = this.$('.world-reset');
@@ -929,6 +972,7 @@ export class TravelWorld {
   blendPalette(k) {
     const p = this.paletteTarget; if (!p) return;
     this.sea.material.color.lerp(p.sea, k);
+    DETAIL.uCloud.value += ((this.mode === 'night' ? .05 : .14) - DETAIL.uCloud.value) * k;
     this.hemi.color.lerp(p.hemi, k); this.hemi.groundColor.lerp(p.ground, k); this.hemi.intensity += (p.hemiI - this.hemi.intensity) * k;
     this.sun.color.lerp(p.sun, k); this.sun.intensity += (p.sunI - this.sun.intensity) * k;
     const l = this.mats.light.color.r + (p.light - this.mats.light.color.r) * k; this.mats.light.color.setScalar(l);
@@ -967,6 +1011,7 @@ export class TravelWorld {
     this.glints.frustumCulled = false; this.scene.add(this.glints);
   }
   updateEffects(dt, t) {
+    DETAIL.uTime.value = t % 3600;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), e = new THREE.Euler();
     for (let i = 0; i < this.starMesh.count; i++) {
       const p = this.starPos[i], k = .44 + Math.sin(t * 3 + i) * .04;
@@ -1006,7 +1051,7 @@ export class TravelWorld {
         const owned = !k || w.owned.includes(k), on = w.hat === k;
         return `<button class="ww-item ${on ? 'on' : ''}" data-w="hat" data-hat="${k}"><span>${icon}</span><b>${esc(name)}</b><small>${on ? '已穿上' : owned ? '穿上' : `🪙 ${price}`}</small></button>`;
       }).join('')}</div><p class="caption">四位團員會一起換上同一頂帽子；金幣紀錄存在這支手機。</p></div>`;
-    el.hidden = false;
+    keepPhrases(el); el.hidden = false;
   }
   chooseHat(kind) {
     const w = this.wardrobe(), hat = HATS[kind];
@@ -1069,7 +1114,7 @@ export class TravelWorld {
     else if (w === 'overview') { const w = this.root.clientWidth, h = this.root.clientHeight, yaw = w < h ? -Math.PI / 2 : 0;
       // the four Spanish cities always; Taiwan and Shanghai too on the days we are there
       const ids = Object.keys(BLOCKS).filter(id => !HOME_ISLANDS[id] || this.stops.some(s => this.layout.byKey.get(s.key)?.city === id));
-      const f = this.controls.fit(ids.map(id => ({ x: BLOCKS[id].cx, z: BLOCKS[id].cz })), yaw, { w, h }, { w: w - (w < 900 ? 24 : 480), h: h - (w < 900 ? 275 : 220) }, h < 620 ? { x: 52, top: 44, bottom: 22 } : { x: 62, top: 70, bottom: 46 });
+      const f = this.controls.fit(ids.map(id => ({ x: BLOCKS[id].cx, z: BLOCKS[id].cz })), yaw, { w, h }, { w: w - (w < 900 ? 24 : 480), h: h - (w < 900 ? 275 : 220) }, h < 620 ? { x: 52, top: 44, bottom: 22 } : w > 600 ? { x: 110, top: 100, bottom: 80 } : { x: 62, top: 70, bottom: 46 });
       this.controls.flyTo(f.x, f.z, f.dist, yaw); sfx.play('whoosh'); }
     else if (w === 'menu') { this.toggleMenu(); sfx.play('tap'); }
     else if (w === 'tour') { this.startGame(true); this.startTour(); }
@@ -1096,7 +1141,11 @@ export class TravelWorld {
     else if (w === 'info') { const s = this.stops[this.questIndex]; if (s) { sfx.play('select'); this.openCard(s.key); } }
     else if (w === 'qnext') { if (this.stops.length) { this.questIndex = (this.questIndex + 1) % this.stops.length; sfx.play('tap'); this.markRoute(); this.updateHud(); const it = this.markerItem; if (it) this.controls.flyTo(it.x, it.z, Math.min(this.controls.goalDist, 60)); } }
     else if (w === 'fold') { this.questCollapsed = !this.questCollapsed; try { localStorage.setItem('spain-quest-fold', this.questCollapsed ? '1' : ''); } catch {} this.updateHud(); }
-    else if (w === 'close') this.closeCard();
+    else if (w === 'close') { this.closeCard(); if (this.clearPending) this.dayClear(); }
+    else if (w === 'clear-close') this.$('.world-clear').hidden = true;
+    else if (w === 'clear-next') { this.$('.world-clear').hidden = true; const days = this.ctx.getTrip().days, n = days[days.findIndex(d => d.date === this.day.date) + 1]; if (n) { sfx.play('select'); this.ctx.setDate(n.date); } }
+    else if (w === 'clear-memory') { this.$('.world-clear').hidden = true; sfx.play('select'); this.ctx.memories.openAlbum(); }
+    else if (w === 'clear-tour') { this.$('.world-clear').hidden = true; this.startTour(); }
     else if (w === 'skip') this.skipRide?.();
     else if (w === 'start') this.startGame();
   }
@@ -1140,7 +1189,7 @@ export class TravelWorld {
   // Resolves true once the team stands at the door.
   async goToPlace(key, card = true) {
     const item = this.layout.byKey.get(key); if (!item) return false;
-    this.closeCard();
+    this.closeCard(); this.clearPending = false;
     const door = doorPoint(item);
     const ok = await this.travel(item.city, door);
     if (!ok) return false;
@@ -1154,7 +1203,8 @@ export class TravelWorld {
     this.controls.goalYaw = this.clearYaw(door.x, door.z);
     if (item.r >= 4.5) { this.controls.goalDist = Math.min(this.controls.goalDist, 46); }
     if (this.stops.some(s => s.key === key)) {
-      this.visited.add(key);
+      const fresh = !this.visited.has(key), main = this.stops.filter(s => !s.optional); this.visited.add(key);
+      this.clearPending = card && (key === main.at(-1)?.key || fresh && main.every(s => this.visited.has(s.key)));
       const i = this.stops.findIndex(s => s.key === key);
       if (i === this.questIndex) { const nxt = this.stops.findIndex((s, j) => j > i && !this.visited.has(s.key)); if (nxt >= 0) this.questIndex = nxt; }
       this.markRoute(); this.updateHud();
@@ -1279,13 +1329,14 @@ export class TravelWorld {
     const card = this.$('.world-card');
     const n = this.names.get(key) || { zh: key };
     const item = this.layout.byKey.get(key);
-    this.cardKey = key;
+    this.cardKey = key; this.hud = null;
     const stop = this.stops.find(s => s.key === key);
     card.innerHTML = `<div class="wc-head" style="--c:${BLOCKS[item?.city]?.accent || '#ffd23f'}">
         <div><small>${esc(BLOCKS[item?.city]?.name || '')}${stop ? ` · 今日第 ${esc(stop.label)} 站` : ''}</small><h2>${esc(n.zh)}</h2>${n.en && n.en !== n.zh ? `<p>${esc(n.en)}</p>` : ''}</div>
         <button class="wbtn round" data-w="close" aria-label="關閉">✕</button></div>
       <div class="wc-body">${this.ctx.memories?.strip(key) || ''}${DECOR[key] ? `<p class="wc-desc">${esc(DECOR[key].desc)}</p>` : ''}${this.quizHtml(key)}${this.ctx.placeCard(key, { decor: !!DECOR[key], en: n.en })}</div>`;
     card.hidden = false;
+    keepPhrases(card);
     if (animate) { card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); }
   }
   quizHtml(key) {
@@ -1355,7 +1406,7 @@ export class TravelWorld {
   }
   closeCard() {
     if (!this.cardKey) return;
-    this.cardKey = null;
+    this.cardKey = null; this.hud = null;
     const card = this.$('.world-card'); card.hidden = true; card.innerHTML = '';
   }
 
@@ -1364,7 +1415,7 @@ export class TravelWorld {
     el.innerHTML = `<div class="wt-inner">
       <div class="wt-logo"><span>¡</span>VAMOS<span>!</span></div>
       <h1>西班牙大冒險</h1>
-      <p>2026.12.23 – 2027.01.04 · holyman 西班牙團</p>
+      <p><span>2026.12.23 – 2027.01.04</span> <span>holyman 西班牙團</span></p>
       <div class="wt-party">${PARTY.map(m => `<span class="wt-face ${m.id}" style="--shirt:${m.shirt};--skin:${m.skin};;--hair:${m.hood || m.hair}" title="${esc(m.name)}"><i></i><b>${esc(m.name)}</b></span>`).join('')}</div>
       <button class="wbtn go big" data-w="start">點一下開始旅程</button>
       ${this.ctx.memories?.store.items.size ? '<button class="wbtn" data-w="tour">🎞️ 播放回憶之旅</button>' : ''}

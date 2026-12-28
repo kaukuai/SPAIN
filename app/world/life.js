@@ -1,6 +1,7 @@
 // Ambient life: cars and people on the avenues, boats, seagulls, live weather,
 // New Year's fireworks and collectible coins.
 import { THREE, Batch, rng } from './kit.js';
+import { detail } from './detail.js';
 
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(1, 1, 1), tmpP = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
 const CAR_COLORS = ['#ff5a5f', '#ffd23f', '#3fa7ff', '#ffffff', '#5fc15a', '#ff9a3c', '#9d70e0', '#2b2b33'];
@@ -32,7 +33,7 @@ export class Traffic {
     pedB.cyl(.13, .16, .45, '#ffffff', { y: .15 }, 7); pedB.sphere(.14, '#ffd8b5', { y: .75 }, 7); pedB.box(.08, .18, .08, '#3b3f52', { x: -.07 }); pedB.box(.08, .18, .08, '#3b3f52', { x: .07 });
     const pedGeo = pedB.build({ toon: mats.toon }).children[0].geometry;
     const carCount = Math.min(70, this.paths.length * 4), pedCount = Math.min(150, this.paths.length * 8);
-    const carMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: mats.toon.gradientMap });
+    const carMat = detail(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: mats.toon.gradientMap }), 'figure');
     this.cars = new THREE.InstancedMesh(carGeo, carMat, Math.max(1, carCount));
     this.peds = new THREE.InstancedMesh(pedGeo, carMat, Math.max(1, pedCount));
     this.cars.castShadow = true;

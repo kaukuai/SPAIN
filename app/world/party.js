@@ -1,5 +1,6 @@
 import { THREE } from './kit.js';
 import { PARTY } from './team.js';
+import { detail } from './detail.js';
 
 export { PARTY };
 
@@ -7,7 +8,7 @@ const matCache = new Map();
 let gradient;
 export function setPartyGradient(g) { gradient = g; }
 const mat = color => {
-  if (!matCache.has(color)) matCache.set(color, new THREE.MeshToonMaterial({ color, gradientMap: gradient }));
+  if (!matCache.has(color)) matCache.set(color, detail(new THREE.MeshToonMaterial({ color, gradientMap: gradient }), 'figure'));
   return matCache.get(color);
 };
 export const HATS = {
