@@ -60,6 +60,7 @@ export class TravelWorld {
           <button class="wbtn round" data-w="next" aria-label="後一天">▶</button>
         </div>
         <div class="world-tools">
+          <button class="wbtn round" data-action="find" aria-label="搜尋行程、想買的東西與成就">🔍</button>
           <button class="wbtn round" data-mem="album" aria-label="回憶相簿">📖</button>
           <button class="wbtn round" data-w="overview" aria-label="看全地圖">🗺️</button>
           <button class="wbtn round" data-w="menu" aria-label="更多功能" aria-expanded="false">⋯</button>

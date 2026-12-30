@@ -14,7 +14,8 @@ import { cpWishes } from './cp-data.js';
 import { locate, eventCity, bookingStatus, bookingOverview, cancelInfo, deadlineLabel, hotelLink, directionsFor, CITY_NAMES } from './navigation.js';
 import { PARTY } from './world/team.js';
 import { MemoryUI } from './memory-ui.js';
-import { emptyToolsState, toolsPage, makeExpense, settleText, fetchToolWeather, fetchRate } from './tools.js';
+import { Finder } from './search-ui.js';
+import { emptyToolsState, toolsPage, makeExpense, settleText, fetchToolWeather, fetchRate, PHRASES } from './tools.js';
 
 const APP_BUILD = '__BUILD_ID__';
 
@@ -193,7 +194,7 @@ function activityDetails(e) {
 }
 function optionalStops(day, stops=(day.optionalStops||[]).filter(stop=>!stop.beforeEventId&&!stop.afterEventId), anchored=false) {
   if(!stops.length)return '';
-  return `<aside class="optional-stops ${anchored?'anchored-stops':''}" aria-label="無固定時間的備選地點"><h3>${anchored?'順路備選・不指定時間':'附近備選・有空再去'}</h3><p class="caption">沒有安排固定時間，順路、有空再選。</p>${stops.map(stop=>`<article class="optional-stop" ${stop.id?`id="stop-${esc(stop.id)}"`:''}><span class="optional-label">彈性地點</span><h3>${esc(stop.displayTitle||stop.title)}</h3>${badge(stop)}<p>${esc(stop.description||stop.note)}</p>${stop.openingHours?`<p class="optional-hours">營業：${esc(stop.openingHours)}</p>`:''}<details><summary>${guideFor(placeKeyOf(stop))?.kind==='food'?'🍽️ 必點美食、':''}店家資訊與注意事項</summary>${activityDetails({venue:stop.venue,activity:{mustTry:stop.mustTry||[],tips:stop.note?[stop.note]:[]}})}${navLink(directionsFor(stop.mapUrl),'🧭 導航到這裡')}${navLink(stop.mapUrl,'地圖位置 ↗','inline-link')}${stop.reminderId?`<button class="file-button" data-action="calendar" data-id="${esc(stop.reminderId)}">下載訂位提醒</button>`:''}</details></article>`).join('')}</aside>`;
+  return `<aside class="optional-stops ${anchored?'anchored-stops':''}" aria-label="無固定時間的備選地點"><h3>${anchored?'順路備選・不指定時間':'附近備選・有空再去'}</h3><p class="caption">沒有安排固定時間，順路、有空再選。</p>${stops.map(stop=>`<article class="optional-stop" ${stop.id?`id="stop-${esc(stop.id)}"`:''} data-key="${esc(placeKeyOf(stop)||'')}"><span class="optional-label">彈性地點</span><h3>${esc(stop.displayTitle||stop.title)}</h3>${badge(stop)}<p>${esc(stop.description||stop.note)}</p>${stop.openingHours?`<p class="optional-hours">營業：${esc(stop.openingHours)}</p>`:''}<details><summary>${guideFor(placeKeyOf(stop))?.kind==='food'?'🍽️ 必點美食、':''}店家資訊與注意事項</summary>${activityDetails({venue:stop.venue,activity:{mustTry:stop.mustTry||[],tips:stop.note?[stop.note]:[]}})}${navLink(directionsFor(stop.mapUrl),'🧭 導航到這裡')}${navLink(stop.mapUrl,'地圖位置 ↗','inline-link')}${stop.reminderId?`<button class="file-button" data-action="calendar" data-id="${esc(stop.reminderId)}">下載訂位提醒</button>`:''}</details></article>`).join('')}</aside>`;
 }
 function anchoredStops(day,event,before) {
   return optionalStops(day,(day.optionalStops||[]).filter(stop=>(before?stop.beforeEventId:stop.afterEventId)===event.id),true);
@@ -217,7 +218,7 @@ function planningReminders() {
   return `<section class="settings-card planning-reminders"><h2>新增訂位與行前提醒</h2>${reminders.map(reminder=>`<article><h3>${esc(reminder.title)}</h3><p>${esc(reminder.note)}</p>${reminder.calendar?`<button class="file-button" data-action="calendar" data-id="${esc(reminder.id)}">下載訂位提醒</button>`:''}${extLink(reminder.mapUrl,'查看店家位置 ↗','inline-link')}</article>`).join('')}</section>`;
 }
 function header() {
-  return `<header class="header"><a class="wordmark" href="#world" aria-label="回到冒險地圖"><span class="brand-mark">ES<span>26</span></span><span>西班牙大冒險<span class="brand-sub">HOLYMAN 西班牙團</span></span></a><button class="mode-pill" data-action="tab" data-tab="trip">${icon('user')}${privateMode() ? '同行完整版' : '分享行程版'}</button></header>
+  return `<header class="header"><a class="wordmark" href="#world" aria-label="回到冒險地圖"><span class="brand-mark">ES<span>26</span></span><span>西班牙大冒險<span class="brand-sub">HOLYMAN 西班牙團</span></span></a><span class="header-side"><button class="header-find" data-action="find" aria-label="搜尋行程、想買的東西與成就">${icon('search')}</button><button class="mode-pill" data-action="tab" data-tab="trip" aria-label="${privateMode() ? '同行完整版' : '分享行程版'}">${icon('user')}<span>${privateMode() ? '同行完整版' : '分享行程版'}</span></button></span></header>
   ${state.preview ? `<div class="preview-banner">時間預覽 · ${shortDate(dateInZone(now()))} ${clock(now())} 西班牙 <button data-action="live">回到實際時間</button></div>` : ''}`;
 }
 function navigation() {
@@ -273,7 +274,7 @@ function memoryRow(e,t) {
 }
 function itinerary() {
   const day=selectedDay();const t=now();
-  return `<div class="page-heading"><div><p class="eyebrow">ONE DAY AT A TIME</p><h1>每天，都有好風景。</h1></div></div>${dayPicker()}
+  return `<div class="page-heading"><div><p class="eyebrow">ONE DAY AT A TIME</p><h1>每天，都有好風景。</h1></div></div><button class="find-field" data-action="find">${icon('search')}<span>找地點、想買的東西、想吃的…</span></button>${dayPicker()}
   <div class="day-heading"><div><p>D${data().days.indexOf(day)+1} · ${esc(day.city)}</p><h2>${esc(day.title)}</h2></div>${privateMode() && day.mapAsset ? `<button class="icon-button" data-action="asset" data-id="${day.mapAsset}" aria-label="開啟當日離線路線圖">${icon('map')}</button>`:''}</div>
   ${tonightHotel(day)}
   <div id="daily-map-slot"></div>
@@ -476,6 +477,22 @@ const memories=new MemoryUI({
 });
 let memoryTimer;
 memories.store.addEventListener('change',()=>{clearTimeout(memoryTimer);memoryTimer=setTimeout(()=>{world?.updateMemories();if(state.tab==='world')world?.refreshCard();else if(['now','plan','trip'].includes(state.tab))render();},200);});
+// ---- search: one box over every day, everything on the lists, and what goes with it
+const finder=new Finder({
+  source:()=>{const d=data(),w=state.wish.state;return {key:[d,state.wish.base,w.custom?.length,w.hidden?.length],days:d.days,tickets:privateMode()?d.tickets:[],hotels:d.hotels,wishes:wishItems(),phrases:PHRASES};},
+  done:()=>state.wish.state.done, today:()=>dateInZone(now()), now, color:id=>CITY_NAMES[id]?cityColor(CITY_NAMES[id]):'',
+  onOpen:open=>{if(world)world.paused=open;if(open)sfx.play('tap');},
+  canMap:key=>!!places[key], map:key=>{tab('world');mountWorld().then(()=>world?.focusPlace(key));}, go:goToStop,
+});
+// Open the day and stop at that entry, lit up for a moment.
+function goToStop(s) {
+  state.date=s.date; saveSetting('selectedDate',s.date).catch(()=>{}); tab('plan');
+  const find=()=>(s.id&&document.getElementById(s.id))||(s.key&&document.querySelector(`#main [data-key="${CSS.escape(s.key)}"]`));
+  const show=()=>{const el=find();el?.scrollIntoView({block:'start',behavior:'instant'});return el;};
+  const el=show(); if(!el) return;
+  el.classList.add('found'); el.setAttribute('tabindex','-1'); el.focus({preventScroll:true}); setTimeout(()=>find()?.classList.remove('found'),2600);
+  const y=scrollY; setTimeout(()=>{if(Math.abs(scrollY-y)<2)show();},450); // the day's map above may still have grown
+}
 function setWorldDate(date) { state.date=date; saveSetting('selectedDate',date).catch(()=>{}); world?.refresh(); }
 async function mountWorld() {
   const slot=$('#world-slot');
@@ -511,9 +528,9 @@ async function toggleWish(id, button) {
     toast(after.level>before?`🎉 升級！旅行團 Lv.${after.level}「${after.title}」`:`🏵️ 蓋章完成：${item.title}　+${item.points||10} XP`);
     if(after.level>before) setTimeout(()=>sfx.play('levelup'),400);
   }
-  await saveWishes(); render(); world?.refreshCard();
+  await saveWishes(); render(); world?.refreshCard(); finder.refresh();
   if(!st.done[id]) return;
-  requestAnimationFrame(()=>document.querySelectorAll(`[data-action="wish-toggle"][data-id="${CSS.escape(id)}"]`).forEach(b=>b.closest('.wish,.wrow')?.classList.add('just-done')));
+  requestAnimationFrame(()=>document.querySelectorAll(`[data-action="wish-toggle"][data-id="${CSS.escape(id)}"]`).forEach(b=>b.closest('.wish,.wrow,.fd-goal')?.classList.add('just-done')));
 }
 async function loadWishBase() {
   try {
@@ -524,7 +541,7 @@ async function loadWishBase() {
   } catch {}
   if(state.tab==='wish'||state.tab==='world') render();
 }
-function tab(name) { state.tab=name; state.search=''; state.filter='all'; render();window.scrollTo(0,0);history.replaceState(null,'',`#${name}`); }
+function tab(name) { finder.leave(); state.tab=name; state.search=''; state.filter='all'; render();window.scrollTo(0,0);history.replaceState(null,'',`#${name}`); }
 // Full-screen card to show a taxi driver where we are staying.
 function driverCard(city) {
   const h=hotelsByCity()[city], link=hotelLink(h);
@@ -546,6 +563,7 @@ async function openAsset(id) {
 async function action(button) {
   const a=button.dataset.action;
   if (a==='tab') tab(button.dataset.tab);
+  else if (a==='find') finder.open();
   else if (a==='city') {state.city=state.city===button.dataset.city?null:button.dataset.city;render();}
   else if (a==='day') {state.date=button.dataset.date;saveSetting('selectedDate',state.date).catch(()=>{});tab('plan');}
   else if (a==='today') {const current=currentAndNext(events(),now()).current;state.date=current?.date || (data().days.some(d=>d.date===dateInZone(now()))?dateInZone(now()):data().days[0].date);tab('plan');}
@@ -653,7 +671,7 @@ $('#pack-input').addEventListener('change',async e=>{
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installing=e;if(state.tab==='trip')render();});
 window.addEventListener('online',()=>{render();toast('已恢復連線，正在檢查行程更新');refreshPublicData();});
 window.addEventListener('offline',()=>{render();toast('目前離線，已儲存的行程與附件仍可查看');});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)){state.tab=h;render();window.scrollTo(0,0);}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)){finder.leave();state.tab=h;render();window.scrollTo(0,0);}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){teamSync.sync();render();refreshPublicData();state.swReg?.update().catch(()=>{});}});
 async function fetchFresh(path) {
   const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
