@@ -35,6 +35,15 @@ export const HATS = {
     g.add(part(new THREE.CylinderGeometry(.3, .27, .16, 16, 1, true), '#ffcc1f', { y: .44, outline: true }));
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; g.add(part(new THREE.ConeGeometry(.06, .16, 6), '#ffcc1f', { x: Math.cos(a) * .27, y: .58, z: Math.sin(a) * .27 })); g.add(part(sphereGeo, i % 2 ? '#e53935' : '#3fa7ff', { x: Math.cos(a) * .3, y: .44, z: Math.sin(a) * .3, sx: .04, sy: .04, sz: .04 })); }
   } },
+  // Only for teams that finished the whole trip (the chest in 旅程結算).
+  laurel: { name: '金桂冠', icon: '🌿', price: 0, finale: true, build(g) {
+    for (const side of [-1, 1]) for (let i = 0; i < 7; i++) {
+      const a = Math.PI / 2 + side * (.35 + i * .4), up = .36 + i * .018, x = Math.cos(a) * .37, z = -Math.sin(a) * .37;
+      g.add(part(sphereGeo, i % 2 ? '#ffc61a' : '#ffdf66', { x, z, y: up + .05, sx: .05, sy: .13, sz: .085, ry: -a, rz: -side * .5, outline: true }));
+      g.add(part(sphereGeo, '#ffc61a', { x: x * 1.1, z: z * 1.1, y: up - .03, sx: .045, sy: .09, sz: .065, ry: -a, rz: -side * 1.1 }));
+    }
+    g.add(part(sphereGeo, '#ff5a5f', { y: .4, z: .38, sx: .065, sy: .065, sz: .065, outline: true }));
+  } },
 };
 
 const outlineMat = new THREE.MeshBasicMaterial({ color: '#2b2433', side: THREE.BackSide });

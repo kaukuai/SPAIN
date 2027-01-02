@@ -15,6 +15,7 @@ import { locate, eventCity, bookingStatus, bookingOverview, cancelInfo, deadline
 import { PARTY } from './world/team.js';
 import { MemoryUI } from './memory-ui.js';
 import { Finder } from './search-ui.js';
+import { FinaleUI } from './finale-ui.js';
 import { emptyToolsState, toolsPage, makeExpense, settleText, fetchToolWeather, fetchRate, PHRASES } from './tools.js';
 
 const APP_BUILD = '__BUILD_ID__';
@@ -256,7 +257,7 @@ function home() {
   const onFlight = current?.isFlight;
   const departed = privateMode() && data().flights.length && Number(t) >= Date.parse(data().flights[0].start);
   if (phase === 'before' && !onFlight && !departed) return beforeTripHome();
-  if (phase === 'after' && !onFlight && !next) return `<section class="hero compact"><div class="eyebrow">HASTA LA PRÓXIMA</div><h1>旅程收進口袋，<br>回憶留在身邊。</h1><p>隨時回看走過的行程與每一站。</p></section>${memories.entryCard()}<div class="actions"><button class="button primary" data-mem="tour">🎞️ 在 3D 地圖重走一遍</button><button class="button secondary" data-action="tab" data-tab="plan">回顧行程</button></div>`;
+  if (phase === 'after' && !onFlight && !next) return `<section class="hero compact"><div class="eyebrow">HASTA LA PRÓXIMA</div><h1>旅程收進口袋，<br>回憶留在身邊。</h1><p>隨時回看走過的行程與每一站。</p></section>${finale.card()}${memories.entryCard()}<div class="actions"><button class="button primary" data-mem="tour">🎞️ 在 3D 地圖重走一遍</button><button class="button secondary" data-action="tab" data-tab="plan">回顧行程</button></div>`;
   const day = data().days.find(d => d.date === (current?.date || dateInZone(t)));
   return `<div class="page-heading"><div><p class="eyebrow">${day ? `D${data().days.indexOf(day)+1} · ${esc(day.city)}` : '移動日 · 航空行程'}</p><h1>把此刻，交給旅程。</h1></div><span class="date-label">${shortDate(dateInZone(t))}</span></div>
   <div class="clock-strip"><span>西班牙 <b>${clock(t)}</b></span><span>台灣 <b>${clock(t,'Asia/Taipei')}</b></span><span class="online-dot ${navigator.onLine?'':'offline'}">${navigator.onLine?'已連線':'離線中'}</span></div>
@@ -264,7 +265,7 @@ function home() {
   ${current ? eventCard(current,current.conditional ? '此刻的彈性安排' : '現在的行程',true) : `<section class="breather"><span>${icon('now')}</span><h2>${next ? '慢一點也沒關係' : '今天可以好好休息了'}</h2><p>${next ? `下一段在 ${shortDate(dateInZone(new Date(next.start)))} ${clock(new Date(next.start))} 開始。` : '當天排定的活動已結束。'}</p></section>`}
   ${next ? eventCard(next,`接下來${minutesUntil(next.start,t)<120 ? ' · '+minutesUntil(next.start,t)+' 分鐘後':''}`) : ''}
   ${dateInZone(t)==='2026-12-26' && privateMode() ? '<aside class="notice">21:39 到站後先入住，再赴 22:30 晚餐。只有 51 分鐘，需預辦入住與接車；22:40 僅為保留截止。</aside>' : ''}
-  ${memories.entryCard()}
+  ${finalDays(t)?finale.card():''}${memories.entryCard()}
   <button class="button wide secondary" data-action="today">查看當天全部行程 ${icon('arrow')}</button>${day?wishPicksHtml(day,'🌟 不知道做什麼？在{city}可以順便'):''}${citySection()}`;
 }
 function memoryRow(e,t) {
@@ -336,7 +337,7 @@ function updatesPanel() {
 function journey() {
   const d=data(); const updated=d.version.replace(/^(\d{4})-(\d{2})-(\d{2})/,'$1/$2/$3');
   return `<div class="page-heading"><div><p class="eyebrow">ALL THE LITTLE DETAILS</p><h1>旅程的安心小事。</h1></div></div>
-  ${memories.entryCard()}${lodgingCard()}${bookingCard()}${updatesPanel()}${planningReminders()}
+  ${finale.card()}${memories.entryCard()}${lodgingCard()}${bookingCard()}${updatesPanel()}${planningReminders()}
   <section class="settings-card"><div class="section-heading"><h2>${privateMode()?'同行完整版':'分享行程版'}</h2><span class="badge confirmed">${esc(updated)}</span></div><p>${privateMode()?'你的行程、票券與路線圖已儲存在這台裝置。':'這個版本可分享給親友，瀏覽每日行程與景點導航。'}</p><div class="actions"><button class="button primary" data-action="import">${icon('download')}${state.privateTrip?'匯入新版資料':'匯入同行資料包'}</button>${state.privateTrip?`<button class="button secondary" data-action="mode">切換${privateMode()?'分享行程':'同行完整'}版</button>`:''}</div><p class="caption">同行資料包只在這台裝置讀取，不會上傳。更新時請四位同行者各自匯入最新版。</p></section>
   <section class="settings-card"><h2>帶著旅程離線出發</h2><div class="storage-state"><span class="status-dot ${state.offlineReady?'ready':''}"></span>${state.offlineReady?'行程頁面已可離線開啟':'正在準備離線頁面'}</div><p>${state.privateTrip?'已匯入的附件與路線圖可離線查看。':'先匯入同行資料包，才能離線查看票券附件。'}地圖即時導航與外部網站仍需網路。</p><button class="button secondary" data-action="persist">保留這台手機的離線資料</button><p class="caption">清除瀏覽器資料會移除離線內容；出發前請開飛航模式測試一次。</p></section>
   <section class="settings-card"><h2>加到手機主畫面</h2><p>iPhone：用 Safari 開啟，按分享 → 加入主畫面。Android：用 Chrome 選單 → 安裝應用程式／加到主畫面。</p>${state.installing?'<button class="button primary" data-action="install">安裝到主畫面</button>':''}<p class="caption">正式安裝與離線功能需透過 HTTPS 網址開啟。</p></section>
@@ -477,6 +478,19 @@ const memories=new MemoryUI({
 });
 let memoryTimer;
 memories.store.addEventListener('change',()=>{clearTimeout(memoryTimer);memoryTimer=setTimeout(()=>{world?.updateMemories();if(state.tab==='world')world?.refreshCard();else if(['now','plan','trip'].includes(state.tab))render();},200);});
+// ---- the end of the trip: results, rewards, and the recap film
+const finalDays=t=>Date.parse(data().days.at(-1).date)-Date.parse(dateInZone(t))<=2*864e5;
+const finale=new FinaleUI({
+  days:()=>data().days, now, wishes:()=>({base:wishBase(),state:state.wish.state}), memories, team:PARTY, sfx, music, toast,
+  onOpen:open=>{if(world)world.paused=open;},
+  claimed:()=>{world?.syncFinale();if(state.tab!=='world')render();},
+  showTrophy:()=>{tab('world');mountWorld().then(()=>world?.showTrophy());},
+});
+// The chest comes up once when the plane home has left, but never on top of something else.
+function greetFinale() {
+  if(state.preview||!data()||!state.wish.base||document.hidden||state.busy||finale.open||memories.open||finder.isOpen||$('#viewer').open||document.querySelector('dialog[open]')) return;
+  const typing=document.activeElement?.matches?.('input,textarea,select'); if(!typing) finale.greet();
+}
 // ---- search: one box over every day, everything on the lists, and what goes with it
 const finder=new Finder({
   source:()=>{const d=data(),w=state.wish.state;return {key:[d,state.wish.base,w.custom?.length,w.hidden?.length],days:d.days,tickets:privateMode()?d.tickets:[],hotels:d.hotels,wishes:wishItems(),phrases:PHRASES};},
@@ -505,7 +519,7 @@ async function mountWorld() {
       bookingFor:key=>{const rank={booked:0,todo:1,unconfirmed:2,walkin:3};const hits=bookingOverview(data()).filter(x=>x.key===key&&x.kind in rank).sort((x,y)=>rank[x.kind]-rank[y.kind]);return hits[0]||null;},
       dailyWishes:(date,city)=>dailyPicks(wishItems(),state.wish.state,city,date,3), wishDone:id=>!!state.wish.state.done[id], toggleWish:id=>toggleWish(id), cityOf:day=>currentCityId(day),
       getTrip:()=>data(), getDate:()=>selectedDay().date, setDate:setWorldDate, today:()=>dateInZone(now()), now,
-      placeCard, memories, wishCount:key=>openWishCount(wishItems(),state.wish.state,key), toast,
+      placeCard, memories, finale, wishCount:key=>openWishCount(wishItems(),state.wish.state,key), toast,
     });
     if(state.tab==='world') world.mount($('#world-slot'));
   } catch(error) { console.error(error); if($('#world-slot')) $('#world-slot').innerHTML=`<div class="world-fallback"><h2>3D 地圖暫時無法載入</h2><p>${esc(error.message)}</p><button class="button primary" data-action="tab" data-tab="now">改看行程首頁</button></div>`; }
@@ -708,14 +722,14 @@ if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message
   if(event.data.build===APP_BUILD)return;
   state.shellUpdate=true;
   const typing=document.activeElement?.matches?.('input,textarea,select');
-  if(!state.busy&&!$('#viewer').open&&!typing&&!memories.open&&state.tab!=='world')location.reload();else{if(data()&&state.tab!=='world')render();toast('新版畫面已下載，到「旅程」頁按「開啟新版畫面」即可更新');}
+  if(!state.busy&&!$('#viewer').open&&!typing&&!memories.open&&!finale.open&&state.tab!=='world')location.reload();else{if(data()&&state.tab!=='world')render();toast('新版畫面已下載，到「旅程」頁按「開啟新版畫面」即可更新');}
 });
 async function boot() {
   try {
     try {const [p,mode,done,publicTrip,date,wishState,toolsState,lodging]=await Promise.all([read('settings','privateTrip'),read('settings','mode'),read('settings','done'),read('settings','publicTrip'),read('settings','selectedDate'),read('settings','wishState'),read('settings','toolsState'),read('settings','lodging')]);if(wishState&&typeof wishState==='object')state.wish.state={...emptyWishState(),...wishState};if(toolsState&&typeof toolsState==='object')state.tools={...emptyToolsState(),...toolsState};if(lodging&&typeof lodging==='object')state.lodging=lodging;state.privateTrip=p||null;state.mode=p?(mode||'private'):'share';state.done=new Set(done||[]);state.share=validPublicTrip(publicTrip)?publicTrip:null;state.date=date||null;}catch{toast('瀏覽器儲存無法使用，目前可瀏覽分享行程版。');}
     if(data())render();
-    memories.load();
-    loadWishBase();
+    Promise.all([memories.load(),loadWishBase()]).then(()=>setTimeout(greetFinale,2600));
+    setInterval(greetFinale,30000);
     setTimeout(()=>teamSync.sync(),1500);
     setInterval(()=>{if(document.visibilityState==='visible')teamSync.sync();},45000);
     await refreshPublicData();

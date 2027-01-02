@@ -57,8 +57,8 @@ const files = filesIn(source);
 const allowed = new Set(['.html', '.js', '.css', '.json', '.png', '.svg', '.webmanifest', '.txt']);
 for (const path of files) {
   // Only the public CP product photos may be JPEG; ticket scans and other private images stay out.
-  const cpPhoto = /^img\/cp\/cp-\d+\.jpg$/.test(relative(source,path).split('\\').join('/'));
-  assert.ok(allowed.has(extname(path)) || cpPhoto, `網站中有未支援的附件：${relative(source,path)}`);
+  const media = /^(img\/cp\/cp-\d+\.jpg|img\/recap\/[a-z]+\.jpg|audio\/recap\.aac)$/.test(relative(source,path).split('\\').join('/')); // no other photos or recordings may slip in
+  assert.ok(allowed.has(extname(path)) || media, `網站中有未支援的附件：${relative(source,path)}`);
   assert.ok(!path.endsWith('.travelpack.json'), '同行資料包不能發佈到網站');
 }
 // Every script, style, page and data file must be in the service-worker list or it breaks offline.
@@ -66,7 +66,7 @@ const swSource = readFileSync(join(source, 'sw.js'), 'utf8');
 const cached = new Set([...swSource.matchAll(/'\.\/([^']*)'/g)].map(m => m[1]));
 for (const path of files) {
   const rel = relative(source, path).split('\\').join('/');
-  if (rel === 'sw.js' || !/\.(js|css|html|json|webmanifest)$/.test(rel)) continue;
+  if (rel === 'sw.js' || !(/\.(js|css|html|json|webmanifest)$/.test(rel) || /^(img\/recap|audio)\//.test(rel))) continue;
   assert.ok(cached.has(rel), `離線快取清單（sw.js FILES）缺少 ${rel}`);
 }
 const hash = createHash('sha256');

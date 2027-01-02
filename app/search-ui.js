@@ -27,7 +27,7 @@ export class Finder {
     document.addEventListener('click', e => { const b = e.target.closest?.('[data-find]'); if (b) this.command(b); else if (e.target.closest?.('.fd-sheet [data-action="event-tickets"]')) { this.keep(); this.close(); this.offerBack(); } });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !this.root.hidden && !e.isComposing) { e.preventDefault(); this.close(); }
-      else if (e.key === '/' && this.root.hidden && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !document.querySelector('dialog[open]') && !document.body.classList.contains('mem-open')) { e.preventDefault(); this.open(); }
+      else if (e.key === '/' && this.root.hidden && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !document.querySelector('dialog[open]') && !document.body.matches('.mem-open,.fin-open')) { e.preventDefault(); this.open(); }
     });
     for (const n of ['resize', 'scroll']) window.visualViewport?.addEventListener(n, () => this.fit());
   }

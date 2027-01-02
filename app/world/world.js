@@ -6,6 +6,7 @@ import { CITIES, DECOR, HOME_ISLANDS, ROUTES, MAP_RIVERS, MAP_MOUNTAINS, mapXY, 
 import { SPAIN_BORDER, PROVINCES } from './spain-map.js';
 import { C, planeModel, trainModel, busModel, tree } from './models.js';
 import { Party, PARTY, HATS, setPartyGradient } from './party.js';
+import { buildTrophy } from './trophy.js';
 import { DioramaCamera } from './controls.js';
 import { sfx, music } from './sfx.js';
 import { buildCity, moundAt } from './city-builder.js';
@@ -66,6 +67,7 @@ export class TravelWorld {
           <button class="wbtn round" data-w="menu" aria-label="更多功能" aria-expanded="false">⋯</button>
           <button class="wbtn round find" data-w="party" aria-label="回到隊伍" hidden>⌖</button>
           <div class="world-menu" hidden>
+            <button data-fin="open"><i>🏆</i>旅程戰績</button>
             <button data-w="photo"><i>📷</i>拍紀念照</button>
             <button data-w="wardrobe"><i>👒</i>團隊衣櫃</button>
             <button data-w="sound"><i></i><span></span></button>
@@ -127,6 +129,8 @@ export class TravelWorld {
     if (music.on) music.set(true);
     this.party.setHat(this.wardrobe().hat);
     if (this.pendingTour) { this.pendingTour = false; this.skipTitle(); setTimeout(() => this.startTour(), 600); }
+    this.syncFinale();
+    if (this.pendingTrophy) { this.pendingTrophy = false; setTimeout(() => this.showTrophy(), 400); }
     if (this.pendingFocus) { const k = this.pendingFocus; this.pendingFocus = null; this.skipTitle(); setTimeout(() => this.goToPlace(k), 400); }
   }
 
@@ -202,10 +206,11 @@ export class TravelWorld {
     this.precip = new Precipitation(scene);
     this.fireworks = new Fireworks(scene);
     const fw = this.layout.byKey.get('barcelona|MNAC') || this.layout.byKey.get('barcelona|Plaça d’Espanya');
-    if (fw) this.fireworks.at = { x: fw.x, z: fw.z };
+    this.fireworks.home = fw ? { x: fw.x, z: fw.z } : this.fireworks.at;
     this.coins = new Coins(scene, this.coinSpots());
     this.buildEffects();
     this.stands = new MemoryStands(scene, gradient);
+    this.trophy = this.placeTrophy(gradient);
 
     const xs = [-200, 340], zs = [-160, 200];
     this.controls = new DioramaCamera(this.camera, canvas, {
@@ -359,6 +364,30 @@ export class TravelWorld {
       }
     }
     return spots;
+  }
+
+  // The cup for finishing the trip: in the open, near the middle of the island we come home to.
+  placeTrophy(gradient) {
+    const b = BLOCKS.tpe, nav = this.nav.tpe, near = [...this.layout.byKey.values()].filter(i => i.city === 'tpe'); let best = null;
+    for (let x = b.minX; x < b.maxX; x += 1) for (let z = b.minZ; z < b.maxZ; z += 1) {
+      if (!nav.isFree(x, z) || !insideBlock(b, x, z, 4)) continue;
+      const room = Math.min(7, ...near.map(i => Math.hypot(i.x - x, i.z - z) - (i.rb || 2))), score = room * 2 - Math.hypot(x - b.cx, z - b.cz) * .25;
+      if (!best || score > best.score) best = { x, z, score };
+    }
+    const g = buildTrophy(gradient), at = best || { x: b.cx, z: b.cz }; g.position.set(at.x, this.heightAt(at.x, at.z), at.z); g.visible = false;
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(4, 5.4, 4), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 2.7; hit.userData.trophy = true; g.add(hit); g.userData.hit = hit;
+    this.scene.add(g); return g;
+  }
+  // After the chest has been opened (or everything reset): cup, coins, hat and nightly fireworks.
+  syncFinale() {
+    if (!this.ready) return; const won = !!this.ctx.finale?.claimed, was = this.trophy.visible; this.trophy.visible = won;
+    try { for (const id of JSON.parse(localStorage.getItem('spain-coins') || '[]')) this.coins.got.add(id); } catch {}
+    this.party.setHat(this.wardrobe().hat); this.updateCoins(); this.applyPalette(); if (won && !was && this.root.isConnected) this.party.celebrate();
+  }
+  showTrophy() {
+    if (!this.ready) { this.pendingTrophy = true; try { sessionStorage.setItem('spain-title', '1'); } catch {} return; }
+    this.skipTitle(); this.closeCard(); const t = this.trophy.position, b = BLOCKS.tpe; this.syncFinale(); if (this.date < '2026-12-31' || this.date > '2027-01-01') this.fireworks.at = { x: t.x, z: t.z - 14 }; sfx.play('whoosh'); this.controls.flyTo(t.x, t.z - (this.controls.portrait ? 4 : 1), this.controls.portrait ? 44 : 34, 0);
+    setTimeout(() => this.sparkle(t.x, t.y + 3, t.z), 900); this.ctx.toast?.(`🏆 獎盃立在${b.name}了，點它可以再看戰績`);
   }
 
   buildLinks() {
@@ -767,7 +796,7 @@ export class TravelWorld {
       <ul class="wd-goals">${goals.map(([ok, icon, text, n]) => `<li class="${ok ? 'on' : ''}"><span>${icon}</span><b>${text}</b><em>${ok ? '✓ ' : ''}${n}</em></li>`).join('')}</ul>
       ${first ? '<p class="wd-prize">🪙 +3 枚金幣</p>' : ''}
       ${next ? `<p class="wd-next"><small>明天 DAY ${i + 2} · ${day(next.date)}</small><b>${esc(next.city)}</b>${up ? `<span>第一站 ${esc(up.time)}　${esc(this.names.get(up.key)?.zh || up.title)}</span>` : ''}</p>` : '<p class="wd-next"><small>THE END</small><b>13 天的冒險，全部完成</b><span>謝謝 holyman、勳、ㄓㄒ、33！</span></p>'}
-      <div class="wd-actions">${next ? '<button class="wbtn go" data-w="clear-next">看明天 ▶</button>' : '<button class="wbtn go" data-w="clear-tour">🎞️ 播放回憶之旅</button>'}<button class="wbtn" data-w="clear-memory">${kept ? '📖 打開回憶相簿' : '📸 放一張照片'}</button></div>
+      <div class="wd-actions">${next ? '<button class="wbtn go" data-w="clear-next">看明天 ▶</button>' : '<button class="wbtn go" data-fin="open">🏆 旅程結算</button><button class="wbtn" data-w="clear-tour">🎞️ 回憶之旅</button>'}<button class="wbtn" data-w="clear-memory">${!next ? '📖 相簿' : kept ? '📖 打開回憶相簿' : '📸 放一張照片'}</button></div>
       ${Array.from({ length: 22 }, (_, k) => `<u style="--x:${(k * 37) % 100}%;--c:${['#ff6b6b', '#ffd23f', '#3fc5ff', '#6be675', '#ff9de2', '#9d70e0'][k % 6]};--d:${(k * 53 % 90) / 100}s;--r:${k * 71 % 360}deg"></u>`).join('')}</div>`;
     keepPhrases(el, 'h2,.wd-next b,.wd-next span');
     el.hidden = false; this.party.celebrate(); sfx.play('levelup'); navigator.vibrate?.([20, 60, 20]);
@@ -777,7 +806,7 @@ export class TravelWorld {
     const el = this.$('.world-reset');
     el.innerHTML = `<div class="ww-inner"><header><div><small>RESTART</small><h2>🔄 重新出發</h2></div><button class="wbtn round" data-w="reset-close" aria-label="關閉">✕</button></header>
       <button class="wbtn go wr-opt" data-w="reset-day"><b>🎬 今天重來</b><small>回到今天第 1 站，任務打勾清空；金幣和帽子保留</small></button>
-      <button class="wbtn wr-opt danger" data-w="reset-all"><b>🧹 全部重置</b><small>回到 DAY 1 開始畫面；金幣、帽子、問答、入境章全部清空，無法復原</small></button>
+      <button class="wbtn wr-opt danger" data-w="reset-all"><b>🧹 全部重置</b><small>回到 DAY 1 開始畫面；金幣、帽子、問答、入境章、結算獎勵全部清空，無法復原</small></button>
       <p class="caption">只影響這支手機的冒險遊戲；行程、票券、願望清單、分帳和回憶相簿都不會動。</p></div>`;
     el.hidden = false;
   }
@@ -785,7 +814,7 @@ export class TravelWorld {
     this.$('.world-reset').hidden = true;
     if (all) {
       for (const k of [COIN_KEY, 'spain-coins', 'spain-quiz', 'spain-wardrobe']) try { localStorage.removeItem(k); } catch {}
-      this.passport.clear(); this.coins.reset(); this.party.setHat(''); this.updateCoins();
+      this.ctx.finale?.reset(); this.passport.clear(); this.coins.reset(); this.party.setHat(''); this.updateCoins(); this.syncFinale();
       try { sessionStorage.removeItem('spain-title'); } catch {}
     }
     const first = this.ctx.getTrip().days[0].date;
@@ -967,7 +996,9 @@ export class TravelWorld {
     this.paletteTarget = { sea: new THREE.Color(p.sea), hemi: new THREE.Color(p.hemi[0]), ground: new THREE.Color(p.hemi[1]), hemiI: p.hemi[2], sun: new THREE.Color(p.sun[0]), sunI: p.sun[1], light: p.light, fog: new THREE.Color(p.fog) };
     if (!this.paletteInit) { this.paletteInit = true; this.blendPalette(1); }
     this.mode = mode;
-    this.fireworks.active = mode === 'night' && ['2026-12-31', '2027-01-01'].includes(this.date);
+    const eve = ['2026-12-31', '2027-01-01'].includes(this.date), won = !!this.ctx.finale?.claimed, here = BLOCKS[this.partyCity];
+    this.fireworks.active = mode === 'night' && (eve || won);
+    this.fireworks.at = eve || !here ? this.fireworks.home : { x: here.cx, z: here.cz };
   }
 
   blendPalette(k) {
@@ -1049,13 +1080,14 @@ export class TravelWorld {
     el.innerHTML = `<div class="ww-inner"><header><div><small>TEAM WARDROBE</small><h2>👒 團隊衣櫃</h2></div><button class="wbtn round" data-w="wardrobe-close" aria-label="關閉">✕</button></header>
       <p class="ww-coins">🪙 可用金幣 <b>${this.balance()}</b><small>撿地圖金幣、答對地標問答、完成今日 🌟 挑戰都能賺金幣</small></p>
       <div class="ww-grid">${[['', '不戴帽子', '🙂', 0], ...Object.entries(HATS).map(([k, h]) => [k, h.name, h.icon, h.price])].map(([k, name, icon, price]) => {
-        const owned = !k || w.owned.includes(k), on = w.hat === k;
-        return `<button class="ww-item ${on ? 'on' : ''}" data-w="hat" data-hat="${k}"><span>${icon}</span><b>${esc(name)}</b><small>${on ? '已穿上' : owned ? '穿上' : `🪙 ${price}`}</small></button>`;
+        const owned = !k || w.owned.includes(k), on = w.hat === k, locked = HATS[k]?.finale && !owned;
+        return `<button class="ww-item ${on ? 'on' : ''}" data-w="hat" data-hat="${k}"><span>${icon}</span><b>${esc(name)}</b><small>${on ? '已穿上' : owned ? '穿上' : locked ? '🔒 完成旅程' : `🪙 ${price}`}</small></button>`;
       }).join('')}</div><p class="caption">四位團員會一起換上同一頂帽子；金幣紀錄存在這支手機。</p></div>`;
     keepPhrases(el); el.hidden = false;
   }
   chooseHat(kind) {
     const w = this.wardrobe(), hat = HATS[kind];
+    if (hat?.finale && !w.owned.includes(kind)) { sfx.play('close'); this.ctx.toast?.('🏆 完成整趟旅程、打開結算寶箱就能拿到金桂冠'); return; }
     if (kind && !w.owned.includes(kind)) {
       if (this.balance() < hat.price) { sfx.play('close'); this.ctx.toast?.(`金幣不夠，還差 ${hat.price - this.balance()} 枚，去地圖上撿金幣吧！`); return; }
       w.owned.push(kind); w.spent += hat.price; sfx.play('coin');
@@ -1161,9 +1193,10 @@ export class TravelWorld {
     const ndc = new THREE.Vector2((cx - rect.left) / rect.width * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
     this.toggleMenu(false);
-    const hits = this.raycaster.intersectObjects([...this.party.members.map(m => m.hit), ...this.proxies, ...this.stands.hits], false);
+    const hits = this.raycaster.intersectObjects([...this.party.members.map(m => m.hit), ...this.proxies, ...this.stands.hits, ...(this.trophy.visible ? [this.trophy.userData.hit] : [])], false);
     const hit = hits[0], memory = hit?.object.userData.memory;
     if (memory) { sfx.play('select'); return this.ctx.memories.view(memory); }
+    if (hit?.object.userData.trophy) { sfx.play('levelup'); this.sparkle(this.trophy.position.x, this.trophy.position.y + 3, this.trophy.position.z); return this.ctx.finale.show0(); }
     if (hit?.object.userData.member && this.party.group.visible) return this.talk(hit.object.userData.member);
     if (hit?.object.userData.key) { sfx.play('select'); return this.goToPlace(hit.object.userData.key); }
     const ray = this.raycaster.ray, tt = -ray.origin.y / ray.direction.y;
